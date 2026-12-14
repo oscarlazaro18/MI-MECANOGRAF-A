@@ -43,16 +43,29 @@
     pant.push({ tipo: 'intro', titulo: lec.titulo, texto: intro || (lec.repaso ? ['Hoy no hay teclas nuevas: repasamos todo lo aprendido para que tus dedos lo hagan solos.', 'Recuerda: vista en la pantalla y los dedos vuelven siempre a su casa.'] : [`Hoy aprendes ${[...nuevas].map(nombreTecla).join(' y ')}. Coloca los dedos en las teclas guía antes de empezar.`, 'Fíjate en qué dedo se ilumina en las manos y en el tentáculo de Octavio.']), marcar: nuevas || 'asdfjklñ' });
     [...nuevas].slice(0, 6).forEach(c => pant.push({ tipo: 'presenta', tecla: c }));
     const juegos = planas.length >= 1 && !['tildes'].includes(lec.especial);
+    /* minijuegos nuevos (js/juegos/): uno distinto por lección, en rotación */
+    const nIdx = lista().findIndex(l => l.id === lec.id);
+    const hay = t => MECA.juegos && MECA.juegos[t] && MECA.juegos.info && MECA.juegos.info[t];
+    const ROT = ['burbujas', 'memoria', 'eco', 'ritmo', 'sprint'].filter(hay);
+    const extraJuego = (letras, i = 0) => {
+      if (!ROT.length || !letras) return null;
+      const t = ROT[(nIdx + i) % ROT.length];
+      return t === 'memoria' ? { tipo: t, letras: letrasTodo, n: 10 } : t === 'eco' ? { tipo: t, letras, n: 6 } : t === 'sprint' ? { tipo: t, letras, segundos: 30 } : t === 'ritmo' ? { tipo: t, letras, n: 16, bpm: 50 } : { tipo: t, letras, n: 16, velocidad: 0.85 };
+    };
+    const pesca = letrasTodo.length >= 6 && hay('pesca') ? { tipo: 'pesca', letras: letrasTodo + ' ', n: 8 } : null;
     if (lec.repaso) {
       pant.push({ tipo: 'carriles', letras: letrasPrev || 'fj', n: 24 });
       pant.push({ tipo: 'escalada', nuevas: letrasPrev, conocidas: '', plataformas: 8 });
+      if (juegos) { const e = extraJuego(letrasPrev, 2); e && pant.push(e); }
+      if (pesca) pant.push(pesca);
       pant.push({ tipo: 'practica', titulo: 'Palabras', generar: lec.especial === 'frases' ? 'frases' : 'palabras' });
       pant.push({ tipo: 'practica', titulo: 'Más palabras', generar: lec.especial === 'frases' ? 'frases' : 'palabras' });
     } else {
       if (juegos) pant.push({ tipo: 'carriles', letras: planas, n: 16 });
       pant.push({ tipo: 'practica', titulo: 'Las teclas nuevas', generar: 'nuevas' });
       if (juegos) pant.push({ tipo: 'escalada', nuevas: planas, conocidas: letrasPrev.slice(-8), plataformas: 7 });
-      if (juegos && letrasPrev) pant.push({ tipo: 'carriles', letras: planas + U.barajar([...letrasPrev]).slice(0, 6).join(''), n: 20 });
+      if (juegos) { const e = extraJuego(planas + U.barajar([...letrasPrev]).slice(0, 4).join('')); e && pant.push(e); }
+      if (juegos && letrasPrev) pant.push(pesca && nIdx % 2 ? pesca : { tipo: 'carriles', letras: planas + U.barajar([...letrasPrev]).slice(0, 6).join(''), n: 20 });
       pant.push({ tipo: 'practica', titulo: 'Palabras', generar: 'palabras' });
     }
     pant.push({ tipo: 'repaso', titulo: 'Repaso de la lección', generar: lec.especial ? lec.especial : 'repaso' });
@@ -87,7 +100,7 @@
     const ls = lista();
     const siguiente = ls.find(l => !pr[l.id]) || ls[0];
     main.innerHTML = `<section class="band oscuro mar"><div class="wrap">
-      <div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Iniciación</h1><p class="mute">Aprende a escribir con todos los dedos, tecla a tecla, con Octavio. Cada lección dura unos 10 minutos: presentación de las teclas, dos minijuegos, práctica y repaso. Puedes hacerlas en el orden que quieras, aunque te recomiendo seguirlo.</p>
+      <div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Iniciación</h1><p class="mute">Aprende a escribir con todos los dedos, tecla a tecla, con Octavio. Cada lección dura unos 10-15 minutos: presentación de las teclas, varios minijuegos, práctica y repaso. Puedes hacerlas en el orden que quieras, aunque te recomiendo seguirlo.</p>
       <div class="acts"><a class="btn" href="#/iniciacion/${siguiente.id}">${Object.keys(pr).length ? 'Seguir' : 'Empezar'}: ${U.esc(siguiente.titulo)}</a>${MECA.botonSonido()}</div></div></div>
       ${c.bloques.map(b => `<h2 class="bloque-tit">${U.esc(b.titulo)}</h2><div class="mapa-lecciones">${b.lecciones.map(l => {
         const n = ls.findIndex(x => x.id === l.id) + 1, h = pr[l.id];
@@ -170,12 +183,13 @@
             onFin: res => { sumar(res, false); MECA.sonido.acierto(); setTimeout(siguiente, 350); }
           }).foco();
         }
-      } else if (p.tipo === 'carriles' || p.tipo === 'escalada') {
+      } else if (p.tipo === 'carriles' || p.tipo === 'escalada' || (MECA.juegos.info && MECA.juegos.info[p.tipo] && MECA.juegos[p.tipo])) {
+        const inf = (MECA.juegos.info || {})[p.tipo];
         const jugar = () => {
-          zona.innerHTML = `<div class="juego-cab">${bocadillo(p.tipo === 'carriles' ? 'Teclea la letra de la fila de abajo. ¡Sin mirar!' : '¡Ayúdame a subir a la superficie! Teclea las 3 letras de la roca iluminada para saltar.', { animo: 'animo' })}</div><div class="juego"></div>`;
+          zona.innerHTML = `<div class="juego-cab">${bocadillo(p.tipo === 'carriles' ? 'Teclea la letra de la fila de abajo. ¡Sin mirar!' : p.tipo === 'escalada' ? '¡Ayúdame a subir a la superficie! Teclea las 3 letras de la roca iluminada para saltar.' : `<b>${U.esc(inf.nombre)}</b> · ${U.esc(inf.ayuda)}`, { animo: 'animo' })}</div><div class="juego"></div>`;
           limpiar = MECA.juegos[p.tipo](U.$('.juego', zona), Object.assign({ teclado }, p), res => {
             limpiar = null; sumar(res);
-            zona.innerHTML = resumenMini(res, p.tipo === 'carriles' ? 'Carriles completados' : '¡Has llegado a la cima!');
+            zona.innerHTML = resumenMini(res, p.tipo === 'carriles' ? 'Carriles completados' : p.tipo === 'escalada' ? '¡Has llegado a la cima!' : inf.fin + (res.resumen ? ' · ' + res.resumen : ''));
             esperarBotones(jugar);
           });
         };

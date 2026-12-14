@@ -54,7 +54,7 @@
   }
 
   function marcarMenu(r) {
-    U.$$('#navLinks [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r || (a.dataset.r === 'aprender' && ['iniciacion', 'intermedio', 'avanzado'].includes(r))));
+    U.$$('#navLinks [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r || (a.dataset.r === 'aprender' && ['iniciacion', 'intermedio', 'avanzado', 'juegos'].includes(r))));
   }
 
   function ir() {

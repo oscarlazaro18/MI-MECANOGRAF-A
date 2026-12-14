@@ -8,6 +8,8 @@ MECA.registrar('leccion', 'ini-03', {
     { tipo: 'practica', titulo: 'S y L', texto: 'sss lll sss lll sl sl ls ls sls lsl ssl lls sl ls' },
     { tipo: 'escalada', nuevas: 'sl', conocidas: 'fjdk', plataformas: 7 },
     { tipo: 'carriles', letras: 'slfjdk', n: 20 },
+    { tipo: 'eco', letras: 'slfjdk', n: 6 },
+    { tipo: 'burbujas', letras: 'slfjdk', n: 16, velocidad: 0.8 },
     { tipo: 'practica', titulo: 'Primeras sílabas', texto: 'sd lk fs jl ds kl sf lj dsl kls fls jsl sdk lkd fsd jld' },
     { tipo: 'repaso', titulo: 'Repaso de la lección', texto: 'lfs dlk sjk fls kds jdl slkd fjsl dsfl kljs sfd ljk' },
     { tipo: 'cierre' }

@@ -8,6 +8,8 @@ MECA.registrar('leccion', 'ini-04', {
     { tipo: 'practica', titulo: 'A y Ñ', texto: 'aaa ñññ aaa ñññ añ añ ña ña aña ñañ aañ ñña' },
     { tipo: 'escalada', nuevas: 'añ', conocidas: 'fjdksl', plataformas: 8 },
     { tipo: 'carriles', letras: 'asdfjklñ', n: 24 },
+    { tipo: 'memoria', letras: 'asdfjklñ', n: 10 },
+    { tipo: 'pesca', letras: 'asdfjklñ', n: 8, palabras: ['sala', 'falda', 'ala', 'la', 'las', 'salsa', 'sal', 'faja', 'da', 'dad', 'lada', 'fallas'] },
     { tipo: 'practica', titulo: 'Palabras con la fila central', texto: 'sala falda ala da las salsa sal lada ñaña asa alas jaja dada' },
     { tipo: 'repaso', titulo: 'Repaso de la fila central', texto: 'asdf jklñ fdsa ñlkj sala falda las alas da sal ñaña dada lada salsa' },
     { tipo: 'cierre' }

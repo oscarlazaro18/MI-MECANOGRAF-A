@@ -23,9 +23,11 @@ MECA.registrar('leccion', 'ini-01', {
     { tipo: 'presenta', tecla: 'j', texto: 'La J se pulsa con el índice derecho. Nota la marquita en relieve.' },
     { tipo: 'presenta', tecla: ' ', texto: 'El espacio se pulsa con cualquier pulgar. Elige uno y úsalo siempre.' },
     { tipo: 'carriles', letras: 'fj', n: 16 },
+    { tipo: 'burbujas', letras: 'fj', n: 12, velocidad: 0.7 },
     { tipo: 'practica', titulo: 'Primeros golpes', texto: 'fff jjj fff jjj ff jj fj fj jf jf fjf jfj ffj jjf fj jf' },
     { tipo: 'escalada', nuevas: 'fj', conocidas: '', plataformas: 6 },
     { tipo: 'practica', titulo: 'Con espacios', texto: 'f j f j ff jj fj jf fjj jff fjf jfj jjf ffj fj fj jf jf fff jjj' },
+    { tipo: 'ritmo', letras: 'fj', n: 12, bpm: 44 },
     { tipo: 'repaso', titulo: 'Repaso de la lección', texto: 'jf fj ffj jjf fjf jfj fj jf fff jjj fjjf jffj fj jf' },
     { tipo: 'cierre' }
   ]
