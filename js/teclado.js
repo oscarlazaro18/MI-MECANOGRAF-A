@@ -54,10 +54,10 @@
     const dedo = (x, y, w, h, d, rot = 0) => `<rect class="dedo" data-d="${d}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" transform="rotate(${rot} ${x + w / 2} ${y + h})"/>`;
     const izq = `<g class="mano">
       <path class="palma" d="M48 96 q-4 46 30 56 h70 q26-6 28-40 l2-16 z"/>
-      ${dedo(46, 34, 24, 74, 0, -6)}${dedo(76, 14, 25, 90, 1, -2)}${dedo(107, 6, 26, 96, 2)}${dedo(139, 18, 26, 86, 3, 3)}${dedo(168, 84, 24, 58, 8, 48)}</g>`;
+      ${dedo(46, 34, 24, 74, 0, -6)}${dedo(76, 14, 25, 90, 1, -2)}${dedo(107, 6, 26, 96, 2)}${dedo(139, 18, 26, 86, 3, 3)}${dedo(170, 84, 24, 52, 8, 14)}</g>`;
     const der = `<g class="mano" transform="translate(420 0) scale(-1 1)">
       <path class="palma" d="M48 96 q-4 46 30 56 h70 q26-6 28-40 l2-16 z"/>
-      ${dedo(46, 34, 24, 74, 7, -6)}${dedo(76, 14, 25, 90, 6, -2)}${dedo(107, 6, 26, 96, 5)}${dedo(139, 18, 26, 86, 4, 3)}${dedo(168, 84, 24, 58, 8, 48)}</g>`;
+      ${dedo(46, 34, 24, 74, 7, -6)}${dedo(76, 14, 25, 90, 6, -2)}${dedo(107, 6, 26, 96, 5)}${dedo(139, 18, 26, 86, 4, 3)}${dedo(170, 84, 24, 52, 8, 14)}</g>`;
     return `<svg class="manos" viewBox="0 0 420 160" role="img" aria-label="Manos guía: el dedo que toca se ilumina">${izq}${der}</svg>`;
   }
 

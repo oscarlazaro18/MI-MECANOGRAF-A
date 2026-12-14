@@ -2,7 +2,7 @@
 
 Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.html`) en una web personal de mecanografía en español, con perfiles, temas, examen, fallos, evolución con objetivos, aprendizaje desde cero e historias ramificadas.
 
-Estado actual: **fase 1 terminada y publicada** (14/12/2026). En curso: fase 2.
+Estado actual: **fases 1 y 2 terminadas y publicadas** (14/12/2026). En curso: fase 3.
 
 Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, rama `gh-pages`). El código está en la raíz del repositorio `oscarlazaro18/MI-MECANOGRAF-A`.
 
@@ -23,6 +23,9 @@ Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, r
 - Para medir el nivel (objetivos) cuentan Práctica, Examen, Fallos, Avanzado e Historias de al menos 1 minuto (o 20 s si no hay suficientes); las lecciones y minijuegos no cuentan.
 - En los textos largos el cronómetro se para solo tras 10 s sin teclear (no cuenta el tiempo de pausa) y con Esc.
 - Ejercicios rápidos: «Mis fallos» de la v1 pasa a la sección Fallos; «Mis textos» tiene su pestaña propia.
+- Fase 2: las manos guía son dos manos en SVG bajo el teclado y, además, Octavio levanta el tentáculo del dedo que toca. Los minijuegos leen la tecla pulsada (keydown); las teclas que necesitan tecla muerta (tildes, ü, ^) no entran en los minijuegos y se practican con el motor de escritura.
+- En las prácticas de las lecciones hay que corregir cada error antes de seguir (modo «parar en error»). Estrellas por precisión: 90 %, 95 % y 98 % (data/config.js).
+- La escalada transcurre en un arrecife: Octavio sube de roca en roca hasta la superficie.
 - El código se carga con un cargador (`js/datos.js`) que inserta los scripts en orden; la lista de datos está en `data/indice.js`.
 
 ---

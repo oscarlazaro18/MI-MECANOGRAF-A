@@ -26,5 +26,12 @@ window.MECA_INDICE = [
   'data/textos/tecnologia.js',
   'data/textos/humor.js',
   'data/textos/videojuegos.js',
-  'data/textos/ciencia.js'
+  'data/textos/ciencia.js',
+
+  /* Aprender: lecciones */
+  'data/lecciones/iniciacion.js',
+  'data/lecciones/ini-01.js',
+  'data/lecciones/ini-02.js',
+  'data/lecciones/ini-03.js',
+  'data/lecciones/ini-04.js'
 ];

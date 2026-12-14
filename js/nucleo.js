@@ -45,7 +45,7 @@ MECA.registrar = function (tipo, id, valor) {
   U.fechaCorta = s => { const d = typeof s === 'string' ? U.deDia(s) : new Date(s); return `${d.getDate()}/${d.getMonth() + 1}`; };
   U.fechaLarga = s => { const d = typeof s === 'string' ? U.deDia(s) : new Date(s); return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); };
   U.hora = t => { const d = new Date(t); return `${U.pad(d.getHours())}:${U.pad(d.getMinutes())}`; };
-  U.minutos = s => s >= 3600 ? (s / 3600).toFixed(1).replace('.', ',') + ' h' : Math.round(s / 60) + ' min';
+  U.minutos = s => s < 60 ? Math.round(s) + ' s' : s >= 3600 ? (s / 3600).toFixed(1).replace('.', ',') + ' h' : Math.round(s / 60) + ' min';
   U.num = (v, dec = 0) => Number(v).toFixed(dec).replace('.', ',');
   U.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   /* Normaliza un texto para el motor: comillas tipográficas y espacios raros a su forma de teclado */
