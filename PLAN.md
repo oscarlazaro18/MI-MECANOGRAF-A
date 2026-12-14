@@ -4,7 +4,7 @@ Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.htm
 
 Estado actual: **fase 1 terminada y publicada** (14/12/2026). En curso: fase 2.
 
-Web publicada: https://oscarlazaro18.github.io/mi-mecanograf-a/ (GitHub Pages, rama `gh-pages`). El código está en la raíz del repositorio `oscarlazaro18/mi-mecanograf-a`.
+Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, rama `gh-pages`). El código está en la raíz del repositorio `oscarlazaro18/MI-MECANOGRAF-A`.
 
 ### Decisiones de Oscar (14/12/2026)
 - Alojamiento: GitHub Pages en el repositorio público.
