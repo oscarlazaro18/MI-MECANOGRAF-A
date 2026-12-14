@@ -1,0 +1,29 @@
+/* Cargador: inserta como <script> clásicos los archivos de datos de data/indice.js
+   y después el código de la aplicación, en orden, y arranca la web. */
+(function () {
+  const CODIGO = [
+    'js/almacen.js', 'js/sonido.js', 'js/teclado.js', 'js/motor.js', 'js/estadisticas.js',
+    'js/objetivos.js', 'js/graficas.js', 'js/pulpo.js', 'js/generador.js',
+    'js/vistas/bienvenida.js', 'js/vistas/inicio.js', 'js/vistas/practica.js', 'js/vistas/examen.js',
+    'js/vistas/fallos.js', 'js/vistas/evolucion.js', 'js/vistas/perfil.js',
+    'js/vistas/juego-carriles.js', 'js/vistas/juego-escalada.js', 'js/vistas/iniciacion.js',
+    'js/vistas/intermedio.js', 'js/vistas/avanzado.js', 'js/vistas/historias.js',
+    'js/app.js'
+  ];
+  const lista = (window.MECA_INDICE || []).concat(CODIGO);
+  let pendientes = lista.length;
+  const fallos = [];
+  lista.forEach(src => {
+    const s = document.createElement('script');
+    s.src = src; s.async = false; /* ejecuta en orden de inserción */
+    s.onload = s.onerror = (e) => {
+      if (e.type === 'error') { fallos.push(src); console.error('No se pudo cargar', src); }
+      if (--pendientes === 0) {
+        if (fallos.length) MECA.fallosCarga = fallos;
+        if (MECA.arrancar) MECA.arrancar();
+        else document.getElementById('app').innerHTML = '<div class="band"><div class="wrap"><p>No se ha podido cargar la web. Recarga la página.</p></div></div>';
+      }
+    };
+    document.body.appendChild(s);
+  });
+})();

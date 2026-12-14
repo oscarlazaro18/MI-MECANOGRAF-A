@@ -1,0 +1,70 @@
+/* Modo examen: pruebas cronometradas con textos de tus temas, sin pausa. */
+(function () {
+  const U = MECA.util, A = MECA.alm, D = MECA.datos, VU = () => MECA.vistaUtil;
+  let dur = 1, sinRetroceso = false, temas = null;
+
+  function textoExamen(minutos, ts) {
+    const usados = A.sesiones().filter(s => s.seccion === 'examen').slice(-10).flatMap(s => s.textos || []);
+    let lista = U.barajar(MECA.gen.textos(ts.length ? ts : null));
+    lista = lista.filter(t => !usados.includes(t.id)).concat(lista.filter(t => usados.includes(t.id)));
+    const necesario = minutos * 700; let txt = '', ids = [];
+    for (const t of lista) { if (txt.length >= necesario) break; txt += (txt ? ' ' : '') + U.limpiarTexto(t.texto); ids.push(t.id); }
+    while (txt.length < necesario && lista.length) txt += ' ' + U.limpiarTexto(U.pick(lista).texto);
+    return { txt, ids };
+  }
+
+  MECA.vistas.examen = {
+    titulo: 'Modo examen',
+    render(main) {
+      if (temas === null) temas = A.get('gustos', []).filter(id => D.textos[id]);
+      const durs = (D.config.examen || {}).duraciones || [1, 3, 5];
+      const previos = () => A.sesiones().filter(s => s.seccion === 'examen');
+      main.innerHTML = `<section class="band stage pegado"><div class="wrap">
+        <div class="vista-hd"><div><h1>Modo examen</h1><p>Una prueba cronometrada para medirte: texto nuevo de tus temas, sin pausa. El resultado se guarda en tu historial como examen.</p></div></div>
+        <div id="xConf">
+          <div class="controles"><span class="lbl">Duración:</span><div class="chips" id="xDur">${durs.map(d => `<button class="chip" data-d="${d}" aria-pressed="${dur === d}">${d} min</button>`).join('')}</div>
+          <span class="sep"></span><label class="sw" style="color:#a9abb2"><input type="checkbox" id="xBack"${sinRetroceso ? ' checked' : ''}> Sin retroceso (no se puede borrar)</label></div>
+          <div class="controles"><span class="lbl">Temas:</span><div class="chips" id="xTemas">${VU().chipsTemas(temas)}</div></div>
+          <div class="acts" style="margin:4px 0 20px"><button class="btn" id="xGo">Empezar examen</button></div>
+        </div>
+        <div id="xEsc"></div></div></section>
+        <section class="band"><div class="wrap"><h2>Tus exámenes</h2><div id="xHist"></div></div></section>`;
+      const pintarHist = () => {
+        const p = previos();
+        if (!p.length) { U.$('#xHist', main).innerHTML = '<p class="mute">Aún no has hecho ningún examen.</p>'; return; }
+        const porDur = {}; p.forEach(s => (porDur[s.modo] = porDur[s.modo] || []).push(s));
+        U.$('#xHist', main).innerHTML = `<div class="tiles">${Object.entries(porDur).map(([m, l]) => `<div class="tile hi"><b>${Math.max(...l.map(s => s.ppm))}</b><span>Mejor en ${U.esc(m)} · media ${Math.round(U.media(l.map(s => s.ppm)))} ppm</span></div>`).join('')}</div>
+          <div class="tabla"><table><thead><tr><th>Fecha</th><th>Duración</th><th>Ppm</th><th>Precisión</th><th>Errores</th></tr></thead><tbody>${p.slice(-15).reverse().map(s => `<tr><td>${U.fechaCorta(s.t)} ${U.hora(s.t)}</td><td>${U.esc(s.modo)}</td><td class="n">${s.ppm}</td><td class="n">${U.num(s.prec, 1)}%</td><td class="n">${s.err}</td></tr>`).join('')}</tbody></table></div>`;
+      };
+      pintarHist();
+      main.querySelectorAll('#xDur .chip').forEach(b => b.onclick = () => { dur = +b.dataset.d; main.querySelectorAll('#xDur .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); });
+      U.$('#xBack', main).onchange = e => sinRetroceso = e.target.checked;
+      main.querySelectorAll('#xTemas .chip').forEach(b => b.onclick = () => {
+        const id = b.dataset.tema;
+        temas = id === '*' ? [] : temas.includes(id) ? temas.filter(x => x !== id) : [...temas, id];
+        main.querySelectorAll('#xTemas .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.tema === '*' ? temas.length === 0 : temas.includes(c.dataset.tema)));
+      });
+      let esc;
+      const empezar = () => {
+        const { txt, ids } = textoExamen(dur, temas);
+        U.$('#xConf', main).hidden = true;
+        esc = VU().escenario(U.$('#xEsc', main), {
+          modo: 'tiempo', duracion: dur * 60, texto: txt, retroceso: !sinRetroceso, pausable: false, inactividad: 0,
+          stop: false, etiqueta: 'Examen: escribe aquí',
+          onReiniciar: () => { if (MECA.motorActivo) MECA.motorActivo.destruir(); U.$('#xEsc', main).innerHTML = ''; U.$('#xConf', main).hidden = false; U.$('#xGo', main).focus(); },
+          onFin: res => {
+            const ant = previos().filter(s => s.modo === dur + ' min');
+            const mejor = ant.length ? Math.max(...ant.map(s => s.ppm)) : 0;
+            MECA.estad.registrar({ seccion: 'examen', modo: dur + ' min', titulo: 'Examen de ' + dur + ' min', textos: ids, longitud: dur >= 3 ? 'largo' : 'medio' }, res);
+            const nota = !ant.length ? 'Es tu primer examen de esta duración: ya tienes una referencia.' : res.ppm > mejor ? `¡Superas tu mejor examen de ${dur} min (${mejor} ppm)!` : `Tu mejor examen de ${dur} min es de ${mejor} ppm; la media, ${Math.round(U.media(ant.map(s => s.ppm)))} ppm.`;
+            VU().mostrarResultado(esc, res, { titulo: 'ppm en el examen', nota, facts: sinRetroceso ? [['Modo', 'sin retroceso']] : [], botones: '<button class="btn" data-a="otro">Otro examen</button><a class="btn alt" href="#/evolucion">Ver evolución</a><a class="btn alt" href="#/fallos">Practicar mis fallos</a>' });
+            esc.res.querySelector('[data-a=otro]').onclick = () => { U.$('#xEsc', main).innerHTML = ''; U.$('#xConf', main).hidden = false; U.$('#xGo', main).focus(); };
+            pintarHist();
+          }
+        });
+        esc.motor.foco();
+      };
+      U.$('#xGo', main).onclick = empezar;
+    }
+  };
+})();

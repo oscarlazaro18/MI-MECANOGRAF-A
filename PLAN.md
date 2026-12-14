@@ -2,7 +2,28 @@
 
 Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.html`) en una web personal de mecanografía en español, con perfiles, temas, examen, fallos, evolución con objetivos, aprendizaje desde cero e historias ramificadas.
 
-Estado actual: **plan escrito, pendiente de confirmación de Oscar para empezar la fase 1.**
+Estado actual: **fase 1 terminada y publicada** (14/12/2026). En curso: fase 2.
+
+Web publicada: https://oscarlazaro18.github.io/mi-mecanograf-a/ (GitHub Pages, rama `gh-pages`). El código está en la raíz del repositorio `oscarlazaro18/mi-mecanograf-a`.
+
+### Decisiones de Oscar (14/12/2026)
+- Alojamiento: GitHub Pages en el repositorio público.
+- Sin objetivo diario de minutos por defecto: el anillo de la cabecera solo aparece con una meta activa o si se eligen minutos en Perfil.
+- Mascota: **Octavio**, un pulpo original dibujado en SVG (`js/pulpo.js`); sus ocho tentáculos son los ocho dedos y la punta de cada uno lleva el color de ese dedo.
+- Temas (se pueden elegir uno o varios, o mezclar todos), por prioridad para ampliar el banco:
+  1. Fútbol (Real Zaragoza · Fútbol español y Liga · Fútbol europeo) y Animales y mascotas (Perros · Animales en general).
+  2. Tenis · Pádel y otros deportes · Símbolos y fórmulas.
+  3. Series y cine · Música · Viajes y ciudades · Naturaleza y senderismo · Moda y estilo · Salud, deporte y bienestar · Psicología y curiosidades · Historia curiosa · Tecnología y gadgets · Humor y anécdotas · Videojuegos · Ciencia.
+- Salud y animales: solo contenido general e historias inventadas, sin consejos médicos ni veterinarios.
+
+### Decisiones tomadas durante la construcción (la opción más simple)
+- La web vive en la raíz del repositorio (no en una subcarpeta) para que Pages la sirva directamente.
+- 20 temas: «Fútbol» se divide en 3 temas y «Animales y mascotas» en 2 (Perros y Animales en general), agrupados en el perfil.
+- Los contadores de teclas se guardan como `[aciertos, fallos]`. Las sesiones de menos de 10 pulsaciones no se guardan.
+- Para medir el nivel (objetivos) cuentan Práctica, Examen, Fallos, Avanzado e Historias de al menos 1 minuto (o 20 s si no hay suficientes); las lecciones y minijuegos no cuentan.
+- En los textos largos el cronómetro se para solo tras 10 s sin teclear (no cuenta el tiempo de pausa) y con Esc.
+- Ejercicios rápidos: «Mis fallos» de la v1 pasa a la sección Fallos; «Mis textos» tiene su pestaña propia.
+- El código se carga con un cargador (`js/datos.js`) que inserta los scripts en orden; la lista de datos está en `data/indice.js`.
 
 ---
 
@@ -251,24 +272,24 @@ Se marca `[x]` al terminar cada tarea y se anota la fecha de cierre de cada fase
 ### Fase 0 · Plan
 - [x] Leer la v1 completa
 - [x] Escribir PLAN.md (14/12/2026)
-- [ ] Confirmación de Oscar para empezar la fase 1
+- [x] Confirmación de Oscar para empezar (14/12/2026: las tres fases seguidas)
 
 ### Fase 1 · Base
-- [ ] Copia de la v1 y separación en archivos sin cambio visual
-- [ ] Cargador de datos y enrutador
-- [ ] Menú fijo y pantalla de inicio
-- [ ] Perfiles, bienvenida y gustos
-- [ ] Migración desde la v1
-- [ ] Exportar e importar a archivo
-- [ ] Práctica (textos por tema, ejercicios rápidos, Mis textos)
-- [ ] Modo examen
-- [ ] Fallos con práctica dirigida
-- [ ] Evolución básica (gráficas)
-- [ ] Objetivos (curva, semáforo, reajuste, proyección, aviso)
-- [ ] Perfil y ajustes (con tema Auto/Claro/Oscuro)
-- [ ] Contenido: 11 temas × 2 textos + palabras.js + COMO-AMPLIAR.md
-- [ ] Prueba en el navegador (file:// y http, claro/oscuro, móvil/escritorio)
-- [ ] Fase 1 cerrada (fecha: …)
+- [x] Copia de la v1 y separación en archivos sin cambio visual
+- [x] Cargador de datos y enrutador
+- [x] Menú fijo y pantalla de inicio
+- [x] Perfiles, bienvenida y gustos
+- [x] Migración desde la v1
+- [x] Exportar e importar a archivo
+- [x] Práctica (textos por tema, ejercicios rápidos, Mis textos)
+- [x] Modo examen
+- [x] Fallos con práctica dirigida
+- [x] Evolución básica (gráficas)
+- [x] Objetivos (curva, semáforo, reajuste, proyección, aviso)
+- [x] Perfil y ajustes (con tema Auto/Claro/Oscuro)
+- [x] Contenido: 20 temas × 2 textos + palabras.js + COMO-AMPLIAR.md
+- [x] Prueba en el navegador (file:// y http, claro/oscuro, móvil/escritorio)
+- [x] Fase 1 cerrada (fecha: 14/12/2026)
 
 ### Fase 2 · Iniciación
 - [ ] Motor de lecciones por pantallas
@@ -300,7 +321,7 @@ Se marca `[x]` al terminar cada tarea y se anota la fecha de cierre de cada fase
 - **Teclas muertas en móvil y otros sistemas**: la v1 ya trata la tecla muerta, pero los teclados de móvil se comportan distinto. La web se diseña para ordenador; en móvil se podrá usar, sin garantizarlo en Aprender.
 - **Realismo de los umbrales de metas**: son orientativos; se ajustarán cuando haya datos reales.
 
-**Decisiones para Oscar** (con mi propuesta entre paréntesis)
+**Decisiones para Oscar** (resueltas el 14/12/2026, ver arriba)
 1. **Dónde alojarla para compartir el enlace.** (GitHub Pages: gratis, estático y con enlace fijo. Si prefieres, también vale Netlify o mandar la carpeta en un zip para abrir con doble clic.)
 2. **Objetivo diario de minutos sin meta.** La v1 trae 15 min por defecto. (Quitar el valor por defecto: el anillo solo aparece si tienes una meta o si eliges tú los minutos en Perfil.)
 3. **Mascota de la fase 2.** (Propongo un personaje original y sencillo, por ejemplo un pequeño escalador con mochila, dibujado en SVG. Si tienes una idea o nombre, dímelo antes de la fase 2.)

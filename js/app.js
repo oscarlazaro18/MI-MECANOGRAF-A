@@ -1,0 +1,135 @@
+/* Arranque, enrutador por almohadilla (#/practica, #/examen…), cabecera y menú. */
+(function () {
+  const U = MECA.util, A = MECA.alm, $ = U.$;
+  let limpiar = null;
+
+  const PROXIMAMENTE = {
+    iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado', historias: 'Historias'
+  };
+
+  function aplicarAjustes() {
+    const S = A.ajustes(), r = document.documentElement;
+    r.style.setProperty('--acc', S.acc); r.style.setProperty('--size', S.size + 'px');
+    if (S.tema === 'claro') r.dataset.theme = 'light'; else if (S.tema === 'oscuro') r.dataset.theme = 'dark'; else delete r.dataset.theme;
+  }
+  MECA.aplicarAjustes = aplicarAjustes;
+
+  /* Cabecera: saludo, minutos de hoy (solo si hay meta o minutos elegidos), racha y perfil */
+  function refrescarCabecera() {
+    const p = A.activo(); const S = A.ajustes(); const ses = A.sesiones();
+    $('#hello').textContent = p ? `Hola, ${p.nombre}` : 'Mi mecanografía';
+    $('#sub').textContent = p ? 'Mi mecanografía · teclado español' : 'Teclado español · tildes, ñ y signos incluidos';
+    $('#avatar').textContent = p ? p.nombre.charAt(0).toUpperCase() : '?';
+    $('#avatar').style.setProperty('--pc', p?.color || 'var(--acc)');
+    $('#pnom').textContent = p ? p.nombre : 'Perfil';
+    let objetivoMin = 0, lbl = 'objetivo de hoy';
+    const st = p && MECA.objetivos.get() ? MECA.objetivos.estado(null, ses) : null;
+    if (st && st.minutosDia) { objetivoMin = st.minutosDia; lbl = 'plan de tu meta'; }
+    else if (S.minutosDia > 0) objetivoMin = S.minutosDia;
+    const mins = MECA.estad.segundosDia(U.hoy(), ses) / 60;
+    $('#hoyBox').hidden = !objetivoMin;
+    if (objetivoMin) {
+      $('#todayMin').textContent = `${Math.floor(mins)} / ${objetivoMin} min`;
+      $('#todayLbl').textContent = lbl;
+      $('#ringv').setAttribute('stroke-dasharray', `${(Math.min(1, mins / objetivoMin) * 169.6).toFixed(1)} 170`);
+    }
+    const st2 = MECA.estad.racha(ses);
+    $('#streak').textContent = st2 + (st2 === 1 ? ' día' : ' días');
+  }
+  MECA.refrescarCabecera = refrescarCabecera;
+
+  function menuPerfiles(abrir) {
+    const m = $('#menuPerfiles'), b = $('#perfilBtn');
+    const ab = abrir ?? m.hidden;
+    if (ab) {
+      const P = A.perfiles();
+      m.innerHTML = P.lista.map(p => `<button data-id="${p.id}" class="${p.id === P.activo ? 'act' : ''}"><span class="avatar" style="--pc:${p.color}">${U.esc(p.nombre.charAt(0).toUpperCase())}</span>${U.esc(p.nombre)}</button>`).join('') +
+        '<hr><button data-nuevo="1">＋ Nuevo perfil</button><a href="#/perfil">Perfil y ajustes</a>';
+      m.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { A.cambiar(x.dataset.id); menuPerfiles(false); aplicarAjustes(); ir(); });
+      m.querySelector('[data-nuevo]').onclick = () => { menuPerfiles(false); location.hash = '#/bienvenida/nuevo'; };
+      m.querySelector('a').onclick = () => menuPerfiles(false);
+    }
+    m.hidden = !ab; b.setAttribute('aria-expanded', ab);
+  }
+
+  function marcarMenu(r) {
+    U.$$('#navLinks [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r || (a.dataset.r === 'aprender' && ['iniciacion', 'intermedio', 'avanzado'].includes(r))));
+  }
+
+  function ir() {
+    if (limpiar) { try { limpiar(); } catch (e) { console.error(e); } limpiar = null; }
+    if (MECA.motorActivo) { MECA.motorActivo.destruir(); MECA.motorActivo = null; }
+    MECA.teclaJuego = null;
+    const partes = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/').map(decodeURIComponent);
+    let r = partes[0];
+    if (!A.activo() && r !== 'bienvenida') { location.replace('#/bienvenida'); return; }
+    const main = $('#app');
+    $('#aprMenu').hidden = true; $('#aprBtn').setAttribute('aria-expanded', 'false');
+    $('#nav').classList.remove('abierto'); $('#navToggle').setAttribute('aria-expanded', 'false');
+    marcarMenu(r);
+    const v = MECA.vistas[r];
+    try {
+      if (v) { limpiar = v.render(main, partes.slice(1)) || null; document.title = (v.titulo ? v.titulo + ' · ' : '') + 'Mi mecanografía'; }
+      else if (PROXIMAMENTE[r]) {
+        main.innerHTML = `<section class="band"><div class="wrap"><div class="prox">${MECA.pulpo({ animo: 'animo' })}<div><h1>${PROXIMAMENTE[r]}</h1><p class="mute">Esta sección llega en la próxima fase. Mientras tanto, puedes practicar con textos de tus temas o hacer un examen.</p><div class="acts"><a class="btn" href="#/practica">Ir a Práctica</a><a class="btn alt" href="#/inicio">Volver al inicio</a></div></div></div></div></section>`;
+      } else { location.replace('#/inicio'); return; }
+    } catch (e) {
+      console.error(e);
+      main.innerHTML = `<section class="band"><div class="wrap"><h1>Algo ha fallado</h1><p class="mute">No se ha podido mostrar esta sección. Prueba a recargar la página.</p><pre class="mute">${U.esc(e.message)}</pre></div></div></section>`;
+    }
+    refrescarCabecera();
+    window.scrollTo(0, 0);
+  }
+  MECA.ir = ir;
+
+  MECA.arrancar = function () {
+    A.migrarV1();
+    aplicarAjustes();
+    $('#perfilBtn').onclick = e => { e.stopPropagation(); menuPerfiles(); };
+    document.addEventListener('click', e => {
+      if (!$('#menuPerfiles').hidden && !e.target.closest('#menuPerfiles')) menuPerfiles(false);
+      if (!$('#aprMenu').hidden && !e.target.closest('.desp')) { $('#aprMenu').hidden = true; $('#aprBtn').setAttribute('aria-expanded', 'false'); }
+    });
+    $('#aprBtn').onclick = () => { const m = $('#aprMenu'); m.hidden = !m.hidden; $('#aprBtn').setAttribute('aria-expanded', !m.hidden); };
+    $('#navToggle').onclick = () => { const n = $('#nav'); n.classList.toggle('abierto'); $('#navToggle').setAttribute('aria-expanded', n.classList.contains('abierto')); };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { menuPerfiles(false); $('#aprMenu').hidden = true; }
+      if (MECA.teclaJuego) { MECA.teclaJuego(e); return; }
+      const M = MECA.motorActivo; const t = e.target;
+      if (!M || !M.activo() || t.classList.contains('hid')) return;
+      if (t.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t.matches('button,a') && (e.key === ' ' || e.key === 'Enter')) return;
+      if (e.key.length === 1 || e.key === 'Dead') M.foco();
+    });
+    window.addEventListener('hashchange', ir);
+    window.addEventListener('storage', () => { aplicarAjustes(); refrescarCabecera(); });
+    if (MECA.fallosCarga) console.warn('Archivos no cargados:', MECA.fallosCarga);
+    ir();
+  };
+
+  /* Utilidades compartidas por las vistas */
+  MECA.vistaUtil = {
+    /* Escenario de escritura estándar: motor + teclado. Devuelve {motor, teclado, zona, res} */
+    escenario(cont, opMotor, opTeclado = {}) {
+      const S = A.ajustes();
+      cont.innerHTML = `<div class="zona"></div><div class="resz"></div><div class="kbwrap${S.kb ? '' : ' nokb'}"><div class="kbz"></div></div>`;
+      const teclado = MECA.Teclado(cont.querySelector('.kbz'), opTeclado);
+      const motor = MECA.Motor(cont.querySelector('.zona'), Object.assign({ teclado }, opMotor));
+      return { motor, teclado, zona: cont.querySelector('.zona'), res: cont.querySelector('.resz') };
+    },
+    mostrarResultado(esc, res, extra) {
+      esc.zona.hidden = true;
+      esc.res.innerHTML = MECA.motorUI.htmlResultado(res, extra);
+      MECA.motorUI.dibujarSpark(esc.res.querySelector('.spark'), res.secs);
+      esc.teclado.calor();
+      const b = esc.res.querySelector('.acts .btn'); b && b.focus();
+      MECA.refrescarCabecera();
+    },
+    ocultarResultado(esc) { esc.zona.hidden = false; esc.res.innerHTML = ''; },
+    chipsTemas(seleccion, conTodos = true) {
+      const D = MECA.datos;
+      return (conTodos ? `<button class="chip" data-tema="*" aria-pressed="${seleccion.length === 0}">Todos mezclados</button>` : '') +
+        D.temas.filter(t => D.textos[t.id]).map(t => `<button class="chip" data-tema="${t.id}" aria-pressed="${seleccion.includes(t.id)}">${t.icono} ${U.esc(t.nombre)}</button>`).join('');
+    }
+  };
+})();

@@ -1,0 +1,30 @@
+/* Lista de archivos de contenido que carga la web, en orden.
+   Para añadir un tema, una tanda de textos, una lección o una historia:
+   crea el archivo en data/ y añade aquí su ruta. No hace falta tocar nada más. */
+window.MECA_INDICE = [
+  'data/config.js',
+  'data/temas.js',
+  'data/palabras.js',
+
+  /* Textos por tema */
+  'data/textos/futbol-zaragoza.js',
+  'data/textos/futbol-liga.js',
+  'data/textos/futbol-europa.js',
+  'data/textos/perros.js',
+  'data/textos/animales.js',
+  'data/textos/tenis.js',
+  'data/textos/otros-deportes-padel.js',
+  'data/textos/simbolos-formulas.js',
+  'data/textos/cine-series.js',
+  'data/textos/musica.js',
+  'data/textos/viajes.js',
+  'data/textos/naturaleza.js',
+  'data/textos/moda.js',
+  'data/textos/salud-bienestar.js',
+  'data/textos/psicologia.js',
+  'data/textos/historia.js',
+  'data/textos/tecnologia.js',
+  'data/textos/humor.js',
+  'data/textos/videojuegos.js',
+  'data/textos/ciencia.js'
+];

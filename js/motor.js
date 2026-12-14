@@ -1,0 +1,205 @@
+/* Motor de escritura reutilizable (Práctica, Examen, Fallos, lecciones e Historias).
+   Mide ppm = (caracteres correctos ÷ 5) por minuto y precisión = correctas ÷ totales. */
+(function () {
+  const U = MECA.util;
+
+  function Motor(cont, op) {
+    const S = MECA.alm.ajustes();
+    op = Object.assign({
+      modo: 'tiempo', duracion: 60, texto: null, generador: null, teclado: null,
+      retroceso: true, pausable: true, stop: S.stop, blind: S.blind, caret: S.caret,
+      inactividad: 10, mostrarProgreso: true, etiqueta: 'Escribe aquí',
+      onFin: null, onEmpezar: null, onReiniciar: null, onProgreso: null
+    }, op);
+    cont.innerHTML = `
+      <div class="live" aria-live="off">
+        <div><b class="lt">0</b><span class="ltl">s</span></div>
+        <div><b class="lw">0</b>ppm</div>
+        <div><b class="la">100</b>%</div>
+        <div class="hint"></div>
+      </div>
+      <div class="pbar"${op.modo === 'texto' && op.mostrarProgreso ? '' : ' hidden'}><i></i></div>
+      <div class="box idle">
+        <div class="view"><div class="txt"></div></div>
+        <input class="hid" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${U.esc(op.etiqueta)}">
+        <div class="veil"><span>Haz clic aquí o pulsa cualquier tecla para empezar</span></div>
+      </div>`;
+    const box = cont.querySelector('.box'), txt = cont.querySelector('.txt'), hid = cont.querySelector('.hid'), veil = cont.querySelector('.veil span');
+    const $l = s => cont.querySelector(s);
+    box.classList.toggle('caret-b', op.caret === 'b'); box.classList.toggle('caret-u', op.caret === 'u'); box.classList.toggle('blind', !!op.blind);
+    $l('.hint').textContent = op.modo === 'texto' && op.pausable ? 'Esc pausa · Tab reinicia' : 'Tab o Esc para reiniciar';
+
+    let T = null, timer = null;
+    const wordsHtml = (ws, lead) => (lead ? '<span class="c sp"> </span>' : '') + ws.map(w => '<span class="w">' + [...w].map(c => `<span class="c">${U.esc(c)}</span>`).join('') + '</span>').join('<span class="c sp"> </span>');
+
+    function nuevo() {
+      clearInterval(timer);
+      let words;
+      if (op.texto) words = U.limpiarTexto(op.texto).split(' ');
+      else { words = []; const n = Math.max(60, op.duracion * 2); for (let i = 0; i < n; i++) words.push(op.generador()); }
+      T = { text: words.join(' '), pos: 0, ok: [], start: 0, acum: 0, corriendo: false, ks: 0, good: 0, err: 0, done: false, secs: [], miss: {}, errPos: new Set(), pares: {}, teclas: {}, lastSec: 0, lastKey: 0 };
+      txt.innerHTML = wordsHtml(words); txt.style.transform = '';
+      T.spans = txt.querySelectorAll('.c');
+      box.classList.add('idle'); box.classList.remove('typing', 'pausa');
+      veil.textContent = 'Haz clic aquí o pulsa cualquier tecla para empezar';
+      setCur(); live();
+    }
+    function extend() {
+      const add = []; for (let i = 0; i < 40; i++) add.push(op.generador());
+      T.text += ' ' + add.join(' ');
+      txt.insertAdjacentHTML('beforeend', wordsHtml(add, true));
+      T.spans = txt.querySelectorAll('.c');
+    }
+    function setCur() {
+      const prev = txt.querySelector('.cur'); prev && prev.classList.remove('cur');
+      const s = T.spans[T.pos];
+      if (s) { s.classList.add('cur'); const lh = parseFloat(getComputedStyle(txt).lineHeight); const top = s.offsetTop; txt.style.transform = top > lh ? `translateY(${-(top - lh)}px)` : ''; }
+      if (op.teclado) op.teclado.resaltar(T.text[T.pos]);
+      if (op.modo === 'texto') $l('.pbar i').style.width = (T.pos / T.text.length * 100).toFixed(1) + '%';
+    }
+    const elapsed = () => T.acum + (T.corriendo ? (performance.now() - T.start) / 1000 : 0);
+    function correctas() { let c = 0; for (let i = 0; i < T.pos; i++) if (T.ok[i]) c++; return c; }
+    function ppm() { const e = elapsed(); return e > 2 ? Math.round(correctas() / 5 / (e / 60)) : 0; }
+    const prec = () => T.ks ? T.good / T.ks * 100 : 100;
+    function live() {
+      const e = elapsed();
+      if (op.modo === 'tiempo') { $l('.lt').textContent = Math.max(0, Math.ceil(op.duracion - e)); $l('.ltl').textContent = 's'; }
+      else { const m = Math.floor(e / 60), s = Math.floor(e % 60); $l('.lt').textContent = m ? `${m}:${U.pad(s)}` : s; $l('.ltl').textContent = m ? '' : 's'; }
+      $l('.lw').textContent = ppm(); $l('.la').textContent = Math.floor(prec());
+    }
+    function tick() {
+      if (!T.corriendo) return;
+      const e = elapsed(), s = Math.floor(e);
+      if (s > T.lastSec) { T.lastSec = s; T.secs.push(ppm()); }
+      live();
+      if (op.modo === 'tiempo' && e >= op.duracion) { fin(); return; }
+      if (op.modo === 'texto' && op.inactividad && performance.now() - T.lastKey > op.inactividad * 1000) pausar(true);
+      op.onProgreso && op.onProgreso({ pos: T.pos, total: T.text.length, segundos: e });
+    }
+    function arrancar() {
+      if (T.corriendo) return;
+      T.start = performance.now(); T.corriendo = true;
+      clearInterval(timer); timer = setInterval(tick, 200);
+      box.classList.remove('idle', 'pausa');
+    }
+    function pausar(auto) {
+      if (!T.corriendo) return;
+      /* en pausa automática no se cuenta el tiempo de inactividad */
+      T.acum += ((auto ? T.lastKey : performance.now()) - T.start) / 1000;
+      T.corriendo = false; clearInterval(timer);
+      box.classList.add('idle', 'pausa');
+      veil.textContent = auto ? 'En pausa por inactividad. Pulsa cualquier tecla para seguir.' : 'En pausa. Pulsa cualquier tecla para seguir.';
+      live();
+    }
+    function stat(c, ok) {
+      if (c === undefined) return;
+      const v = T.teclas[c] || (T.teclas[c] = [0, 0]); ok ? v[0]++ : v[1]++;
+    }
+    function teclear(ch) {
+      if (!T || T.done) return;
+      const primera = !T.start && !T.acum;
+      arrancar();
+      if (primera && op.onEmpezar) op.onEmpezar();
+      T.lastKey = performance.now();
+      box.classList.add('typing'); clearTimeout(teclear.t); teclear.t = setTimeout(() => box.classList.remove('typing'), 600);
+      const exp = T.text[T.pos];
+      T.ks++; op.teclado && op.teclado.pulsar(ch);
+      if (ch === exp) { T.good++; T.ok[T.pos] = true; stat(exp, 1); MECA.sonido.tecla(false); }
+      else {
+        T.err++; stat(exp, 0); T.miss[exp] = (T.miss[exp] || 0) + 1; T.errPos.add(T.pos); MECA.sonido.tecla(true);
+        const prev = T.text[T.pos - 1];
+        if (prev && prev !== ' ' && exp !== ' ') { const par = (prev + exp).toLowerCase(); T.pares[par] = (T.pares[par] || 0) + 1; }
+        if (op.stop) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); live(); return; }
+        T.ok[T.pos] = false;
+      }
+      T.spans[T.pos].classList.add(T.ok[T.pos] ? 'ok' : 'no');
+      T.pos++;
+      if (T.pos >= T.text.length) { if (op.modo === 'tiempo' && op.generador) extend(); else { fin(); return; } }
+      if (op.modo === 'tiempo' && op.generador && T.text.length - T.pos < 200) extend();
+      setCur(); live();
+    }
+    function atras(palabra) {
+      if (!T || T.done || T.pos === 0 || !op.retroceso) return;
+      do { T.pos--; T.ok[T.pos] = undefined; T.spans[T.pos].classList.remove('ok', 'no'); }
+      while (palabra && T.pos > 0 && T.text[T.pos - 1] !== ' ');
+      setCur(); live();
+    }
+    function palabrasFalladas() {
+      const out = {}; let ini = 0;
+      for (let i = 0; i <= Math.min(T.pos, T.text.length); i++) {
+        if (i === T.text.length || T.text[i] === ' ') {
+          let mal = false; for (let j = ini; j < i; j++) if (T.errPos.has(j)) { mal = true; break; }
+          if (mal) { const w = T.text.slice(ini, i).toLowerCase().replace(/^[¿¡"'(]+|[.,;:!?")']+$/g, ''); if (w.length > 1) out[w] = (out[w] || 0) + 1; }
+          ini = i + 1;
+        }
+      }
+      return out;
+    }
+    function fin() {
+      if (T.done) return;
+      const e0 = elapsed();
+      clearInterval(timer); T.done = true; T.corriendo = false;
+      const e = Math.max(1, op.modo === 'tiempo' ? Math.min(op.duracion, e0) : e0);
+      const ok = correctas();
+      const res = {
+        ppm: Math.round(ok / 5 / (e / 60)), bruto: Math.round(T.pos / 5 / (e / 60)),
+        prec: Math.round(prec() * 10) / 10, err: T.err, s: Math.round(e), chars: T.pos, correctas: ok, ks: T.ks,
+        miss: T.miss, secs: T.secs, pares: T.pares, palabras: palabrasFalladas(), teclas: T.teclas,
+        completo: T.pos >= T.text.length
+      };
+      op.teclado && op.teclado.resaltar(null);
+      op.onFin && op.onFin(res);
+    }
+
+    hid.addEventListener('input', e => {
+      if (e.isComposing) return;
+      if (e.inputType === 'deleteContentBackward') { atras(); hid.value = ''; return; }
+      const v = hid.value; hid.value = ''; for (const ch of v) teclear(ch);
+    });
+    hid.addEventListener('compositionend', () => { const v = hid.value; hid.value = ''; for (const ch of v) teclear(ch); });
+    hid.addEventListener('keydown', e => {
+      if (e.key === 'Backspace') { e.preventDefault(); atras(e.ctrlKey || e.altKey); }
+      else if (e.key === 'Tab') { e.preventDefault(); M.reiniciar(); }
+      else if (e.key === 'Escape') { e.preventDefault(); if (op.modo === 'texto' && op.pausable && T.corriendo) pausar(false); else if (!T.corriendo) return; else M.reiniciar(); }
+      else if (e.key === 'Enter') { e.preventDefault(); }
+    });
+    hid.addEventListener('blur', () => { if (T && T.corriendo && op.modo === 'texto' && op.pausable) pausar(false); });
+    box.addEventListener('click', () => hid.focus());
+
+    const M = {
+      foco() { hid.focus({ preventScroll: true }); },
+      reiniciar() { if (op.onReiniciar) op.onReiniciar(); else { nuevo(); M.foco(); } },
+      terminar: () => T && !T.done && (T.start || T.acum) && fin(),
+      estado: () => T,
+      activo: () => T && !T.done,
+      destruir() { clearInterval(timer); if (MECA.motorActivo === M) MECA.motorActivo = null; },
+      pausar: () => T && T.corriendo && pausar(false)
+    };
+    nuevo();
+    MECA.motorActivo = M;
+    return M;
+  }
+
+  /* Panel de resultados común */
+  function htmlResultado(res, extra = {}) {
+    const ms = Object.entries(res.miss).sort((x, y) => y[1] - x[1]).slice(0, 10);
+    const facts = [['Precisión', U.num(res.prec, res.prec % 1 ? 1 : 0) + '%'], ['Bruto', res.bruto + ' ppm'], ['Errores', res.err], ['Tiempo', U.minutos(res.s) === '0 min' || res.s < 120 ? res.s + ' s' : U.minutos(res.s)]].concat(extra.facts || []);
+    return `<div class="res on" aria-live="polite"><div class="rgrid">
+      <div class="big">${res.ppm}<small>${U.esc(extra.titulo || 'palabras por minuto')}</small></div>
+      <div><div class="facts">${facts.map(([l, v]) => `<div>${U.esc(l)}<b>${U.esc(v)}</b></div>`).join('')}</div>
+      <svg class="spark" aria-label="Velocidad segundo a segundo"></svg>
+      <div class="miss">${ms.length ? 'Fallaste: ' + ms.map(([c, n]) => `<span class="k1">${c === ' ' ? 'espacio' : U.esc(c)} ×${n}</span>`).join('') : 'Sin fallos. Impecable.'}</div></div></div>
+      ${extra.nota ? `<p class="rnota">${extra.nota}</p>` : ''}
+      <div class="acts">${extra.botones || ''}</div></div>`;
+  }
+  function dibujarSpark(svg, secs) {
+    const W = svg.clientWidth || 300, Hh = 80, d = secs.length ? secs : [0];
+    const mx = Math.max(10, ...d), step = d.length > 1 ? W / (d.length - 1) : W;
+    const pts = d.map((v, i) => `${(i * step).toFixed(1)},${(Hh - 6 - (v / mx) * (Hh - 14)).toFixed(1)}`).join(' ');
+    svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+    svg.innerHTML = `<polyline points="0,${Hh} ${pts} ${W},${Hh}" fill="color-mix(in srgb,var(--acc) 18%,transparent)" stroke="none"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+
+  MECA.Motor = Motor;
+  MECA.motorUI = { htmlResultado, dibujarSpark };
+})();
