@@ -40,6 +40,7 @@ Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, r
 - Fase 3: los niveles de Intermedio y Avanzado no se bloquean (se recomienda el siguiente); un nivel se supera con 3 ejercicios aprobados (precisión y, en algunos, ppm mínimos, en los archivos de data/lecciones/).
 - Historias: cada tramo tiene unos 450-650 caracteres (unos 2 minutos a 45-60 ppm). No hay pausa extra a mitad de tramo: Esc pausa cuando se quiera y el cronómetro se detiene solo tras 10 s sin teclear. Se eligen con las teclas 1, 2 y 3 o con clic, y se guarda el punto exacto para seguir otro día.
 - El código se carga con un cargador (`js/datos.js`) que inserta los scripts en orden; la lista de datos está en `data/indice.js`.
+- Inicio de cada ejercicio (arreglo 14/12): ya no hay velo translúcido ni desenfoque. El texto se ve nítido desde el principio, la primera letra lleva el cursor fijo y resaltado y su tecla está marcada en el teclado. El aviso es una franja bajo el texto. La primera pulsación se evalúa con normalidad (el texto ya está a la vista) y el tiempo empieza a contar desde ella. Vale para Práctica, Examen, Iniciación, Intermedio, Avanzado e Historias.
 
 ---
 

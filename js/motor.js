@@ -22,7 +22,7 @@
       <div class="box idle">
         <div class="view"><div class="txt"></div></div>
         <input class="hid" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${U.esc(op.etiqueta)}">
-        <div class="veil"><span>Haz clic aquí o pulsa cualquier tecla para empezar</span></div>
+        <div class="veil"><span>Empieza tecleando la primera letra (marcada con el cursor y en el teclado). El tiempo cuenta desde esa pulsación.</span></div>
       </div>`;
     const box = cont.querySelector('.box'), txt = cont.querySelector('.txt'), hid = cont.querySelector('.hid'), veil = cont.querySelector('.veil span');
     const $l = s => cont.querySelector(s);
@@ -41,7 +41,7 @@
       txt.innerHTML = wordsHtml(words); txt.style.transform = '';
       T.spans = txt.querySelectorAll('.c');
       box.classList.add('idle'); box.classList.remove('typing', 'pausa');
-      veil.textContent = 'Haz clic aquí o pulsa cualquier tecla para empezar';
+      veil.textContent = 'Empieza tecleando la primera letra (marcada con el cursor y en el teclado). El tiempo cuenta desde esa pulsación.';
       setCur(); live();
     }
     function extend() {
@@ -88,7 +88,7 @@
       T.acum += ((auto ? T.lastKey : performance.now()) - T.start) / 1000;
       T.corriendo = false; clearInterval(timer);
       box.classList.add('idle', 'pausa');
-      veil.textContent = auto ? 'En pausa por inactividad. Pulsa cualquier tecla para seguir.' : 'En pausa. Pulsa cualquier tecla para seguir.';
+      veil.textContent = auto ? 'En pausa por inactividad. Sigue tecleando la letra marcada para continuar.' : 'En pausa. Sigue tecleando la letra marcada para continuar.';
       live();
     }
     function stat(c, ok) {
