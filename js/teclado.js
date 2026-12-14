@@ -50,29 +50,44 @@
   }
 
   /* Manos guía en SVG: cada dedo lleva data-d con su índice (0-7, pulgares 8) */
-  function htmlManos() {
-    const dedo = (x, y, w, h, d, rot = 0) => `<rect class="dedo" data-d="${d}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" transform="rotate(${rot} ${x + w / 2} ${y + h})"/>`;
+  function htmlManos(fem) {
+    const dedo = (x, y, w, h, d, rot = 0) => {
+      const tr = `transform="rotate(${rot} ${x + w / 2} ${y + h})"`;
+      if (!fem) return `<rect class="dedo" data-d="${d}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" ${tr}/>`;
+      const w2 = w * 0.78, x2 = x + (w - w2) / 2;
+      return `<g ${tr}><rect class="dedo" data-d="${d}" x="${x2}" y="${y}" width="${w2}" height="${h}" rx="${w2 / 2}"/><rect class="una" x="${x2 + w2 * 0.2}" y="${y + 3}" width="${w2 * 0.6}" height="${w2 * 0.75}" rx="${w2 * 0.3}"/></g>`;
+    };
     const izq = `<g class="mano">
       <path class="palma" d="M48 96 q-4 46 30 56 h70 q26-6 28-40 l2-16 z"/>
       ${dedo(46, 34, 24, 74, 0, -6)}${dedo(76, 14, 25, 90, 1, -2)}${dedo(107, 6, 26, 96, 2)}${dedo(139, 18, 26, 86, 3, 3)}${dedo(170, 84, 24, 52, 8, 14)}</g>`;
     const der = `<g class="mano" transform="translate(420 0) scale(-1 1)">
       <path class="palma" d="M48 96 q-4 46 30 56 h70 q26-6 28-40 l2-16 z"/>
       ${dedo(46, 34, 24, 74, 7, -6)}${dedo(76, 14, 25, 90, 6, -2)}${dedo(107, 6, 26, 96, 5)}${dedo(139, 18, 26, 86, 4, 3)}${dedo(170, 84, 24, 52, 8, 14)}</g>`;
-    return `<svg class="manos" viewBox="0 0 420 160" role="img" aria-label="Manos guía: el dedo que toca se ilumina">${izq}${der}</svg>`;
+    return `<svg class="manos${fem ? ' fem' : ''}" viewBox="0 0 420 160" role="img" aria-label="Manos guía: el dedo que toca se ilumina">${izq}${der}</svg>`;
   }
 
   function Teclado(cont, op = {}) {
     const S = MECA.alm.ajustes();
     op = Object.assign({ fing: S.fing, heat: S.heat, manos: false, barra: true, columna: false }, op);
-    cont.innerHTML = (op.barra ? `<div class="kbbar"><label><input type="checkbox" class="oFing"${op.fing ? ' checked' : ''}> Colores por dedo</label><label><input type="checkbox" class="oHeat"${op.heat ? ' checked' : ''}> Mapa de fallos</label></div>` : '') +
-      `<div class="kb${op.fing ? ' fing' : ''}${op.heat ? ' heat' : ''}">${htmlTeclado()}</div>` +
-      (op.manos ? htmlManos() : '') +
+    const hayManos = !!MECA.manosTeclado;
+    if (op.manosKb === undefined) op.manosKb = !!S.manosKb;
+    cont.innerHTML = (op.barra ? `<div class="kbbar"><label><input type="checkbox" class="oFing"${op.fing ? ' checked' : ''}> Colores por dedo</label><label><input type="checkbox" class="oHeat"${op.heat ? ' checked' : ''}> Mapa de fallos</label>${hayManos ? `<label><input type="checkbox" class="oManos"${op.manosKb ? ' checked' : ''}> Manos sobre el teclado</label>` : ''}</div>` : '') +
+      `<div class="kbcaja"><div class="kb${op.fing ? ' fing' : ''}${op.heat ? ' heat' : ''}">${htmlTeclado()}</div></div>` +
+      (op.manos ? htmlManos(MECA.estiloManos && MECA.estiloManos() === 'fem') : '') +
       `<div class="legend"><span style="--fc:#e85d75">Meñiques</span><span style="--fc:#e8a23d">Anulares</span><span style="--fc:#4fb3e8">Corazón</span><span style="--fc:#7bd389">Índice izquierdo</span><span style="--fc:#b58cf0">Índice derecho</span><span style="--fc:#8d8f96">Pulgares</span></div>`;
     const kb = cont.querySelector('.kb');
     const keyEl = k => kb.querySelector(`.k[data-k="${CSS.escape(k)}"]`);
-    const T = {
+    let manosKb = null, ultimo = null;
+    const ponerManos = on => {
+      if (on && !manosKb && hayManos) { manosKb = MECA.manosTeclado(kb); T && T.resaltar(ultimo); }
+      else if (!on && manosKb) { manosKb.destruir(); manosKb = null; }
+    };
+    let T = null;
+    T = {
       el: kb,
       resaltar(ch) {
+        ultimo = ch;
+        manosKb && manosKb.apuntar({});
         kb.querySelectorAll('.next,.next2,.col').forEach(e => e.classList.remove('next', 'next2', 'col'));
         cont.querySelectorAll('.manos .on').forEach(e => e.classList.remove('on'));
         if (ch === undefined || ch === null) return;
@@ -85,6 +100,13 @@
         if (m.sh) { const s = keyEl(left ? 'ShiftR' : 'ShiftL'); s && s.classList.add('next2'); extra.push(left ? 7 : 0); }
         if (m.ag) { const s = keyEl('AltGr'); s && s.classList.add('next2'); extra.push(8); }
         if (m.dead) { const d = keyEl('´'); d && d.classList.add('next2'); extra.push(7); if (m.dsh) { const s = keyEl('ShiftL'); s && s.classList.add('next2'); extra.push(0); } }
+        if (manosKb) {
+          const d = { [f]: el };
+          if (m.sh) d[left ? 7 : 0] = keyEl(left ? 'ShiftR' : 'ShiftL');
+          if (m.ag) d[8] = keyEl('AltGr');
+          if (m.dead) { d[7] = keyEl('´'); if (m.dsh) d[0] = keyEl('ShiftL'); }
+          manosKb.apuntar(d);
+        }
         if (op.manos) { [f, ...extra].forEach(d => cont.querySelectorAll(`.manos [data-d="${d}"]`).forEach(e => e.classList.add('on'))); }
       },
       marcar(chars, clase = 'next') {
@@ -104,6 +126,8 @@
       cont.querySelector('.oFing').onchange = e => { const s = MECA.alm.ajustes(); s.fing = e.target.checked; MECA.alm.guardarAjustes(s); kb.classList.toggle('fing', s.fing); };
       cont.querySelector('.oHeat').onchange = e => { const s = MECA.alm.ajustes(); s.heat = e.target.checked; MECA.alm.guardarAjustes(s); kb.classList.toggle('heat', s.heat); T.calor(); };
     }
+    if (op.barra && cont.querySelector('.oManos')) cont.querySelector('.oManos').onchange = e => { const s = MECA.alm.ajustes(); s.manosKb = e.target.checked; MECA.alm.guardarAjustes(s); ponerManos(s.manosKb); };
+    ponerManos(op.manosKb);
     T.calor();
     return T;
   }
