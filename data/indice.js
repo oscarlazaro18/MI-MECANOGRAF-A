@@ -5,6 +5,7 @@ window.MECA_INDICE = [
   'data/config.js',
   'data/temas.js',
   'data/palabras.js',
+  'data/avatar.js',
 
   /* Textos por tema */
   'data/textos/futbol-zaragoza.js',

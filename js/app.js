@@ -19,6 +19,7 @@
     const p = A.activo(); const S = A.ajustes(); const ses = A.sesiones();
     $('#hello').textContent = p ? `Hola, ${p.nombre}` : 'Mi mecanografía';
     $('#sub').textContent = p ? 'Mi mecanografía · teclado español' : 'Teclado español · tildes, ñ y signos incluidos';
+    if (p && MECA.avatar) { MECA.avatar.comprobar(); const nv = MECA.avatar.estado().nv; $('#sub').textContent = `Nivel ${nv.n}${nv.titulo ? ' · ' + nv.titulo : ''}`; }
     $('#avatar').textContent = p ? p.nombre.charAt(0).toUpperCase() : '?';
     $('#avatar').style.setProperty('--pc', p?.color || 'var(--acc)');
     $('#pnom').textContent = p ? p.nombre : 'Perfil';
@@ -63,6 +64,8 @@
     const partes = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/').map(decodeURIComponent);
     let r = partes[0];
     if (!A.activo() && r !== 'bienvenida') { location.replace('#/bienvenida'); return; }
+    /* Con un perfil ya creado, la bienvenida no vuelve a pedir el nombre (salvo «nuevo perfil») */
+    if (r === 'bienvenida' && A.activo() && partes[1] !== 'nuevo') { location.replace('#/inicio'); return; }
     const main = $('#app');
     $('#aprMenu').hidden = true; $('#aprBtn').setAttribute('aria-expanded', 'false');
     $('#nav').classList.remove('abierto'); $('#navToggle').setAttribute('aria-expanded', 'false');
@@ -104,6 +107,9 @@
     window.addEventListener('hashchange', ir);
     window.addEventListener('storage', () => { aplicarAjustes(); refrescarCabecera(); });
     if (MECA.fallosCarga) console.warn('Archivos no cargados:', MECA.fallosCarga);
+    /* hola: al abrir la web con perfil, saludo según la hora antes de Inicio */
+    const r0 = location.hash.replace(/^#\/?/, '').split('/')[0];
+    if (A.activo() && MECA.vistas.hola && ['', 'inicio', 'bienvenida', 'hola'].includes(r0) && !location.hash.includes('nuevo')) history.replaceState(null, '', '#/hola');
     ir();
   };
 

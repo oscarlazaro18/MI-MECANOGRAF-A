@@ -3,7 +3,7 @@
   const U = MECA.util, A = MECA.alm;
   MECA.vistas.perfil = {
     titulo: 'Perfil y ajustes',
-    render(main) {
+    render(main, params = []) {
       const p = A.activo(), S = A.ajustes(), P = A.perfiles();
       const ACCS = A.COLORES;
       main.innerHTML = `<section class="band"><div class="wrap">
@@ -12,6 +12,7 @@
           <div class="f"><label for="sName">Nombre</label><input type="text" id="sName" maxlength="30" value="${U.esc(p.nombre)}"></div>
           <div class="f"><label>Color del perfil</label><div class="dots" id="pCol">${ACCS.map(c => `<button class="dot" data-c="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${p.color === c}"></button>`).join('')}</div></div>
         </div></div>
+        ${MECA.avatar ? '<div class="panel seccion-perfil" id="tuPulpo"><h2>Tu pulpo</h2><div id="armario"></div></div>' : ''}
         <div class="panel seccion-perfil"><h2>Tus temas</h2><p class="mute">Práctica, Examen, Historias y Avanzado eligen textos de estos temas. Sin ninguno marcado, se mezclan todos.</p><div id="pGus">${MECA.gustosUI.html(A.get('gustos', []))}</div></div>
         <div class="panel seccion-perfil"><h2>Escritura y aspecto</h2><div class="form">
           <div class="f"><label for="sTema">Tema visual</label><select id="sTema"><option value="auto">Automático (como el sistema)</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></div>
@@ -26,6 +27,10 @@
           <div class="f">
             <label class="sw"><input type="checkbox" id="sSound"${S.sound ? ' checked' : ''}> Sonido de teclas</label>
             <label class="sw"><input type="checkbox" id="sKb"${S.kb ? ' checked' : ''}> Mostrar teclado en pantalla</label>
+          </div>
+          <div class="f">
+            <label class="sw"><input type="checkbox" id="sManosKb"${S.manosKb ? ' checked' : ''}> Manos sobre el teclado (el dedo que toca se mueve a su tecla)</label>
+            <label for="sManos">Estilo de las manos</label><select id="sManos"><option value="auto">Automático según el nombre</option><option value="fem">Finas con uñas pintadas</option><option value="neutras">Neutras</option></select>
           </div>
           <div class="f">
             <label class="sw"><input type="checkbox" id="sCaps"${S.caps ? ' checked' : ''}> Mayúsculas en palabras sueltas</label>
@@ -51,7 +56,10 @@
       </div></section>`;
       const $ = s => U.$(s, main);
       const guardar = (k, v) => { const S = A.ajustes(); S[k] = v; A.guardarAjustes(S); MECA.aplicarAjustes(); MECA.refrescarCabecera(); };
-      $('#sTema').value = S.tema; $('#sCaret').value = S.caret;
+      $('#sTema').value = S.tema; $('#sCaret').value = S.caret; $('#sManos').value = S.manos || 'auto';
+      if (MECA.avatar) { MECA.avatar.armario($('#armario')); if (params[0] === 'pulpo') setTimeout(() => $('#tuPulpo').scrollIntoView({ block: 'start' }), 30); }
+      $('#sManos').onchange = e => guardar('manos', e.target.value);
+      $('#sManosKb').onchange = e => guardar('manosKb', e.target.checked);
       $('#sName').addEventListener('change', e => { const v = e.target.value.trim(); if (v) { A.renombrar(p.id, v); MECA.refrescarCabecera(); U.aviso('Nombre guardado'); } });
       main.querySelectorAll('#pCol .dot').forEach(b => b.onclick = () => { A.renombrar(p.id, null, b.dataset.c); main.querySelectorAll('#pCol .dot').forEach(d => d.setAttribute('aria-pressed', d === b)); MECA.refrescarCabecera(); });
       main.querySelectorAll('#pAcc .dot').forEach(b => b.onclick = () => { guardar('acc', b.dataset.c); main.querySelectorAll('#pAcc .dot').forEach(d => d.setAttribute('aria-pressed', d === b)); });

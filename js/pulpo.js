@@ -4,7 +4,8 @@
 (function () {
   const COL = ['#e85d75', '#e8a23d', '#4fb3e8', '#7bd389', '#b58cf0', '#4fb3e8', '#e8a23d', '#e85d75'];
   function pulpo(op = {}) {
-    const { dedo = null, animo = 'feliz', clase = '', titulo = 'Octavio, el pulpo' } = op;
+    const { dedo = null, animo = 'feliz', clase = '', titulo = 'Octavio, el pulpo', colores = null, encima = '' } = op;
+    const estilo = colores ? ` style="--cab:${colores.cab};--ten:${colores.ten};--man:${colores.man}"` : '';
     let tent = '';
     for (let i = 0; i < 8; i++) {
       const xs = 66 + i * 9.7, xe = 22 + i * 22.3, dir = i < 4 ? -1 : 1;
@@ -15,7 +16,7 @@
     const boca = animo === 'sorpresa' ? '<ellipse cx="100" cy="104" rx="6" ry="7" fill="#5a1f14"/>'
       : animo === 'animo' ? '<path d="M88 100 q12 14 24 0" fill="#5a1f14"/>'
         : '<path d="M89 101 q11 10 22 0" fill="none" stroke="#5a1f14" stroke-width="3.5" stroke-linecap="round"/>';
-    return `<svg class="pulpo ${clase}" viewBox="0 0 200 196" role="img" aria-label="${titulo}">
+    return `<svg class="pulpo ${clase}" viewBox="0 0 200 196" role="img" aria-label="${titulo}"${estilo}>
       <title>${titulo}</title>
       ${tent}
       <ellipse cx="100" cy="76" rx="60" ry="56" class="cabeza"/>
@@ -26,6 +27,7 @@
       <circle cx="85" cy="82" r="2.4" fill="#fff"/><circle cx="121" cy="82" r="2.4" fill="#fff"/>
       <ellipse cx="64" cy="100" rx="8" ry="5" fill="#ff9e9e" opacity=".55"/><ellipse cx="136" cy="100" rx="8" ry="5" fill="#ff9e9e" opacity=".55"/>
       ${boca}
+      ${encima}
     </svg>`;
   }
   MECA.pulpo = pulpo;

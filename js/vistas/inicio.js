@@ -13,7 +13,7 @@
       const destacado = sugerencia.r === 'practica' ? 'practica' : 'aprender';
       const semTxt = { delante: 'Vas por delante', ruta: 'Vas en ruta', detras: 'Vas por detrás' };
       main.innerHTML = `<section class="band oscuro"><div class="wrap">
-        <div class="saludo">${MECA.pulpo({ animo: 'feliz' })}<div><h1>${ses.length ? '¡Hola de nuevo, ' : '¡Hola, '}${U.esc(p.nombre)}!</h1><p class="mute">${sugerencia.t}</p></div></div>
+        <div class="saludo">${MECA.avatar ? MECA.avatar.tarjeta(p.nombre) : MECA.pulpo({ animo: 'feliz' })}<div><h1>${ses.length ? '¡Hola de nuevo, ' : '¡Hola, '}${U.esc(p.nombre)}!</h1><p class="mute">${sugerencia.t}</p>${MECA.avatar ? '<p><a class="btn alt peq" href="#/perfil/pulpo">Personalizar mi pulpo</a></p>' : ''}</div></div>
         <div class="accesos">
           <div class="acceso${destacado === 'aprender' ? ' dest' : ''}"><a href="#/${S.sabe === 'algo' ? 'intermedio' : 'iniciacion'}" style="position:absolute;inset:0" aria-label="Aprender"></a><span class="ico" aria-hidden="true">🐙</span><b>Aprender</b><span>Desde cero con Octavio, por filas y con frases completas.</span>
             <div class="sublinks"><a href="#/iniciacion">Iniciación</a><a href="#/intermedio">Intermedio</a><a href="#/avanzado">Avanzado</a></div></div>

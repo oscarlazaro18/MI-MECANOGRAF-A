@@ -208,13 +208,45 @@ details.tablavista summary{cursor:pointer;color:var(--mute);min-height:32px;disp
 
 /* Octavio, el pulpo */
 .pulpo{display:block;overflow:visible}
-.pulpo .cabeza{fill:#f47a52}
-.pulpo .tp{fill:none;stroke:#e4633d;stroke-width:13;stroke-linecap:round}
-.pulpo .tip{fill:var(--fc);stroke:#e4633d;stroke-width:3}
-.pulpo .mancha{fill:#d9532f;opacity:.45}
-.pulpo .tent.on .tp{stroke:color-mix(in srgb,var(--fc) 70%,#e4633d)}
+.pulpo .cabeza{fill:var(--cab,#f47a52)}
+.pulpo .tp{fill:none;stroke:var(--ten,#e4633d);stroke-width:13;stroke-linecap:round}
+.pulpo .tip{fill:var(--fc);stroke:var(--ten,#e4633d);stroke-width:3}
+.pulpo .mancha{fill:var(--man,#d9532f);opacity:.45}
+.pulpo .tent.on .tp{stroke:color-mix(in srgb,var(--fc) 70%,var(--ten,#e4633d))}
 .pulpo .tent.on{animation:saluda .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
 @keyframes saluda{from{transform:rotate(-6deg) translateY(-3px)}to{transform:rotate(6deg) translateY(-8px)}}
 .pulpo.bota{animation:bota 2.4s ease-in-out infinite}
 @keyframes bota{50%{transform:translateY(-6px)}}
 .saludo>div{flex:1 1 320px}
+
+/* Tu pulpo (avatar), experiencia y bienvenida de vuelta */
+.mi-pulpo{display:flex;align-items:center;gap:18px;flex:none;padding-top:34px}
+.mi-pulpo .pulpo{width:130px;height:auto;flex:none}
+.mp-info{display:flex;flex-direction:column;gap:4px;min-width:180px}
+.mp-nombre{font-size:20px}
+.mp-nivel{font-weight:700;color:var(--acc);margin:0}
+.xpbar{height:10px;border-radius:6px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden;max-width:320px}
+.xpbar.grande{height:14px;max-width:none}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#f4c24f);border-radius:6px}
+.saludo:has(.mi-pulpo){flex-wrap:wrap}
+.hola{min-height:70vh;display:flex;align-items:center}
+.hola .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.hola-tit{font-size:clamp(32px,5vw,52px);margin:0}
+.hola-sub{font-size:18px;opacity:.85;margin:0}
+.hola .mi-pulpo{flex-direction:column;padding-top:40px}
+.hola .mi-pulpo .pulpo{width:170px}
+.hola .mp-info{align-items:center}
+.hola-acts{justify-content:center;margin-top:10px}
+.hola-otros{margin-top:14px}
+.armario-cab{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.armario-cab>div:last-child{flex:1 1 300px}
+.armario-prev{padding-top:36px}.armario-prev .pulpo{width:150px}
+.peq-txt{font-size:14px}
+.armario{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 16px}
+.obj{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:12px;border:2px solid var(--line,#ddd);background:var(--card);color:inherit;font:inherit;cursor:pointer;text-align:center}
+.obj[disabled]{opacity:.55;cursor:not-allowed}
+.obj.puesto{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.obj small{font-size:11.5px;opacity:.85}
+.obj .muestra{width:38px;height:38px;border-radius:50%;display:block}
+.mini-obj{width:70px;height:44px;overflow:visible}
+.hola .xpbar{width:280px}.mi-pulpo .xpbar{width:100%}
