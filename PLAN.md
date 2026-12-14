@@ -5,7 +5,7 @@ Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.htm
 Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y banco de textos ampliado. Ampliación nocturna del 14-15/12 (ver tabla más abajo).
 
 ### Resumen de lo hecho
-- 20 temas × 6 textos (2 cortos, 2 medios y 2 largos aprox.) = 120 textos originales, añadidos en 6 tandas por orden de prioridad (archivos `data/textos/<tema>.js` y `<tema>-2.js`).
+- 20 temas con 126 textos originales (6 por tema y 9 en Real Zaragoza y Perros), añadidos por tandas en orden de prioridad (archivos `data/textos/<tema>.js`, `<tema>-2.js` y `<tema>-3.js`).
 - 5 historias ramificadas (fútbol, perros, montaña, relojería, pádel), cada una con 2 decisiones por camino y 4 finales.
 - Iniciación: 26 lecciones (4 escritas a mano y 22 generadas), Intermedio: 6 niveles, Avanzado: 6 niveles.
 
