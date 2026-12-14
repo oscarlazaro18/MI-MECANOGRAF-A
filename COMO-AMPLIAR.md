@@ -55,3 +55,22 @@ Los niveles están en `data/lecciones/intermedio.js` y `data/lecciones/avanzado.
 ## Ajustar umbrales
 
 `data/config.js` reúne los números ajustables: márgenes del semáforo, avisos de metas poco realistas, minutos diarios, duraciones de examen y precisión para las estrellas de las lecciones.
+
+## Minijuegos dentro de una lección
+
+En una lección escrita a mano se puede poner cualquier minijuego como pantalla, con sus letras:
+
+```js
+{ tipo: 'burbujas', letras: 'fj', n: 12, velocidad: 0.7 },   // burbujas que suben
+{ tipo: 'memoria', letras: 'asdfjklñ', n: 10 },              // ¿Qué tecla es? (teclado sin letras)
+{ tipo: 'eco', letras: 'slfjdk', n: 6 },                     // repetir series de memoria
+{ tipo: 'ritmo', letras: 'fj', n: 12, bpm: 44 },             // al compás
+{ tipo: 'pesca', letras: 'asdfjklñ', n: 8, palabras: ['sala', 'falda'] }, // pesca de palabras
+{ tipo: 'sprint', letras: 'dkfj', segundos: 30 },            // contrarreloj
+```
+
+Las lecciones generadas ya incluyen uno de estos juegos en rotación. Cada juego vive en su archivo de `js/juegos/`.
+
+## Objetos para el pulpo
+
+Los colores, gorros, gafas y complementos que se desbloquean, los títulos por nivel y la experiencia que da cada cosa están en `data/avatar.js`. Para un objeto nuevo de un tipo que ya existe hay que añadir su dibujo en `js/avatar.js` (lista `DIBUJO`, con el mismo id); para un color nuevo basta con `data/avatar.js`.

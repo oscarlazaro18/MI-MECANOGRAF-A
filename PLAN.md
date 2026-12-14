@@ -2,7 +2,7 @@
 
 Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.html`) en una web personal de mecanografía en español, con perfiles, temas, examen, fallos, evolución con objetivos, aprendizaje desde cero e historias ramificadas.
 
-Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y banco de textos ampliado.
+Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y banco de textos ampliado. Ampliación nocturna del 14-15/12 (ver tabla más abajo).
 
 ### Resumen de lo hecho
 - 20 temas × 6 textos (2 cortos, 2 medios y 2 largos aprox.) = 120 textos originales, añadidos en 6 tandas por orden de prioridad (archivos `data/textos/<tema>.js` y `<tema>-2.js`).
@@ -14,6 +14,24 @@ Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y 
 - Escribir a mano las lecciones 5-26 de Iniciación si las generadas se quedan cortas.
 - Ajustar los umbrales de objetivos (data/config.js) cuando haya datos reales de uso.
 - Recordatorio periódico para exportar los datos.
+
+### Ampliación nocturna (14-15/12/2026): qué se añadió y cómo quitar cada cosa
+Cada función va en su propio commit y en archivos separados. Para quitar una, basta con revertir su commit (`git revert <commit>`) o seguir los pasos de su línea.
+
+| Función | Archivos | Commit | Cómo quitarla a mano |
+|---|---|---|---|
+| Bienvenida de vuelta «Buenas noches, Nombre» y la ruta de bienvenida ya no pide otra vez el nombre | `js/vistas/hola.js`, `js/app.js` | 1d686fc | Borrar `hola.js`, su línea en `js/datos.js` y el bloque «hola» de `MECA.arrancar` |
+| Tu pulpo: experiencia, niveles, títulos y armario (colores, gorros, gafas, complementos) | `js/avatar.js`, `data/avatar.js`, `css/app.css` (bloque «Tu pulpo») | 1d686fc | Borrar los dos archivos y sus líneas en `js/datos.js` y `data/indice.js` (el resto comprueba si existe `MECA.avatar`) |
+| Manos sobre el teclado (desactivada por defecto) y manos finas con uñas | `js/manos.js`, `css/teclado.css` (bloque final) | e6852df | Borrar `manos.js` y su línea en `js/datos.js` |
+| 6 minijuegos nuevos: Burbujas, ¿Qué tecla es?, Eco, Al compás, Pesca de palabras, Contrarreloj; sala Aprender › Minijuegos; juegos dentro de las lecciones | `js/juegos/*.js`, `js/vistas/juegos.js`, `css/juegos.css` (bloque final), `data/lecciones/ini-01..04.js` | 7dac61d | Borrar el archivo del juego y su línea en `js/datos.js`; las lecciones lo saltan si no existe (las 4 a mano lo nombran: quitar esa línea) |
+| Reto del día con +50 XP | `js/retos.js` | aaf8205 | Borrar el archivo y su línea en `js/datos.js` |
+
+Decisiones tomadas (lo más simple):
+- Se abre la bienvenida de vuelta cada vez que se carga la web en Inicio (o en un marcador antiguo a `#/bienvenida`). Intro entra a Inicio. Si el navegador es otro (o la web añadida a la pantalla de inicio del móvil, que guarda aparte), no hay datos y sí se pide el nombre: es inevitable sin cuentas; para pasar los datos, exportar e importar.
+- Saludo según la hora: buenos días de 6 a 14 h, buenas tardes de 14 a 21 h, buenas noches el resto.
+- La experiencia se calcula con lo ya guardado (cuenta lo practicado antes). Nivel N+1 cuesta 150 × N XP. Lo desbloqueado no se pierde aunque baje la racha.
+- Manos: el vídeo de referencia no se pudo reproducir con sonido; solo se vieron fotogramas sueltos (manos translúcidas sobre el teclado que estiran el dedo hacia la tecla). Se hizo con dibujo propio. Estilo automático por el nombre (lista de nombres + terminación en -a); se puede fijar a mano en Perfil.
+- Los minijuegos de la sala registran sesión (cuentan para la racha y la evolución) si hay al menos 10 pulsaciones.
 
 Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, rama `gh-pages`). El código está en la raíz del repositorio `oscarlazaro18/MI-MECANOGRAF-A`.
 
