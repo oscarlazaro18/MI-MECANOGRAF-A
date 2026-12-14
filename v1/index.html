@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi mecanografía</title>
+<meta name="claude:search" content="Página personal para practicar mecanografía en español con teclado ISO español en pantalla, tildes, ñ y teclas muertas. Se escriben palabras, frases, números, código o textos propios contra reloj, y se ven pulsaciones por minuto, precisión, historial, racha diaria y un mapa de calor de las teclas que más se fallan. Parecido a un test de velocidad de escritura o un tutor de mecanografía.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#15171c,#ecebe7);--mute:light-dark(#6b6e76,#9a9ca3);--line:light-dark(#e4e3df,#2a2d35);--key:light-dark(#efeeea,#20232a);--keyb:light-dark(#d9d7d1,#0c0d10);--card:light-dark(#f7f6f3,#191b21);--band:#15171c;--acc:#f0532d;--bad:#e0244a;--size:28px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:700}
+h1{font-size:clamp(30px,4.5vw,46px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:20px}
+h3{font-size:17px;font-weight:600;margin-bottom:10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* cabecera */
+.top{background:var(--band);color:#f2f1ed;padding-bottom:0}
+.hd{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.hd p{margin:6px 0 0;color:#a9abb2}
+.today{display:flex;gap:18px;align-items:center}
+.ring{width:64px;height:64px}
+.ring circle{fill:none;stroke-width:7}
+.today b{display:block;font-size:22px;line-height:1.1}
+.today span{color:#a9abb2;font-size:14px}
+.streak{border-left:1px solid #33363e;padding-left:18px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;align-items:center}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #3a3d46;background:transparent;color:#d8d7d2}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sep{width:1px;height:28px;background:#3a3d46;margin:0 6px}
+.modes select{min-height:44px;border-radius:22px;background:#23262d;border:1px solid #3a3d46;color:#f2f1ed;padding:0 14px;font-size:16px}
+
+/* zona de escritura */
+.stage{background:var(--band);padding-top:22px}
+.live{display:flex;gap:28px;align-items:baseline;color:#a9abb2;font-size:15px;min-height:40px}
+.live b{color:var(--acc);font:600 30px/1 'JetBrains Mono',monospace;margin-right:6px}
+.live .hint{margin-left:auto;font-size:14px}
+.box{position:relative;margin-top:12px;background:#1c1f26;border-radius:18px;padding:clamp(18px,3vw,34px);cursor:text}
+.view{height:calc(var(--size)*1.7*3);overflow:hidden;position:relative}
+.txt{font:400 var(--size)/1.7 'JetBrains Mono',ui-monospace,monospace;color:#6f727b;transition:transform .12s;word-break:normal}
+.w{white-space:nowrap;display:inline-block}
+.c{position:relative;border-radius:3px}
+.c.ok{color:#f2f1ed}
+.c.no{color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.c.no.sp{background:color-mix(in srgb,var(--bad) 45%,transparent)}
+.c.cur::before{content:'';position:absolute;left:-1px;top:12%;bottom:12%;width:3px;border-radius:2px;background:var(--acc);animation:blink 1s steps(1) infinite}
+.caret-b .c.cur::before{width:auto;right:0;left:0;opacity:.35}
+.caret-u .c.cur::before{top:auto;bottom:4%;height:3px;width:auto;right:0}
+.typing .c.cur::before{animation:none}
+.blind .c.no{color:#f2f1ed;background:none}
+@keyframes blink{50%{opacity:0}}
+.box.shake{animation:shake .18s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#hid{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;border:0;padding:0}
+.veil{position:absolute;inset:0;display:none;place-items:center;border-radius:18px;background:color-mix(in srgb,#1c1f26 70%,transparent);backdrop-filter:blur(3px);color:#f2f1ed;font-size:17px}
+.box.idle .veil{display:grid}
+
+/* resultados */
+.res{display:none;margin-top:12px;background:#1c1f26;border-radius:18px;padding:clamp(18px,3vw,34px);color:#f2f1ed}
+.res.on{display:block}
+.rgrid{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;align-items:center}
+.big{font:600 clamp(64px,10vw,104px)/.9 'JetBrains Mono',monospace;color:var(--acc)}
+.big small{display:block;font:400 15px Sora,sans-serif;color:#a9abb2;margin-top:10px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:14px}
+.facts div{font-size:14px;color:#a9abb2}.facts b{display:block;font:600 22px 'JetBrains Mono',monospace;color:#f2f1ed}
+#spark{width:100%;height:80px;display:block}
+.miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px;color:#a9abb2;align-items:center}
+.k1{font:600 15px 'JetBrains Mono',monospace;background:#2a2d35;color:#f2f1ed;border-radius:6px;padding:2px 8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:600}
+.btn.alt{background:transparent;border:1px solid var(--line);color:inherit}
+.res .btn.alt{border-color:#3a3d46}
+
+/* teclado */
+.kbwrap{padding-top:26px;padding-bottom:clamp(28px,4vw,52px)}
+.kbbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:12px;color:#a9abb2;font-size:14px}
+.kbbar label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.kbbar input{width:18px;height:18px;accent-color:var(--acc)}
+.kb{display:flex;flex-direction:column;gap:.5%;background:#0c0d10;padding:1.2%;border-radius:16px;box-shadow:0 18px 40px -18px #000;user-select:none}
+.row{display:flex;gap:.5%}
+.k{flex:var(--w,1) 1 0;aspect-ratio:var(--w,1)/1;max-height:62px;border-radius:7px;background:#262930;border-bottom:3px solid #17191d;color:#c9c8c3;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;font:500 clamp(9px,1.5vw,15px)/1 'JetBrains Mono',monospace;transition:background .08s,transform .08s;position:relative;overflow:hidden}
+.k i{font-style:normal;font-size:.75em;opacity:.6}
+.k.mod{font-family:Sora,sans-serif;font-size:clamp(8px,1.1vw,12px);justify-content:flex-end;color:#8d8f96}
+.k.home::after{content:'';position:absolute;bottom:6px;right:7px;width:8px;height:3px;background:#8d8f96;border-radius:2px}
+.fing .k[data-f]{background:color-mix(in srgb,var(--fc) 22%,#262930)}
+.k[data-f="0"],.k[data-f="7"]{--fc:#e85d75}.k[data-f="1"],.k[data-f="6"]{--fc:#e8a23d}.k[data-f="2"],.k[data-f="5"]{--fc:#4fb3e8}.k[data-f="3"]{--fc:#7bd389}.k[data-f="4"]{--fc:#b58cf0}.k[data-f="8"]{--fc:#8d8f96}
+.kb .k.next{background:var(--acc);color:#fff;transform:translateY(-2px)}
+.kb .k.next2{background:color-mix(in srgb,var(--acc) 55%,#262930);color:#fff}
+.kb .k.hit{transform:translateY(2px);border-bottom-width:1px}
+.heat .k[data-h]{background:color-mix(in srgb,var(--bad) var(--h),#262930)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:#8d8f96}
+.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--fc);margin-right:6px}
+.nokb .kb,.nokb .legend{display:none}
+
+/* progreso */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.tile{background:var(--card);border-radius:14px;padding:16px 18px}
+.tile b{display:block;font:600 34px/1.1 'JetBrains Mono',monospace}
+.tile span{font-size:14px;color:var(--mute)}
+.tile.hi b{color:var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+.panel{background:var(--card);border-radius:16px;padding:20px}
+#chart{width:100%;height:220px;display:block}
+.empty{color:var(--mute);font-size:15px;padding:30px 0;text-align:center}
+.weak{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.wk{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px}
+.wk b{font:600 18px 'JetBrains Mono',monospace;text-align:center;background:var(--key);border-radius:8px;padding:4px 0}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bad);border-radius:5px}
+.wk span{text-align:right;color:var(--mute)}
+.hist{margin-top:24px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:400}
+td.n{font-family:'JetBrains Mono',monospace}
+
+/* ajustes */
+.sets{background:var(--card)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px}
+.f label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.f input[type=text],.f input[type=number],.f select,.f textarea{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+.f textarea{min-height:140px;font-family:'JetBrains Mono',monospace;font-size:15px;resize:vertical}
+.f input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
+.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--acc)}
+.dots{display:flex;gap:10px;flex-wrap:wrap}
+.dot{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--c)}
+.dot[aria-pressed=true]{border-color:var(--ink)}
+.wide{grid-column:1/-1}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mute);background:var(--card);border-top:1px solid var(--line)}
+
+@media(max-width:760px){.two,.rgrid{grid-template-columns:minmax(0,1fr)}.live .hint{display:none}.streak{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="hd">
+      <div>
+        <h1 id="hello">Mi mecanografía</h1>
+        <p id="sub">Teclado español · tildes, ñ y signos incluidos</p>
+      </div>
+      <div class="today">
+        <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="#2c2f37"/><circle id="ringv" cx="32" cy="32" r="27" stroke="var(--acc)" stroke-linecap="round" stroke-dasharray="0 170" transform="rotate(-90 32 32)"/></svg>
+        <div><b id="todayMin">0 / 15 min</b><span>objetivo de hoy</span></div>
+        <div class="streak"><b id="streak">0 días</b><span>racha</span></div>
+      </div>
+    </div>
+    <div class="modes" id="modes" role="group" aria-label="Modo de práctica"></div>
+  </div>
+</header>
+
+<section class="band stage" aria-label="Zona de escritura" style="padding-top:22px;padding-bottom:0">
+  <div class="wrap">
+    <div class="live" aria-live="off">
+      <div><b id="lt">30</b><span id="ltl">s</span></div>
+      <div><b id="lw">0</b>ppm</div>
+      <div><b id="la">100</b>%</div>
+      <div class="hint">Tab o Esc para reiniciar</div>
+    </div>
+    <div class="box idle" id="box">
+      <div class="view"><div class="txt" id="txt"></div></div>
+      <input id="hid" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Escribe aquí">
+      <div class="veil">Haz clic aquí o pulsa cualquier tecla para empezar</div>
+    </div>
+    <div class="res" id="res" aria-live="polite">
+      <div class="rgrid">
+        <div class="big" id="rw">0<small>pulsaciones de palabra por minuto</small></div>
+        <div>
+          <div class="facts" id="rf"></div>
+          <svg id="spark" aria-label="Velocidad segundo a segundo"></svg>
+          <div class="miss" id="rm"></div>
+        </div>
+      </div>
+      <div class="acts">
+        <button class="btn" id="bNext">Siguiente (Tab)</button>
+        <button class="btn alt" id="bAgain">Repetir este texto</button>
+        <button class="btn alt" id="bWeak">Practicar mis fallos</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band stage kbwrap" id="kbsec" aria-label="Teclado">
+  <div class="wrap">
+    <div class="kbbar">
+      <label><input type="checkbox" id="oFing"> Colores por dedo</label>
+      <label><input type="checkbox" id="oHeat"> Mapa de fallos</label>
+    </div>
+    <div class="kb" id="kb"></div>
+    <div class="legend" id="legend">
+      <span style="--fc:#e85d75">Meñiques</span><span style="--fc:#e8a23d">Anulares</span><span style="--fc:#4fb3e8">Corazón</span><span style="--fc:#7bd389">Índice izquierdo</span><span style="--fc:#b58cf0">Índice derecho</span><span style="--fc:#8d8f96">Pulgares</span>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="progreso">
+  <div class="wrap">
+    <h2 id="progT">Tu progreso</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="two">
+      <div class="panel"><h3>Velocidad en tus últimas sesiones</h3><svg id="chart" aria-label="Gráfica de velocidad"></svg></div>
+      <div class="panel"><h3>Teclas que más fallas</h3><div class="weak" id="weak"></div><button class="btn" id="bWeak2">Practicar estas teclas</button></div>
+    </div>
+    <div class="hist" id="hist"></div>
+  </div>
+</section>
+
+<section class="band sets" id="ajustes">
+  <div class="wrap">
+    <h2>Ajustes</h2>
+    <div class="form">
+      <div class="f"><label for="sName">Tu nombre (para el saludo)</label><input type="text" id="sName" maxlength="30" placeholder="Escribe tu nombre"></div>
+      <div class="f"><label for="sGoal">Objetivo diario (minutos)</label><input type="number" id="sGoal" min="1" max="240"></div>
+      <div class="f"><label for="sSize">Tamaño del texto: <span id="sSizeV"></span> px</label><input type="range" id="sSize" min="18" max="44" step="1"></div>
+      <div class="f"><label for="sCaret">Cursor</label><select id="sCaret"><option value="l">Línea</option><option value="b">Bloque</option><option value="u">Subrayado</option></select></div>
+      <div class="f"><label>Color de acento</label><div class="dots" id="dots"></div></div>
+      <div class="f">
+        <label class="sw"><input type="checkbox" id="sCaps"> Mayúsculas en palabras sueltas</label>
+        <label class="sw"><input type="checkbox" id="sPunct"> Signos de puntuación (¿? ¡! , ;)</label>
+      </div>
+      <div class="f">
+        <label class="sw"><input type="checkbox" id="sStop"> Parar en cada error (hay que corregir)</label>
+        <label class="sw"><input type="checkbox" id="sBlind"> Modo ciego (no marca los errores)</label>
+      </div>
+      <div class="f">
+        <label class="sw"><input type="checkbox" id="sSound"> Sonido de teclas</label>
+        <label class="sw"><input type="checkbox" id="sKb"> Mostrar teclado en pantalla</label>
+      </div>
+      <div class="f wide"><label for="sCustom">Tus textos (para el modo «Mis textos»; separa cada texto con una línea en blanco)</label><textarea id="sCustom" placeholder="Pega aquí apuntes, definiciones o cualquier texto que quieras practicar."></textarea><p class="note">Practicar con tus propios apuntes es una forma de repasar mientras ganas velocidad.</p></div>
+      <div class="f wide acts" style="margin-top:0">
+        <button class="btn alt" id="bCopy">Copiar mis datos</button>
+        <button class="btn alt" id="bReset">Borrar historial</button>
+        <span class="note" id="dataNote">Todo se guarda solo en este navegador.</span>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>Ppm = (caracteres correctos ÷ 5) por minuto. Precisión = pulsaciones correctas ÷ pulsaciones totales.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{const v=localStorage.getItem('meca.'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('meca.'+k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const DEF={name:'',goal:15,size:28,caret:'l',acc:'#f0532d',caps:false,punct:false,stop:false,blind:false,sound:false,kb:true,fing:true,heat:false,mode:'palabras',len:'t30'};
+const S=Object.assign({},DEF,load('settings',{}));
+let H=load('hist',[]);
+let K=load('keys',{});
+let CUSTOM=load('custom','');
+
+/* ---------- textos ---------- */
+const W='de la que el en y a los se del las un por con no una su para es al lo como más pero sus le ya o este sí porque esta entre cuando muy sin sobre también me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante ellos esto antes algunos qué unos yo otro otras otra él tanto esa estos mucho quienes nada muchos cual poco ella estar estas algunas algo nosotros mi mis tú te ti tu tus ellas vosotros os mío mía tuyo suyo nuestro casa tiempo vida día mundo año mano parte hombre cosa forma caso noche agua lugar trabajo punto palabra libro clase examen tema nota apuntes pista partido pelota red saque golpe equipo ciudad calle tarde semana mañana mes hora momento gente amigo familia ejemplo problema número idea fuerza historia cuenta razón grupo verdad nombre cabeza camino orden mesa puerta mirar pensar decir hacer poder tener querer saber llegar pasar deber poner parecer quedar creer hablar llevar dejar seguir encontrar llamar venir salir volver tomar conocer vivir sentir tratar contar empezar esperar buscar existir entrar escribir perder producir ocurrir entender pedir recibir recordar terminar permitir aparecer conseguir comenzar servir sacar necesitar mantener resultar leer caer cambiar presentar crear abrir considerar oír acabar convertir ganar formar traer partir morir aceptar realizar suponer comprender lograr explicar bueno grande nuevo primero mismo largo cierto claro mejor rápido lento fuerte alto bajo joven viejo blanco negro rojo verde azul feliz difícil fácil posible real general'.split(' ');
+const WA='también está más qué cómo día así después según país años niño mañana español compañero pequeño música rápido fácil difícil último público número teléfono árbol lápiz corazón canción acción razón jamás además quizás allí aquí tú él mí pingüino vergüenza cigüeña cariño señal otoño sueño baño montaña araña búho café sofá menú bebé crédito álgebra fórmula ecuación cálculo física química lógica práctica estadística teoría análisis síntesis página párrafo exámenes lección atención opinión pasión camión avión ratón jardín inglés francés japonés océano sábado miércoles víspera pájaro brújula ángulo vértice círculo triángulo cuántos dónde cuándo porqué ingeniería energía óptica mecánica término método'.split(' ');
+const FR=['El que madruga tiene tiempo para un café tranquilo antes de clase.','Escribir sin mirar el teclado es cuestión de paciencia y de constancia.','¿Has visto lo rápido que se pasa la tarde cuando estudias con música?','La pista estaba mojada, así que el partido se jugó con mucho cuidado.','Mañana repasaré los ejercicios del tema cuatro y haré un resumen.','¡Qué alegría da terminar un examen difícil con tiempo de sobra!','Cada dedo tiene su zona: respeta las teclas guía y no mires abajo.','El volumen de un cilindro depende del radio al cuadrado y de la altura.','Si el saque entra con efecto, el rival tendrá que retroceder un paso.','Los viernes por la tarde el campus se queda casi vacío y en silencio.','Una buena postura evita dolores: espalda recta y muñecas relajadas.','Apunté en la agenda tres tareas, dos lecturas y una llamada pendiente.','La práctica diaria de diez minutos vale más que una hora el domingo.','Después de la lluvia, el olor a tierra mojada llenaba toda la calle.','Pon el café, abre el portátil y empieza por lo que más te cuesta.','¿Quién dijo que la ñ era difícil? Con el meñique derecho llega sola.','El vídeo duraba veinte minutos, pero lo vi dos veces para entenderlo.','Guardé los apuntes en una carpeta nueva; así no se me pierden más.'];
+const CODE=['const suma = (a, b) => a + b;','for (let i = 0; i < 10; i++) { total += i; }','def media(xs): return sum(xs) / len(xs)','if (x > 0 && y !== null) { console.log(x); }','import numpy as np','x = np.linspace(0, 1, 100)','SELECT nombre, nota FROM alumnos WHERE nota >= 5;','let dobles = [1, 2, 3].map(n => n * 2);','print(f"Resultado: {res:.2f}")','while (i < n) { i *= 2; }','return { ok: true, datos: [] };','git commit -m "arregla el bucle"','y = a * x**2 + b * x + c','if not lista: raise ValueError("vacía")','const el = document.querySelector("#id");','for k, v in datos.items(): print(k, v)'];
+const NUM=()=>{const r=Math.random(),n=Math.floor(Math.random()*10000);return r<.35?String(n):r<.45?(n%100)+'%':r<.55?'('+(n%50)+')':r<.62?(n%20)+','+(n%100):r<.7?(n%9+1)+'/'+(n%7+2):r<.76?(n%90+10)+'€':r<.82?'#'+(n%40):r<.88?(n%9)+'+'+(n%7)+'='+((n%9)+(n%7)):r<.94?(n%28+1)+'/'+(n%12+1)+'/'+(2000+n%27):'@'+W[n%W.length]};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+
+function weakKeys(){
+  return Object.entries(K).filter(([c,v])=>v.h+v.m>=12&&v.m>0&&c!==' ').map(([c,v])=>({c,r:v.m/(v.h+v.m),n:v.h+v.m})).sort((a,b)=>b.r-a.r).slice(0,8);
+}
+
+function stream(mode){
+  let i=0,seq=null;
+  const decorate=w=>{
+    if(S.caps&&Math.random()<.2)w=cap(w);
+    if(S.punct){const r=Math.random();if(r<.08)w=w+',';else if(r<.12)w=w+'.';else if(r<.14)w='¿'+w+'?';else if(r<.16)w='¡'+w+'!';else if(r<.18)w=w+';';else if(r<.2)w=w+':';}
+    return w;
+  };
+  if(mode==='frases'){seq=[...FR].sort(()=>Math.random()-.5).join(' ').split(' ')}
+  if(mode==='codigo'){seq=[...CODE].sort(()=>Math.random()-.5).join(' ').split(/\s+/)}
+  if(mode==='propio'){const parts=CUSTOM.split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean);seq=(parts.length?pick(parts):'Escribe tus propios textos en Ajustes, más abajo, y aparecerán aquí para practicar.').split(/\s+/)}
+  let pool=W;
+  if(mode==='debiles'){
+    const wk=weakKeys().map(x=>x.c.toLowerCase());
+    const all=[...W,...WA];
+    pool=wk.length?all.filter(w=>wk.some(c=>w.includes(c))):all;
+    if(pool.length<15)pool=all;
+  }
+  return ()=>{
+    if(seq)return seq[i++%seq.length];
+    if(mode==='acentos')return decorate(Math.random()<.7?pick(WA):pick(W));
+    if(mode==='numeros')return Math.random()<.5?NUM():pick(W);
+    return decorate(pick(pool));
+  };
+}
+
+/* ---------- teclado ES ---------- */
+// [base, shift, ancho, dedo, altgr]
+const ROWS=[
+ [['º','ª',1,0,'\\'],['1','!',1,0,'|'],['2','"',1,1,'@'],['3','·',1,2,'#'],['4','$',1,3,'~'],['5','%',1,3,'€'],['6','&',1,4,'¬'],['7','/',1,4],['8','(',1,5],['9',')',1,6],['0','=',1,7],["'",'?',1,7],['¡','¿',1,7],['⌫','',2,7,,1]],
+ [['Tab','',1.5,0,,1],['q','',1,0],['w','',1,1],['e','',1,2,'€'],['r','',1,3],['t','',1,3],['y','',1,4],['u','',1,4],['i','',1,5],['o','',1,6],['p','',1,7],['`','^',1,7,'['],['+','*',1,7,']'],['Intro','',1.5,7,,1]],
+ [['Bloq','',1.75,0,,1],['a','',1,0],['s','',1,1],['d','',1,2],['f','',1,3],['g','',1,3],['h','',1,4],['j','',1,4],['k','',1,5],['l','',1,6],['ñ','',1,7],['´','¨',1,7,'{'],['ç','',1,7,'}'],['','',1.25,7,,1]],
+ [['ShiftL','',1.25,0,,1],['<','>',1,0],['z','',1,0],['x','',1,1],['c','',1,2],['v','',1,3],['b','',1,3],['n','',1,4],['m','',1,4],[',',';',1,5],['.',':',1,6],['-','_',1,7],['ShiftR','',2.75,7,,1]],
+ [['Ctrl','',1.25,,,1],['Win','',1.25,,,1],['Alt','',1.25,,,1],[' ','',6.25,8],['AltGr','',1.25,,,1],['Win','',1.25,,,1],['Menú','',1.25,,,1],['Ctrl','',1.25,,,1]]
+];
+const MAP={};const KEYF={};
+const HOME='asdfjklñ';
+function buildKb(){
+  let html='';
+  ROWS.forEach(r=>{
+    html+='<div class="row">';
+    r.forEach(([b,s,w,f,ag,mod])=>{
+      const id=mod?b:b;
+      const label=mod?(b.startsWith('Shift')?'Mayús':b):(b===' '?'':(/[a-zñç]/.test(b)?b.toUpperCase():b));
+      const top=mod?'':(s?s:'')+(ag?' '+ag:'');
+      html+=`<div class="k${mod?' mod':''}${HOME.includes(b)&&b?' home':''}" style="--w:${w}" data-k="${esc(id)}"${f!==undefined&&f!==null&&!mod?` data-f="${f}"`:''}><i>${esc(top)}</i><span>${esc(label)}</span></div>`;
+      if(!mod){
+        KEYF[b]=f;
+        MAP[b]={k:b};
+        if(/[a-zñç]/.test(b))MAP[b.toUpperCase()]={k:b,sh:1};
+        if(s)MAP[s]={k:b,sh:1};
+        if(ag)MAP[ag]=MAP[ag]||{k:b,ag:1};
+      }
+    });
+    html+='</div>';
+  });
+  $('#kb').innerHTML=html;
+  'aeiou'.split('').forEach(v=>{
+    const a={a:'á',e:'é',i:'í',o:'ó',u:'ú'}[v];
+    MAP[a]={k:v,dead:'´'};MAP[a.toUpperCase()]={k:v,sh:1,dead:'´'};
+  });
+  MAP['ü']={k:'u',dead:'´',dsh:1};MAP['Ü']={k:'u',sh:1,dead:'´',dsh:1};
+}
+const keyEl=k=>document.querySelector(`.k[data-k="${CSS.escape(k)}"]`);
+function highlight(ch){
+  document.querySelectorAll('.k.next,.k.next2').forEach(e=>e.classList.remove('next','next2'));
+  if(ch===undefined)return;
+  const m=MAP[ch];if(!m)return;
+  const el=keyEl(m.k);el&&el.classList.add('next');
+  const left=(KEYF[m.k]??8)<=3;
+  if(m.sh){const s=keyEl(left?'ShiftR':'ShiftL');s&&s.classList.add('next2')}
+  if(m.ag){const s=keyEl('AltGr');s&&s.classList.add('next2')}
+  if(m.dead){const d=keyEl('´');d&&d.classList.add('next2');if(m.dsh){const s=keyEl('ShiftL');s&&s.classList.add('next2')}}
+}
+function flashKey(ch){const m=MAP[ch];if(!m)return;const el=keyEl(m.k);if(!el)return;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),90)}
+function paintHeat(){
+  document.querySelectorAll('.k[data-h]').forEach(e=>{e.removeAttribute('data-h');e.style.removeProperty('--h')});
+  if(!S.heat)return;
+  const agg={};
+  Object.entries(K).forEach(([c,v])=>{const m=MAP[c];if(!m)return;const a=agg[m.k]||(agg[m.k]={h:0,m:0});a.h+=v.h;a.m+=v.m});
+  Object.entries(agg).forEach(([k,v])=>{const n=v.h+v.m;if(n<5)return;const el=keyEl(k);if(!el)return;el.dataset.h=1;el.style.setProperty('--h',Math.min(90,Math.round(v.m/n*500))+'%')});
+}
+
+/* ---------- sonido ---------- */
+let AC=null;
+function beep(bad){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=bad?'square':'triangle';o.frequency.value=bad?150:520+Math.random()*80;
+    g.gain.setValueAtTime(bad?.05:.04,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(bad?.12:.04));
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.13);
+  }catch(e){}
+}
+
+/* ---------- motor ---------- */
+const MODES=[['palabras','Palabras'],['frases','Frases'],['acentos','Tildes y ñ'],['numeros','Números y signos'],['codigo','Código'],['propio','Mis textos'],['debiles','Mis fallos']];
+const LENS=[['t15','15 s'],['t30','30 s'],['t60','1 min'],['t120','2 min'],['t300','5 min'],['w10','10 palabras'],['w25','25 palabras'],['w50','50 palabras'],['w100','100 palabras']];
+let T=null,timer=null,next=null,lastWords=null;
+const txt=$('#txt'),box=$('#box'),hid=$('#hid');
+
+function wordsHtml(ws,lead){
+  return (lead?'<span class="c sp"> </span>':'')+ws.map(w=>'<span class="w">'+[...w].map(c=>`<span class="c">${esc(c)}</span>`).join('')+'</span>').join('<span class="c sp"> </span>');
+}
+function newTest(words){
+  clearInterval(timer);
+  const isT=S.len[0]==='t',n=+S.len.slice(1);
+  next=stream(S.mode);
+  if(!words){words=[];const count=isT?Math.max(60,n*2):n;for(let i=0;i<count;i++)words.push(next())}
+  lastWords=words.slice();
+  T={text:words.join(' '),pos:0,ok:[],start:0,ks:0,good:0,err:0,done:false,secs:[],miss:{},isT,dur:isT?n:0,lastSec:0};
+  txt.innerHTML=wordsHtml(words);txt.style.transform='';
+  T.spans=[...txt.querySelectorAll('.c')];
+  $('#res').classList.remove('on');box.style.display='';box.classList.add('idle');box.classList.remove('typing');
+  setCur();live();
+}
+function extend(){
+  const add=[];for(let i=0;i<40;i++)add.push(next());
+  T.text+=' '+add.join(' ');
+  txt.insertAdjacentHTML('beforeend',wordsHtml(add,true));
+  T.spans=[...txt.querySelectorAll('.c')];
+}
+function setCur(){
+  T.spans.forEach(s=>s.classList.remove('cur'));
+  const s=T.spans[T.pos];
+  if(s){s.classList.add('cur');const lh=parseFloat(getComputedStyle(txt).lineHeight);const top=s.offsetTop;txt.style.transform=top>lh?`translateY(${-(top-lh)}px)`:''}
+  if(S.kb)highlight(T.text[T.pos]);
+}
+const elapsed=()=>T.start?(performance.now()-T.start)/1000:0;
+function correctChars(){let c=0;for(let i=0;i<T.pos;i++)if(T.ok[i])c++;return c}
+function wpm(){const e=elapsed();return e>2?Math.round(correctChars()/5/(e/60)):0}
+function acc(){return T.ks?Math.round(T.good/T.ks*100):100}
+function live(){
+  const e=elapsed();
+  $('#lt').textContent=T.isT?Math.max(0,Math.ceil(T.dur-e)):Math.round(e);
+  $('#ltl').textContent=T.isT?'s':'s · '+(T.text.split(' ').length-(T.text.slice(T.pos).split(' ').length-1))+'/'+T.text.split(' ').length;
+  $('#lw').textContent=wpm();$('#la').textContent=acc();
+}
+function tick(){
+  const e=elapsed();
+  const s=Math.floor(e);
+  if(s>T.lastSec){T.lastSec=s;T.secs.push(wpm())}
+  live();
+  if(T.isT&&e>=T.dur)finish();
+}
+function stat(c,ok){if(c===undefined)return;const v=K[c]||(K[c]={h:0,m:0});ok?v.h++:v.m++}
+function type(ch){
+  if(!T||T.done)return;
+  if(!T.start){T.start=performance.now();timer=setInterval(tick,200);box.classList.remove('idle')}
+  box.classList.add('typing');clearTimeout(type.t);type.t=setTimeout(()=>box.classList.remove('typing'),600);
+  const exp=T.text[T.pos];
+  T.ks++;flashKey(ch);
+  if(ch===exp){T.good++;T.ok[T.pos]=true;stat(exp,1);beep(0)}
+  else{
+    T.err++;stat(exp,0);T.miss[exp]=(T.miss[exp]||0)+1;beep(1);
+    if(S.stop){box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');live();return}
+    T.ok[T.pos]=false;
+  }
+  const sp=T.spans[T.pos];sp.classList.add(T.ok[T.pos]?'ok':'no');
+  T.pos++;
+  if(!T.isT&&T.pos>=T.text.length){finish();return}
+  if(T.isT&&T.text.length-T.pos<200)extend();
+  setCur();live();
+}
+function back(word){
+  if(!T||T.done||T.pos===0)return;
+  do{T.pos--;T.ok[T.pos]=undefined;T.spans[T.pos].classList.remove('ok','no')}
+  while(word&&T.pos>0&&T.text[T.pos-1]!==' ');
+  setCur();live();
+}
+function finish(){
+  clearInterval(timer);T.done=true;
+  const e=T.isT?T.dur:elapsed();
+  const w=Math.round(correctChars()/5/(e/60)),raw=Math.round(T.pos/5/(e/60)),a=acc();
+  if(T.ks>=10){
+    const d=new Date();
+    H.push({t:Date.now(),day:`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,wpm:w,raw,acc:a,mode:S.mode,len:S.len,s:Math.round(e),err:T.err});
+    if(H.length>1000)H=H.slice(-1000);
+    save('hist',H);save('keys',K);
+  }
+  box.style.display='none';
+  const best=H.length>1&&w>=Math.max(...H.slice(0,-1).map(h=>h.wpm));
+  $('#rw').innerHTML=w+`<small>${best?'¡Nuevo récord personal!':'palabras por minuto'}</small>`;
+  const modeName=MODES.find(m=>m[0]===S.mode)[1];
+  $('#rf').innerHTML=[['Precisión',a+'%'],['Bruto',raw+' ppm'],['Errores',T.err],['Tiempo',Math.round(e)+' s'],['Modo',modeName]].map(([l,v])=>`<div>${l}<b>${esc(v)}</b></div>`).join('');
+  const ms=Object.entries(T.miss).sort((x,y)=>y[1]-x[1]).slice(0,10);
+  $('#rm').innerHTML=ms.length?'Fallaste: '+ms.map(([c,n])=>`<span class="k1">${c===' '?'espacio':esc(c)} ×${n}</span>`).join(''):'Sin fallos. Impecable.';
+  $('#res').classList.add('on');
+  highlight();drawSpark();refresh();
+  $('#bNext').focus();
+}
+function drawSpark(){
+  const svg=$('#spark'),W=svg.clientWidth||300,Hh=80,d=T.secs.length?T.secs:[0];
+  const mx=Math.max(10,...d),step=d.length>1?W/(d.length-1):W;
+  const pts=d.map((v,i)=>`${(i*step).toFixed(1)},${(Hh-6-(v/mx)*(Hh-14)).toFixed(1)}`).join(' ');
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  svg.innerHTML=`<polyline points="0,${Hh} ${pts} ${W},${Hh}" fill="color-mix(in srgb,var(--acc) 18%,transparent)" stroke="none"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`;
+}
+
+/* ---------- entrada ---------- */
+function flush(){const v=hid.value;hid.value='';for(const ch of v)type(ch)}
+hid.addEventListener('input',e=>{
+  if(e.isComposing)return;
+  if(e.inputType==='deleteContentBackward'){back();hid.value='';return}
+  flush();
+});
+hid.addEventListener('compositionend',flush);
+hid.addEventListener('keydown',e=>{
+  if(e.key==='Backspace'){e.preventDefault();back(e.ctrlKey||e.altKey)}
+  else if(e.key==='Tab'||e.key==='Escape'){e.preventDefault();newTest()}
+  else if(e.key==='Enter'){e.preventDefault()}
+});
+box.addEventListener('click',()=>hid.focus());
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t!==hid&&(t.matches('input,textarea,select,button')||e.ctrlKey||e.metaKey))return;
+  if(e.key==='Tab'&&T.done){e.preventDefault();newTest();hid.focus();return}
+  if(t!==hid&&!T.done&&e.key.length===1||t!==hid&&!T.done&&e.key==='Dead'){hid.focus()}
+});
+$('#bNext').onclick=()=>{newTest();hid.focus()};
+$('#bAgain').onclick=()=>{newTest(lastWords);hid.focus()};
+const goWeak=()=>{setMode('debiles');window.scrollTo({top:0,behavior:'smooth'});hid.focus()};
+$('#bWeak').onclick=goWeak;$('#bWeak2').onclick=goWeak;
+
+/* ---------- barra de modos ---------- */
+function renderModes(){
+  $('#modes').innerHTML=MODES.map(([k,l])=>`<button class="chip" id="m-${k}" data-m="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join('')+
+  '<span class="sep" aria-hidden="true"></span><select id="len" aria-label="Duración">'+LENS.map(([k,l])=>`<option value="${k}"${S.len===k?' selected':''}>${l}</option>`).join('')+'</select>';
+  $('#modes').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);hid.focus()});
+  $('#len').onchange=e=>{S.len=e.target.value;save('settings',S);newTest();hid.focus()};
+}
+function setMode(m){S.mode=m;save('settings',S);document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));newTest()}
+
+/* ---------- progreso ---------- */
+const dkey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function refresh(){
+  const today=dkey(new Date());
+  const mins=H.filter(h=>h.day===today).reduce((a,h)=>a+h.s,0)/60;
+  $('#todayMin').textContent=`${Math.floor(mins)} / ${S.goal} min`;
+  const p=Math.min(1,mins/S.goal);$('#ringv').setAttribute('stroke-dasharray',`${(p*169.6).toFixed(1)} 170`);
+  const days=new Set(H.map(h=>h.day));let st=0;const d=new Date();
+  if(!days.has(dkey(d)))d.setDate(d.getDate()-1);
+  while(days.has(dkey(d))){st++;d.setDate(d.getDate()-1)}
+  $('#streak').textContent=st+(st===1?' día':' días');
+  $('#hello').textContent=S.name?`Hola, ${S.name}`:'Mi mecanografía';
+  $('#progT').textContent=S.name?`El progreso de ${S.name}`:'Tu progreso';
+
+  const last10=H.slice(-10);
+  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+  const tot=H.reduce((a,h)=>a+h.s,0);
+  $('#tiles').innerHTML=[
+    ['hi',H.length?Math.max(...H.map(h=>h.wpm)):'–','Mejor marca (ppm)'],
+    ['',H.length?avg(last10.map(h=>h.wpm)):'–','Media últimas 10'],
+    ['',H.length?avg(last10.map(h=>h.acc))+'%':'–','Precisión media'],
+    ['',tot>=3600?(tot/3600).toFixed(1)+' h':Math.round(tot/60)+' min','Tiempo practicado'],
+    ['',H.length,'Sesiones']
+  ].map(([c,v,l])=>`<div class="tile ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+
+  const wk=weakKeys();
+  $('#weak').innerHTML=wk.length?wk.map(x=>`<div class="wk"><b>${x.c===' '?'␣':esc(x.c)}</b><div class="bar"><i style="width:${Math.min(100,Math.round(x.r*300))}%"></i></div><span>${Math.round(x.r*100)}%</span></div>`).join(''):'<div class="empty">Haz unas cuantas sesiones y aquí verás qué teclas te cuestan más.</div>';
+  $('#bWeak2').style.display=wk.length?'':'none';
+
+  const rows=H.slice(-12).reverse();
+  $('#hist').innerHTML=rows.length?'<h3>Últimas sesiones</h3><table><thead><tr><th>Fecha</th><th>Modo</th><th>Ppm</th><th>Precisión</th></tr></thead><tbody>'+rows.map(h=>{const d=new Date(h.t);const m=MODES.find(x=>x[0]===h.mode);return `<tr><td>${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</td><td>${esc(m?m[1]:h.mode)}</td><td class="n">${h.wpm}</td><td class="n">${h.acc}%</td></tr>`}).join('')+'</tbody></table>':'';
+  drawChart();paintHeat();
+}
+function drawChart(){
+  const svg=$('#chart'),W=svg.clientWidth||400,Hh=220,pad={l:34,r:14,t:14,b:24};
+  const d=H.slice(-40);
+  if(d.length<2){svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" fill="var(--mute)" font-size="15">Tu gráfica aparecerá tras dos sesiones</text>`;return}
+  const mx=Math.ceil(Math.max(...d.map(h=>h.wpm),20)/10)*10;
+  const x=i=>pad.l+i*(W-pad.l-pad.r)/(d.length-1),y=v=>pad.t+(1-v/mx)*(Hh-pad.t-pad.b);
+  const grid=[0,mx/2,mx].map(v=>`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l-8}" y="${y(v)+4}" text-anchor="end" fill="var(--mute)" font-size="12">${v}</text>`).join('');
+  const pts=d.map((h,i)=>`${x(i).toFixed(1)},${y(h.wpm).toFixed(1)}`).join(' ');
+  const a=Math.round(d.reduce((s,h)=>s+h.wpm,0)/d.length);
+  const last=d[d.length-1];
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  svg.innerHTML=grid+`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(a)}" y2="${y(a)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${W-pad.r}" y="${y(a)-6}" text-anchor="end" fill="var(--mute)" font-size="12">media ${a}</text><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`+d.map((h,i)=>`<circle cx="${x(i)}" cy="${y(h.wpm)}" r="${i===d.length-1?5:3}" fill="var(--acc)"><title>${h.wpm} ppm · ${h.acc}%</title></circle>`).join('')+`<text x="${x(d.length-1)-8}" y="${y(last.wpm)-10}" text-anchor="end" fill="var(--ink)" font-size="13" font-weight="600">${last.wpm} ppm</text>`;
+}
+const chartObs=new ResizeObserver(()=>drawChart());chartObs.observe($('#chart'));
+
+/* ---------- ajustes ---------- */
+const ACCS=['#f0532d','#2d6cf0','#d6246e','#d99a00','#0aa5a0','#8a5cf6'];
+function apply(){
+  const r=document.documentElement.style;
+  r.setProperty('--acc',S.acc);r.setProperty('--size',S.size+'px');
+  box.classList.toggle('caret-b',S.caret==='b');box.classList.toggle('caret-u',S.caret==='u');
+  box.classList.toggle('blind',S.blind);
+  $('#kbsec').classList.toggle('nokb',!S.kb);
+  $('#kb').classList.toggle('fing',S.fing);$('#kb').classList.toggle('heat',S.heat);
+  $('#sSizeV').textContent=S.size;
+  $('#dots').querySelectorAll('.dot').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.acc));
+}
+function initSettings(){
+  $('#dots').innerHTML=ACCS.map(c=>`<button class="dot" id="acc-${c.slice(1)}" data-c="${c}" style="--c:${c}" aria-label="Acento ${c}"></button>`).join('');
+  $('#dots').querySelectorAll('.dot').forEach(b=>b.onclick=()=>{S.acc=b.dataset.c;save('settings',S);apply()});
+  const bind=(id,key,kind,after)=>{const el=$(id);if(kind==='c')el.checked=S[key];else el.value=S[key];
+    el.addEventListener(kind==='c'||el.tagName==='SELECT'?'change':'input',()=>{S[key]=kind==='c'?el.checked:kind==='n'?Math.max(1,+el.value||1):el.value;save('settings',S);apply();after&&after()})};
+  bind('#sName','name','t',refresh);bind('#sGoal','goal','n',refresh);bind('#sSize','size','n',()=>T&&setCur());bind('#sCaret','caret','t');
+  bind('#sCaps','caps','c',()=>!T.start&&newTest());bind('#sPunct','punct','c',()=>!T.start&&newTest());
+  bind('#sStop','stop','c');bind('#sBlind','blind','c');bind('#sSound','sound','c');bind('#sKb','kb','c',()=>T&&setCur());
+  bind('#oFing','fing','c');bind('#oHeat','heat','c',paintHeat);
+  const ta=$('#sCustom');ta.value=CUSTOM;ta.addEventListener('input',()=>{CUSTOM=ta.value;save('custom',CUSTOM);if(S.mode==='propio'&&!T.start)newTest()});
+  $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({settings:S,hist:H,keys:K,custom:CUSTOM}));$('#dataNote').textContent='Copiado al portapapeles.'}catch(e){$('#dataNote').textContent='Tu navegador no ha dejado copiar.'}};
+  let armed=false;
+  $('#bReset').onclick=()=>{if(!armed){armed=true;$('#bReset').textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{armed=false;$('#bReset').textContent='Borrar historial'},4000);return}
+    H=[];K={};save('hist',H);save('keys',K);armed=false;$('#bReset').textContent='Borrar historial';$('#dataNote').textContent='Historial borrado.';refresh()};
+}
+
+buildKb();renderModes();initSettings();apply();newTest();refresh();
+}
+</script>
+</body>
+</html>

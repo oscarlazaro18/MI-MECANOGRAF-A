@@ -1,0 +1,306 @@
+# Mi mecanografía · Plan por fases
+
+Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.html`) en una web personal de mecanografía en español, con perfiles, temas, examen, fallos, evolución con objetivos, aprendizaje desde cero e historias ramificadas.
+
+Estado actual: **plan escrito, pendiente de confirmación de Oscar para empezar la fase 1.**
+
+---
+
+## 1. Lo que ya existe y qué se reutiliza
+
+La v1 es `index.html` (≈40 KB, HTML + CSS + JS en un archivo), subida al proyecto el 14/12/2026. En la fase 1 se guardará una copia intacta en `mi-mecanografia/v1/index.html` como referencia.
+
+| Pieza de la v1 | Qué hace | Qué pasa con ella |
+|---|---|---|
+| Diseño visual | Banda oscura `#15171c`, acento `#f0532d` (con 6 acentos elegibles), Sora + JetBrains Mono, claro/oscuro con `light-dark()`, foco visible, objetivos táctiles de 44 px, `prefers-reduced-motion` | **Se conserva tal cual**: las variables CSS pasan a `css/base.css`. Se añade un selector Auto/Claro/Oscuro (el CSS ya admite `data-theme`, pero no había botón). |
+| Motor de escritura | Caja con 3 líneas visibles y desplazamiento, cursor línea/bloque/subrayado, modo «parar en cada error», modo ciego, retroceso por carácter y por palabra, teclas muertas (tildes y diéresis), pruebas por tiempo o por nº de palabras, gráfica de velocidad segundo a segundo | **Se reutiliza** en `js/motor.js`, convertido en componente que reciben Práctica, Examen, Fallos y, más adelante, Avanzado e Historias. Se añade: pausa (en textos largos Esc pausa en vez de reiniciar), barra de progreso del texto y modo «texto completo» (termina al acabar el texto). |
+| Teclado ISO español | Teclado en pantalla con Mayús, AltGr, tecla muerta, colores por dedo, marca de teclas guía, resaltado de la siguiente tecla y mapa de fallos | **Se reutiliza** en `js/teclado.js`. Se añade el resaltado de columna del dedo y las manos guía (fase 2). |
+| Modos | Palabras, Frases, Tildes y ñ, Números y signos, Código, Mis textos, Mis fallos | Pasan a Práctica como «Ejercicios rápidos». «Mis textos» se mantiene. «Mis fallos» pasa a la sección Fallos (con acceso directo). |
+| Listas de palabras y frases | Están dentro del código | Se sacan a `data/palabras.js` (contenido separado del código). |
+| Estadísticas | Historial (máx. 1000 sesiones), aciertos/fallos por tecla, racha diaria, objetivo diario de minutos (15 por defecto), mejor marca, media, gráfica SVG, tabla de últimas sesiones | Se reutilizan y se amplían en Evolución. El objetivo diario deja de tener valor por defecto (ver §5 y decisiones abiertas). |
+| Datos | `localStorage` con claves `meca.settings`, `meca.hist`, `meca.keys`, `meca.custom` | Se migran al primer perfil (ver §3). Las claves antiguas no se borran. |
+| Exportar | Solo copia el JSON al portapapeles | Se sustituye por **exportar a archivo e importar desde archivo**. |
+
+Detalles de la v1 que se corrigen de paso: el resultado dice «pulsaciones de palabra por minuto» (pasa a «palabras por minuto»), y la fecha del día se guarda sin ceros (`2026-1-5`), lo que se normaliza a `2026-01-05` al migrar.
+
+---
+
+## 2. Estructura de archivos
+
+Web **estática, sin servidor, sin paso de compilación y sin dependencias**. Se abre con doble clic en `index.html` y también desde un alojamiento estático (para compartirla por enlace).
+
+```
+mi-mecanografia/
+├── index.html              ← cascarón: cabecera, menú fijo, <main> y la lista de <script>
+├── PLAN.md                 ← este plan y el seguimiento
+├── COMO-AMPLIAR.md         ← guía corta para añadir temas, textos, lecciones e historias
+├── v1/index.html           ← copia intacta de la versión original
+├── css/
+│   ├── base.css            ← variables, tipografía, claro/oscuro (sacado de la v1)
+│   ├── componentes.css     ← botones, chips, tarjetas, menú, diálogos
+│   ├── teclado.css
+│   └── vistas.css          ← estilos propios de cada sección
+├── js/
+│   ├── app.js              ← arranque y enrutador por almohadilla (#/practica, #/examen…)
+│   ├── datos.js            ← registro de contenido MECA.registrar() y cargador de data/
+│   ├── almacen.js          ← perfiles, localStorage, migración, exportar e importar
+│   ├── motor.js            ← motor de escritura
+│   ├── teclado.js          ← teclado ISO español, dedos, resaltado, mapa de fallos
+│   ├── estadisticas.js     ← ppm, precisión, agregados por tecla/fila/semana, combinaciones y palabras falladas
+│   ├── objetivos.js        ← motor de objetivos (§5)
+│   ├── graficas.js         ← gráficas SVG sin librerías
+│   ├── sonido.js           ← sonidos con Web Audio (sin archivos de audio)
+│   └── vistas/
+│       ├── bienvenida.js   ← primera visita: nombre y gustos
+│       ├── inicio.js       ← cuatro accesos grandes
+│       ├── practica.js
+│       ├── examen.js
+│       ├── fallos.js
+│       ├── evolucion.js    ← gráficas y objetivos
+│       ├── perfil.js       ← perfil, gustos, ajustes, datos
+│       ├── iniciacion.js   ← (fase 2) lecciones paso a paso
+│       ├── juego-carriles.js   ← (fase 2)
+│       ├── juego-escalada.js   ← (fase 2)
+│       ├── intermedio.js   ← (fase 3)
+│       ├── avanzado.js     ← (fase 3)
+│       └── historias.js    ← (fase 3)
+├── img/
+│   └── mascota-*.svg       ← (fase 2) mascota y ambientación originales, dibujadas en SVG
+└── data/
+    ├── indice.js           ← lista de archivos de datos a cargar (único sitio que se toca al añadir uno)
+    ├── config.js           ← umbrales ajustables (realismo de metas, márgenes del semáforo…)
+    ├── temas.js            ← catálogo de temas (id, nombre, grupo, icono)
+    ├── palabras.js         ← palabras, tildes, frases y código sacados de la v1
+    ├── textos/
+    │   ├── futbol-zaragoza.js
+    │   ├── futbol-liga.js
+    │   ├── futbol-europa.js
+    │   ├── tenis.js
+    │   ├── otros-deportes-padel.js
+    │   ├── musica.js
+    │   ├── cine.js
+    │   ├── videojuegos.js
+    │   ├── ciencia.js
+    │   ├── viajes.js
+    │   └── simbolos-formulas.js
+    ├── lecciones/          ← (fase 2) iniciacion-01.js … ; (fase 3) intermedio-*.js
+    └── historias/          ← (fase 3) una historia ramificada por archivo
+```
+
+### Formato de los datos: archivos `.js` que registran contenido (no JSON)
+
+Al abrir la web con doble clic (`file://`), los navegadores bloquean `fetch()` de archivos JSON y también los módulos ES (`<script type="module">`). Lo único que funciona igual en `file://` y en un alojamiento es el `<script src>` clásico. Por eso:
+
+- Todo el código usa **scripts clásicos** con un único objeto global `MECA` (nada de `import`).
+- Cada archivo de datos es un `.js` que solo llama a `MECA.registrar(...)` con un objeto literal. Se lee y se edita como si fuera JSON, sin lógica dentro.
+- `data/indice.js` lista los archivos; `js/datos.js` los inserta como `<script>` y espera a que carguen antes de arrancar.
+
+Así el contenido queda separado de la lógica y se amplía sin tocar el código. Ejemplo de la forma (orientativo):
+
+```js
+MECA.registrar('textos', 'tenis', [
+  { id: 'tenis-01', titulo: 'El saque de las seis de la tarde', longitud: 'corto', texto: '…' },
+  { id: 'tenis-02', titulo: 'Diario de un torneo de barrio',   longitud: 'largo', texto: '…' }
+]);
+```
+
+**Cómo añadir un tema nuevo** (quedará explicado en `COMO-AMPLIAR.md`):
+1. Añadir una línea al catálogo `data/temas.js` (id, nombre, grupo, icono).
+2. Crear `data/textos/<id>.js` con sus textos.
+3. Añadir la ruta del archivo a `data/indice.js`.
+
+El tema aparece solo en los gustos del perfil, en Práctica, en Examen y (si tiene historias) en Historias. Una nueva «tanda» de textos es lo mismo: otro archivo, p. ej. `data/textos/tenis-2.js`, y una línea en el índice.
+
+Las fuentes Sora y JetBrains Mono se siguen cargando de Google Fonts como en la v1; sin conexión, se usan fuentes del sistema y la web funciona igual.
+
+---
+
+## 3. Modelo de datos por perfil (localStorage)
+
+Sin cuentas. Cada navegador guarda sus perfiles; varias personas pueden compartir ordenador con perfiles distintos. Todo bajo el prefijo nuevo `meca2.` para no pisar la v1.
+
+| Clave | Contenido |
+|---|---|
+| `meca2.perfiles` | `{ version, activo, lista: [{ id, nombre, creado, color }] }` |
+| `meca2.p.<id>.ajustes` | Los ajustes de la v1 (tamaño, cursor, acento, sonido, teclado, colores por dedo, mapa, parar en error, ciego, mayúsculas, puntuación) + tema visual Auto/Claro/Oscuro |
+| `meca2.p.<id>.gustos` | Lista de ids de temas elegidos |
+| `meca2.p.<id>.sesiones` | Historial: `{ id, t, dia:'AAAA-MM-DD', seccion:'practica'|'examen'|'fallos'|'leccion'|'historia', modo, tema, textoId, chars, longitud:'corto'|'medio'|'largo', s, ppm, bruto, prec, err, ks }`. Máx. 3000 entradas; las más antiguas se resumen por semana antes de recortarse. |
+| `meca2.p.<id>.teclas` | Aciertos/fallos totales por carácter (como `meca.keys`) |
+| `meca2.p.<id>.semanas` | Agregados por semana ISO: minutos, sesiones, ppm y precisión medias, y aciertos/fallos por tecla y por fila. Alimenta «mejora por tecla y por fila» y «constancia» sin guardar cada pulsación. |
+| `meca2.p.<id>.fallos` | Contadores de combinaciones de dos letras falladas y de palabras con fallo (las 200 más frecuentes) |
+| `meca2.p.<id>.objetivo` | Meta activa o `null` (ver §5) y su historial de reajustes |
+| `meca2.p.<id>.mistextos` | Texto de «Mis textos» |
+| `meca2.p.<id>.progreso` | (fases 2 y 3) lecciones completadas, estrellas, historias empezadas y rama en curso |
+
+Tamaño estimado por perfil con uso intenso: menos de 1 MB (el límite del navegador ronda 5 MB por web).
+
+**Exportar**: descarga `mi-mecanografia-<nombre>-<fecha>.json` con `{ formato:'mi-mecanografia', version, exportado, perfil:{…todas sus claves…} }`. Opción de exportar todos los perfiles del navegador en un archivo.
+
+**Importar**: se elige un archivo; se valida el formato y la versión; se ofrece **crear un perfil nuevo** o **reemplazar el perfil actual** (con confirmación de doble pulsación, como el «Borrar historial» de la v1). Si el archivo es de una versión anterior, se convierte al formato actual.
+
+**Migración desde la v1**: al arrancar, si existe `meca.hist` o `meca.settings` y no hay `meca2.perfiles`, se crea un perfil con el nombre guardado en `meca.settings.name` (o «Yo»), se copian ajustes, historial, teclas y «Mis textos», se normalizan las fechas y se marca `migrado:true`. Las claves `meca.*` no se borran. Si se ha abierto la v1 desde otro sitio (otro archivo u otra web), sus datos están en otro almacén del navegador: para eso está «Importar» (la v1 solo copiaba al portapapeles, así que también se acepta pegar ese texto).
+
+**Primera visita**: si no hay perfiles, pantalla de bienvenida: nombre, gustos (casillas con los temas) y «¿ya sabes escribir con todos los dedos?» (sí → sugiere Práctica; no → sugiere Aprender; solo es una sugerencia, todo queda accesible). Con varios perfiles, un selector «¿Quién eres?» al entrar y en el menú.
+
+---
+
+## 4. Fases
+
+Regla común: **cada fase termina en un estado que funciona**, probado en el navegador (abriendo `index.html` directamente y servido por HTTP), con el seguimiento de §7 actualizado. Pruebas con Chromium automatizado (clics y escritura simulada) más una revisión visual de cada sección en claro y oscuro, móvil y escritorio.
+
+### Fase 1 · Base, perfiles, Práctica, Examen, Fallos y Evolución con Objetivos
+
+Tareas:
+1. Copiar la v1 a `v1/` y separar CSS y JS en la estructura de §2 sin cambiar el aspecto.
+2. Cargador de datos (`MECA.registrar` + `data/indice.js`) y enrutador por almohadilla.
+3. Menú fijo: Inicio, Aprender (desplegable Iniciación/Intermedio/Avanzado, con aviso «llega en la fase 2/3»), Historias («llega en la fase 3»), Examen, Práctica, Fallos, Evolución, Perfil. En móvil, menú plegable.
+4. Pantalla de inicio con los cuatro accesos grandes (Aprender, Historias, Modo examen, Práctica), saludo, racha y anillo del día.
+5. Perfiles: bienvenida con nombre y gustos, selector de perfil, crear/renombrar/borrar perfil, migración de la v1, exportar e importar a archivo.
+6. Práctica: entrada principal «Textos por tema» filtrada por gustos (con selector para cambiar de tema en el momento), elección de longitud y modo texto completo; «Ejercicios rápidos» con los modos de la v1; «Mis textos».
+7. Modo examen: pruebas cronometradas de 1, 3 y 5 minutos con texto según gustos no repetido recientemente, sin pausa, resultado con ppm, precisión y errores, guardado en el historial como examen. Opción «sin retroceso».
+8. Fallos: teclas, combinaciones de dos letras y palabras más falladas, y botones de práctica dirigida para cada una (ejercicios generados con palabras del banco que contienen esas teclas o combinaciones).
+9. Evolución básica: velocidad y precisión en el tiempo, práctica frente a examen, constancia por semana (minutos y días), textos largos frente a cortos, mejora por tecla y por fila (semana a semana), tabla de sesiones.
+10. Objetivos (motor completo de §5): crear, ver, editar y abandonar meta; semáforo, objetivos semanales y diarios, reajuste, proyección y aviso de meta poco realista.
+11. Perfil y ajustes: todo lo de la v1 + tema visual Auto/Claro/Oscuro, gustos, datos (exportar, importar, borrar).
+12. Contenido: catálogo de 11 temas y **solo 2 textos originales por tema** (uno corto de ~300 caracteres y uno largo de ~1200), 22 en total; `palabras.js` con las listas de la v1; `COMO-AMPLIAR.md`.
+
+Estado que funciona al cerrar la fase 1: se crea un perfil desde cero, se eligen gustos, se practica un texto de un tema y un examen, ambos aparecen en Evolución y en Fallos, se crea una meta y se ve el semáforo, se exporta el perfil y se importa en otro navegador limpio con los mismos datos. Los datos de la v1 aparecen migrados. Aprender e Historias muestran un aviso claro de «próximamente», sin enlaces rotos.
+
+### Fase 2 · Iniciación con los dos minijuegos y 3-4 lecciones
+
+Orden de teclas propio para Iniciación (completo, aunque en esta fase solo se escriben las 3-4 primeras lecciones):
+- Fila central: F J → D K → S L → A Ñ → G H → **repaso fila central**.
+- Fila superior: E I → R U → T Y → W O → Q P → **repaso**.
+- Fila inferior: V M → C , → X . → Z - → B N → **repaso general**.
+- Final: Mayúsculas, tildes y diéresis (tecla muerta), ¿? ¡!, números, signos (`^ / ( ) = *`), con un repaso tras cada bloque.
+
+Tareas:
+1. Motor de lecciones: cada lección es un archivo de datos con 10-12 pantallas de tipos fijos: `intro` (postura y teclas guía), `presenta` (tecla nueva con teclado y manos guía marcando el dedo), `carriles`, `escalada`, `practica` (escritura corta con el motor), `repaso`, `cierre` (resultado, estrellas y siguiente paso).
+2. Manos guía en SVG sobre el teclado, con el dedo que toca marcado en su color; resaltado de tecla y de columna del dedo.
+3. Minijuego «carriles»: cola de 4 filas con una letra cada una, situada a la izquierda o a la derecha según su lado del teclado; se teclea la de abajo; acierto = check verde y la cola baja; fallo = la fila se pone roja; el teclado resalta la tecla y la columna del dedo.
+4. Minijuego «escalada»: personaje original que sube por plataformas; cada plataforma tiene 3 letras que mezclan teclas nuevas y aprendidas; al completarla salta a la siguiente; si falla, la letra se marca en rojo y el personaje no avanza hasta teclear la correcta.
+5. Mascota y ambientación originales en SVG, con frases de ánimo propias, y botón de sonido (activar/silenciar) visible en las lecciones.
+6. Progreso de lecciones por perfil y su paso a Evolución (minutos y precisión de lecciones).
+7. Lecciones de muestra: 1 (F J), 2 (D K), 3 (S L) y 4 (A Ñ con repaso).
+
+Estado que funciona: una persona que no sabe escribir puede abrir Aprender › Iniciación, hacer las lecciones 1-4 solas, de principio a fin, con ambos minijuegos, y el progreso queda guardado. Las lecciones siguientes aparecen en el mapa como «próximamente».
+
+### Fase 3 · Intermedio, Avanzado e Historias
+
+Tareas:
+1. Intermedio: palabras por filas, de la fila central hacia fuera (central → central + superior → todas → con mayúsculas y tildes), con objetivos de precisión para pasar de nivel.
+2. Avanzado: frases y párrafos completos sin minijuegos, de los temas según gustos, con exigencia creciente de precisión y velocidad.
+3. Historias: motor de historias ramificadas. Cada historia es un archivo con nodos `{ id, texto, opciones:[{ etiqueta, va }] }` y finales. Cada nodo está pensado para unos 2 minutos de escritura; si la persona escribe despacio y el nodo se alarga, se hace una pausa de respiro en un punto y seguido (sin elección). Al terminar el nodo se pausa y ofrece 2-3 opciones. Se guarda dónde va cada historia para poder seguir otro día.
+4. Historias de muestra originales, elegidas según gustos (mínimo 3 de temas distintos, cada una con al menos 2 decisiones y 3 finales).
+5. Ampliar el banco de textos a «varios textos por tema de distinta longitud» (objetivo: 6 por tema: 2 cortos, 2 medios, 2 largos).
+
+Estado que funciona: se puede recorrer cualquier historia de muestra hasta un final eligiendo opciones, retomarla tras recargar la página, y completar al menos una lección de Intermedio y una de Avanzado. Evolución recoge todo.
+
+---
+
+## 5. Motor de objetivos
+
+**Sin meta por defecto.** Si no hay meta, Evolución muestra un botón «Ponerme un objetivo» y nada más.
+
+**Crear meta**: el usuario elige ppm objetivo, precisión objetivo o ambas, y fecha límite. Hacen falta al menos 3 sesiones previas (si no las hay, se propone hacer un examen de 3 minutos para tener punto de partida).
+
+**Punto de partida**: media de las últimas 5 sesiones de Práctica y Examen de al menos 1 minuto (descartando lecciones e historias). Se guarda fijo en la meta.
+
+**Trayectoria no lineal**: la mejora es rápida al principio y se frena cerca del techo. Curva de rendimientos decrecientes:
+
+  `objetivo(t) = P0 + (Meta − P0) · (1 − e^(−k·t/T)) / (1 − e^(−k))`
+
+con `t` días transcurridos, `T` días totales y `k ≈ 2` (en `data/config.js`). Para la precisión se aplica la misma curva sobre el **porcentaje de error** (100 − precisión) en escala logarítmica, porque bajar del 5 % al 2,5 % de error cuesta lo mismo que del 10 % al 5 %.
+
+**Objetivos semanales y diarios**: de la curva salen el valor a alcanzar al final de cada semana y el del día (ppm y precisión). Los minutos de práctica diarios se calculan según la mejora que exige la semana (más mejora pedida → más minutos, entre 10 y 45 min/día, ajustable en config) y se reflejan en el anillo del día de la cabecera.
+
+**Semáforo**: se compara la media móvil de las últimas 5 sesiones (o de los últimos 7 días) con el valor de la curva para hoy:
+- verde, **por delante**: por encima de la curva en más de un 3 %;
+- ámbar, **en ruta**: dentro de ±3 %;
+- rojo, **por detrás**: por debajo en más de un 3 %.
+
+**Reajuste**: si lleva 7 días seguidos por detrás (o el lunes de cada semana si está por detrás), se recalcula la curva desde el nivel actual hasta la meta con el tiempo que queda; la curva original sigue visible en punteado. Si con el reajuste la meta pasa a ser poco realista, se avisa y se propone mover la fecha o bajar la meta (decide el usuario).
+
+**Proyección**: ajuste logarítmico a las medias semanales reales (mínimo 2 semanas de datos) que da el valor esperado en la fecha límite y la fecha estimada en la que se alcanzaría la meta.
+
+**Aviso de meta poco realista** (umbrales en `data/config.js`, orientativos y revisables con datos reales):
+- mejora pedida de más de 3 ppm por semana de media, o más del 8 % semanal sobre el punto de partida;
+- precisión pedida por encima del 99,5 %, o bajar el error a menos de la mitad en menos de 4 semanas;
+- meta por encima de 130 ppm.
+
+El aviso explica por qué y propone una fecha o una cifra realistas, pero deja guardar la meta igualmente.
+
+---
+
+## 6. Reglas de contenido
+
+- Todo en español y para teclado español (ñ, tildes, ¿?, ¡!, ü, comillas y signos en su sitio del ISO español).
+- **Todo original**: textos, historias, personajes, mascota, ilustraciones y nombres los escribimos o dibujamos aquí. La mecánica se inspira en typing.com, pero no se copian sus textos, gráficos, mascota, nombres de juegos ni código.
+- Equipos y deportes reales (Real Zaragoza, Liga, fútbol europeo, tenis, pádel…): solo historias inventadas (aficionados, partidos de barrio, personajes ficticios) o datos generales (reglas, cómo se juega, ambiente de un estadio). **Nada de resultados, fichajes, fechas o cifras concretas, ni nombres de jugadores reales, ni frases atribuidas a personas reales.**
+- Lo mismo para música, cine y videojuegos: se habla de géneros, oficios, historia general y experiencias inventadas; sin letras de canciones, diálogos de películas ni personajes con derechos.
+- El tema «Símbolos y fórmulas» entrena `^ / ( ) = * + - < > % € @ # [ ] { } _ "` con fórmulas y expresiones escritas por nosotros.
+- ppm = (caracteres correctos ÷ 5) por minuto. Precisión = pulsaciones correctas ÷ pulsaciones totales. Igual en toda la web.
+- El contenido vive en `data/`, nunca dentro de la lógica.
+
+---
+
+## 7. Seguimiento
+
+Se marca `[x]` al terminar cada tarea y se anota la fecha de cierre de cada fase.
+
+### Fase 0 · Plan
+- [x] Leer la v1 completa
+- [x] Escribir PLAN.md (14/12/2026)
+- [ ] Confirmación de Oscar para empezar la fase 1
+
+### Fase 1 · Base
+- [ ] Copia de la v1 y separación en archivos sin cambio visual
+- [ ] Cargador de datos y enrutador
+- [ ] Menú fijo y pantalla de inicio
+- [ ] Perfiles, bienvenida y gustos
+- [ ] Migración desde la v1
+- [ ] Exportar e importar a archivo
+- [ ] Práctica (textos por tema, ejercicios rápidos, Mis textos)
+- [ ] Modo examen
+- [ ] Fallos con práctica dirigida
+- [ ] Evolución básica (gráficas)
+- [ ] Objetivos (curva, semáforo, reajuste, proyección, aviso)
+- [ ] Perfil y ajustes (con tema Auto/Claro/Oscuro)
+- [ ] Contenido: 11 temas × 2 textos + palabras.js + COMO-AMPLIAR.md
+- [ ] Prueba en el navegador (file:// y http, claro/oscuro, móvil/escritorio)
+- [ ] Fase 1 cerrada (fecha: …)
+
+### Fase 2 · Iniciación
+- [ ] Motor de lecciones por pantallas
+- [ ] Manos guía y resaltado de columna
+- [ ] Minijuego «carriles»
+- [ ] Minijuego «escalada»
+- [ ] Mascota, ambientación y botón de sonido
+- [ ] Progreso de lecciones
+- [ ] Lecciones 1-4
+- [ ] Prueba en el navegador
+- [ ] Fase 2 cerrada (fecha: …)
+
+### Fase 3 · Intermedio, Avanzado e Historias
+- [ ] Intermedio
+- [ ] Avanzado
+- [ ] Motor de historias ramificadas
+- [ ] Historias de muestra (≥ 3)
+- [ ] Banco de textos ampliado (≈ 6 por tema)
+- [ ] Prueba en el navegador
+- [ ] Fase 3 cerrada (fecha: …)
+
+---
+
+## 8. Riesgos y decisiones abiertas
+
+**Riesgos**
+- **Datos por navegador**: cada navegador (y cada forma de abrir la web: archivo local o enlace) tiene su propio almacén. Si alguien borra los datos del navegador, pierde su progreso. Mitigación: exportar e importar, y un recordatorio suave de exportar cada cierto tiempo.
+- **Abrir como archivo en Firefox/Safari**: con `file://` algunos navegadores aíslan el almacenamiento de forma rara. Con un enlace a un alojamiento estático no pasa. Se probará en ambos casos.
+- **Teclas muertas en móvil y otros sistemas**: la v1 ya trata la tecla muerta, pero los teclados de móvil se comportan distinto. La web se diseña para ordenador; en móvil se podrá usar, sin garantizarlo en Aprender.
+- **Realismo de los umbrales de metas**: son orientativos; se ajustarán cuando haya datos reales.
+
+**Decisiones para Oscar** (con mi propuesta entre paréntesis)
+1. **Dónde alojarla para compartir el enlace.** (GitHub Pages: gratis, estático y con enlace fijo. Si prefieres, también vale Netlify o mandar la carpeta en un zip para abrir con doble clic.)
+2. **Objetivo diario de minutos sin meta.** La v1 trae 15 min por defecto. (Quitar el valor por defecto: el anillo solo aparece si tienes una meta o si eliges tú los minutos en Perfil.)
+3. **Mascota de la fase 2.** (Propongo un personaje original y sencillo, por ejemplo un pequeño escalador con mochila, dibujado en SVG. Si tienes una idea o nombre, dímelo antes de la fase 2.)
