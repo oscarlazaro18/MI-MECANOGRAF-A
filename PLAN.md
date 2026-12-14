@@ -2,7 +2,18 @@
 
 Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.html`) en una web personal de mecanografía en español, con perfiles, temas, examen, fallos, evolución con objetivos, aprendizaje desde cero e historias ramificadas.
 
-Estado actual: **fases 1, 2 y 3 terminadas y publicadas** (14/12/2026). En curso: ampliación del banco de textos por tandas.
+Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y banco de textos ampliado.
+
+### Resumen de lo hecho
+- 20 temas × 6 textos (2 cortos, 2 medios y 2 largos aprox.) = 120 textos originales, añadidos en 6 tandas por orden de prioridad (archivos `data/textos/<tema>.js` y `<tema>-2.js`).
+- 5 historias ramificadas (fútbol, perros, montaña, relojería, pádel), cada una con 2 decisiones por camino y 4 finales.
+- Iniciación: 26 lecciones (4 escritas a mano y 22 generadas), Intermedio: 6 niveles, Avanzado: 6 niveles.
+
+### Pendiente o posibles mejoras
+- Más historias ramificadas para temas que aún no tienen la suya (música, moda, videojuegos, cine).
+- Escribir a mano las lecciones 5-26 de Iniciación si las generadas se quedan cortas.
+- Ajustar los umbrales de objetivos (data/config.js) cuando haya datos reales de uso.
+- Recordatorio periódico para exportar los datos.
 
 Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, rama `gh-pages`). El código está en la raíz del repositorio `oscarlazaro18/MI-MECANOGRAF-A`.
 
@@ -297,22 +308,22 @@ Se marca `[x]` al terminar cada tarea y se anota la fecha de cierre de cada fase
 - [x] Fase 1 cerrada (fecha: 14/12/2026)
 
 ### Fase 2 · Iniciación
-- [ ] Motor de lecciones por pantallas
-- [ ] Manos guía y resaltado de columna
-- [ ] Minijuego «carriles»
-- [ ] Minijuego «escalada»
-- [ ] Mascota, ambientación y botón de sonido
-- [ ] Progreso de lecciones
-- [ ] Lecciones 1-4
-- [ ] Prueba en el navegador
-- [ ] Fase 2 cerrada (fecha: …)
+- [x] Motor de lecciones por pantallas
+- [x] Manos guía y resaltado de columna
+- [x] Minijuego «carriles»
+- [x] Minijuego «escalada»
+- [x] Mascota, ambientación y botón de sonido
+- [x] Progreso de lecciones
+- [x] Lecciones 1-4 escritas a mano; las 22 restantes del plan se generan solas (todas jugables)
+- [x] Prueba en el navegador
+- [x] Fase 2 cerrada (fecha: 14/12/2026)
 
 ### Fase 3 · Intermedio, Avanzado e Historias
 - [x] Intermedio (6 niveles: fila central → superior → todas → mayúsculas y tildes → puntuación → números)
 - [x] Avanzado (6 niveles: frases cortas → frases largas → párrafos → textos largos → símbolos)
 - [x] Motor de historias ramificadas
-- [x] Historias de muestra: 4 historias, cada una con 2 decisiones por camino y 4 finales
-- [ ] Banco de textos ampliado (≈ 6 por tema)
+- [x] Historias de muestra: 5 historias, cada una con 2 decisiones por camino y 4 finales
+- [x] Banco de textos ampliado: 6 por tema en los 20 temas
 - [x] Prueba en el navegador
 - [x] Fase 3 cerrada (fecha: 14/12/2026)
 

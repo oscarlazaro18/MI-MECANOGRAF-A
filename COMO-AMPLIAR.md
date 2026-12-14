@@ -48,6 +48,10 @@ Cada nodo debe tener `opciones` (2 o 3) o `fin: true`.
 
 El plan completo de lecciones está en `data/lecciones/iniciacion.js` (`curso`). Las lecciones que no tienen pantallas escritas a mano se generan solas a partir de sus teclas nuevas. Para escribir una a mano, crea `data/lecciones/ini-XX.js` siguiendo el formato de `ini-01.js` y añádela al índice.
 
+## Intermedio y Avanzado
+
+Los niveles están en `data/lecciones/intermedio.js` y `data/lecciones/avanzado.js`. Cada nivel indica qué se practica (letras, modo o longitud de texto), cuántos ejercicios hay que aprobar y la precisión (y velocidad) necesarias. Añadir un nivel es añadir un objeto a la lista. Avanzado usa automáticamente los textos de los temas del perfil.
+
 ## Ajustar umbrales
 
 `data/config.js` reúne los números ajustables: márgenes del semáforo, avisos de metas poco realistas, minutos diarios, duraciones de examen y precisión para las estrellas de las lecciones.

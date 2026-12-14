@@ -38,11 +38,15 @@ window.MECA_INDICE = [
   'data/textos/psicologia.js',
   'data/textos/psicologia-2.js',
   'data/textos/historia.js',
+  'data/textos/historia-2.js',
   'data/textos/tecnologia.js',
+  'data/textos/tecnologia-2.js',
   'data/textos/humor.js',
   'data/textos/humor-2.js',
   'data/textos/videojuegos.js',
+  'data/textos/videojuegos-2.js',
   'data/textos/ciencia.js',
+  'data/textos/ciencia-2.js',
 
   /* Aprender: lecciones */
   'data/lecciones/iniciacion.js',
@@ -57,5 +61,6 @@ window.MECA_INDICE = [
   'data/historias/la-bufanda-perdida.js',
   'data/historias/el-perro-del-faro.js',
   'data/historias/la-ruta-de-la-niebla.js',
-  'data/historias/la-tienda-de-relojes.js'
+  'data/historias/la-tienda-de-relojes.js',
+  'data/historias/el-torneo-de-dobles.js'
 ];
