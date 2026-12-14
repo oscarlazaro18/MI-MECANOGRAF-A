@@ -8,8 +8,11 @@ window.MECA_INDICE = [
 
   /* Textos por tema */
   'data/textos/futbol-zaragoza.js',
+  'data/textos/futbol-zaragoza-2.js',
   'data/textos/futbol-liga.js',
+  'data/textos/futbol-liga-2.js',
   'data/textos/futbol-europa.js',
+  'data/textos/futbol-europa-2.js',
   'data/textos/perros.js',
   'data/textos/animales.js',
   'data/textos/tenis.js',
