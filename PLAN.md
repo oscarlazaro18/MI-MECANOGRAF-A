@@ -2,7 +2,7 @@
 
 Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.html`) en una web personal de mecanografía en español, con perfiles, temas, examen, fallos, evolución con objetivos, aprendizaje desde cero e historias ramificadas.
 
-Estado actual: **fases 1 y 2 terminadas y publicadas** (14/12/2026). En curso: fase 3.
+Estado actual: **fases 1, 2 y 3 terminadas y publicadas** (14/12/2026). En curso: ampliación del banco de textos por tandas.
 
 Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, rama `gh-pages`). El código está en la raíz del repositorio `oscarlazaro18/MI-MECANOGRAF-A`.
 
@@ -26,6 +26,8 @@ Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, r
 - Fase 2: las manos guía son dos manos en SVG bajo el teclado y, además, Octavio levanta el tentáculo del dedo que toca. Los minijuegos leen la tecla pulsada (keydown); las teclas que necesitan tecla muerta (tildes, ü, ^) no entran en los minijuegos y se practican con el motor de escritura.
 - En las prácticas de las lecciones hay que corregir cada error antes de seguir (modo «parar en error»). Estrellas por precisión: 90 %, 95 % y 98 % (data/config.js).
 - La escalada transcurre en un arrecife: Octavio sube de roca en roca hasta la superficie.
+- Fase 3: los niveles de Intermedio y Avanzado no se bloquean (se recomienda el siguiente); un nivel se supera con 3 ejercicios aprobados (precisión y, en algunos, ppm mínimos, en los archivos de data/lecciones/).
+- Historias: cada tramo tiene unos 450-650 caracteres (unos 2 minutos a 45-60 ppm). No hay pausa extra a mitad de tramo: Esc pausa cuando se quiera y el cronómetro se detiene solo tras 10 s sin teclear. Se eligen con las teclas 1, 2 y 3 o con clic, y se guarda el punto exacto para seguir otro día.
 - El código se carga con un cargador (`js/datos.js`) que inserta los scripts en orden; la lista de datos está en `data/indice.js`.
 
 ---
@@ -306,13 +308,13 @@ Se marca `[x]` al terminar cada tarea y se anota la fecha de cierre de cada fase
 - [ ] Fase 2 cerrada (fecha: …)
 
 ### Fase 3 · Intermedio, Avanzado e Historias
-- [ ] Intermedio
-- [ ] Avanzado
-- [ ] Motor de historias ramificadas
-- [ ] Historias de muestra (≥ 3)
+- [x] Intermedio (6 niveles: fila central → superior → todas → mayúsculas y tildes → puntuación → números)
+- [x] Avanzado (6 niveles: frases cortas → frases largas → párrafos → textos largos → símbolos)
+- [x] Motor de historias ramificadas
+- [x] Historias de muestra: 4 historias, cada una con 2 decisiones por camino y 4 finales
 - [ ] Banco de textos ampliado (≈ 6 por tema)
-- [ ] Prueba en el navegador
-- [ ] Fase 3 cerrada (fecha: …)
+- [x] Prueba en el navegador
+- [x] Fase 3 cerrada (fecha: 14/12/2026)
 
 ---
 

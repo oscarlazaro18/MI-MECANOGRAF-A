@@ -33,5 +33,13 @@ window.MECA_INDICE = [
   'data/lecciones/ini-01.js',
   'data/lecciones/ini-02.js',
   'data/lecciones/ini-03.js',
-  'data/lecciones/ini-04.js'
+  'data/lecciones/ini-04.js',
+  'data/lecciones/intermedio.js',
+  'data/lecciones/avanzado.js',
+
+  /* Historias ramificadas */
+  'data/historias/la-bufanda-perdida.js',
+  'data/historias/el-perro-del-faro.js',
+  'data/historias/la-ruta-de-la-niebla.js',
+  'data/historias/la-tienda-de-relojes.js'
 ];
