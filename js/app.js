@@ -19,6 +19,7 @@
     const p = A.activo(); const S = A.ajustes(); const ses = A.sesiones();
     $('#hello').textContent = p ? `Hola, ${p.nombre}` : 'Mi mecanografía';
     $('#sub').textContent = p ? 'Mi mecanografía · teclado español' : 'Teclado español · tildes, ñ y signos incluidos';
+    if (p && MECA.retos) MECA.retos.comprobar();
     if (p && MECA.avatar) { MECA.avatar.comprobar(); const nv = MECA.avatar.estado().nv; $('#sub').textContent = `Nivel ${nv.n}${nv.titulo ? ' · ' + nv.titulo : ''}`; }
     $('#avatar').textContent = p ? p.nombre.charAt(0).toUpperCase() : '?';
     $('#avatar').style.setProperty('--pc', p?.color || 'var(--acc)');

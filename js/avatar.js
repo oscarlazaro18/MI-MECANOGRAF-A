@@ -36,6 +36,7 @@
       bufanda: () => `<path d="M50 112 Q100 136 150 112 L150 126 Q100 150 50 126 Z" fill="#d6246e"/><path d="M118 128 l8 34 l16 -4 l-8 -34 Z" fill="#b81d5c"/><path d="M70 122 v12 M90 126 v14 M110 126 v14 M130 122 v12" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>`,
       medalla: () => `<path d="M84 116 L100 140 L116 116" fill="none" stroke="#2d6cf0" stroke-width="7"/><circle cx="100" cy="146" r="11" fill="#f4c24f" stroke="#c99420" stroke-width="3"/><path d="M100 140 l2 5 h5 l-4 3 l2 5 l-5 -3 l-5 3 l2 -5 l-4 -3 h5 Z" fill="#c99420"/>`,
       perlas: () => `<g fill="#fbf8f0" stroke="#d9d3c3" stroke-width="1">${Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (0.15 + 0.7 * i / 10); return `<circle cx="${(100 - 46 * Math.cos(a)).toFixed(1)}" cy="${(110 + 18 * Math.sin(a)).toFixed(1)}" r="5"/>`; }).join('')}</g>`,
+      estrella: () => `<path d="M100 118 l5 11 l12 1 l-9 8 l3 12 l-11 -6 l-11 6 l3 -12 l-9 -8 l12 -1 Z" fill="#f2789a" stroke="#c94770" stroke-width="2" stroke-linejoin="round"/><circle cx="97" cy="133" r="1.6" fill="#fff"/><circle cx="104" cy="131" r="1.6" fill="#fff"/>`,
       cohete: () => `<g transform="translate(100 130) rotate(-30)"><path d="M0 -16 C8 -8 8 6 5 12 h-10 C-8 6 -8 -8 0 -16 Z" fill="#f4f1ea"/><circle cy="-3" r="3.5" fill="#4fb3e8"/><path d="M-5 12 l-6 6 l2 -10 M5 12 l6 6 l-2 -10" fill="#f0532d"/><path d="M-3 13 l3 8 l3 -8" fill="#f4c24f"/></g>`
     }
   };
@@ -64,13 +65,14 @@
       lecciones: lecs.length, estrellas: lecs.reduce((s, l) => s + (l.estrellas || 0), 0), estrellas3: lecs.filter(l => l.estrellas >= 3).length,
       aprobados, niveles, finales, partidas: juegos.partidas || 0,
       racha: rachaMaxima(ses),
-      ppm: ses.filter(s => s.s >= 55 && s.prec >= 90).reduce((m, s) => Math.max(m, s.ppm || 0), 0)
+      ppm: ses.filter(s => s.s >= 55 && s.prec >= 90).reduce((m, s) => Math.max(m, s.ppm || 0), 0),
+      retos: MECA.retos ? MECA.retos.hechos().length : 0
     };
   }
   function xpDe(h) {
     const X = Object.assign({ cadaCaracteres: 10, leccion: 25, estrella: 25, ejercicioAprobado: 30, nivelSuperado: 100, final: 60, partida: 8 }, cfg().xp);
     return Math.floor(h.chars / X.cadaCaracteres) + h.lecciones * X.leccion + h.estrellas * X.estrella +
-      h.aprobados * X.ejercicioAprobado + h.niveles * X.nivelSuperado + h.finales * X.final + h.partidas * X.partida;
+      h.aprobados * X.ejercicioAprobado + h.niveles * X.nivelSuperado + h.finales * X.final + h.partidas * X.partida + (h.retos || 0) * (MECA.retos ? MECA.retos.XP_RETO : 0);
   }
   /* XP acumulada para llegar al nivel n (nivel 1 = 0) */
   const umbral = n => cfg().paso * n * (n - 1) / 2;
@@ -85,7 +87,7 @@
   const REQ_TXT = {
     nivel: n => `Llega al nivel ${n}`, lecciones: n => `Completa ${n} lecciones de Iniciación`, estrellas3: n => `Saca 3 estrellas en ${n} lecciones`,
     niveles: n => `Supera ${n} niveles de Intermedio o Avanzado`, finales: n => `Descubre ${n} ${n === 1 ? 'final' : 'finales'} de Historias`,
-    racha: n => `Practica ${n} días seguidos`, ppm: n => `Escribe 1 minuto a ${n} ppm con 90% de precisión`, juegos: n => `Juega ${n} partidas en Minijuegos`
+    racha: n => `Practica ${n} días seguidos`, ppm: n => `Escribe 1 minuto a ${n} ppm con 90% de precisión`, juegos: n => `Juega ${n} partidas en Minijuegos`, retos: n => `Supera ${n} retos del día`
   };
   function cumple(req, h, nv) {
     if (!req) return true;
@@ -163,7 +165,7 @@
         <p class="mp-nivel" style="font-size:20px">Nivel ${nv.n}${nv.titulo ? ' · ' + U.esc(nv.titulo) : ''}</p>
         <div class="xpbar grande"><i style="width:${(nv.pct * 100).toFixed(1)}%"></i></div>
         <p class="mute">${U.num(nv.xp, 0)} XP. Te faltan ${U.num(nv.falta, 0)} XP para el nivel ${nv.n + 1}.</p>
-        <p class="mute peq-txt">Ganas experiencia escribiendo (1 XP cada ${(c.xp || {}).cadaCaracteres || 10} letras correctas), terminando lecciones y estrellas, aprobando ejercicios y niveles, descubriendo finales de historias y jugando minijuegos.</p>
+        <p class="mute peq-txt">Ganas experiencia escribiendo (1 XP cada ${(c.xp || {}).cadaCaracteres || 10} letras correctas), terminando lecciones y estrellas, aprobando ejercicios y niveles, descubriendo finales de historias, jugando minijuegos y superando el reto del día.</p>
         <p class="mute peq-txt">Llevas ${h.lecciones} ${h.lecciones === 1 ? "lección" : "lecciones"}, ${h.niveles} ${h.niveles === 1 ? "nivel superado" : "niveles superados"}, ${h.finales} ${h.finales === 1 ? "final" : "finales"}, ${h.partidas} ${h.partidas === 1 ? "partida" : "partidas"}, una racha máxima de ${h.racha} ${h.racha === 1 ? "día" : "días"} y un mejor minuto de ${h.ppm} ppm.</p></div></div>
         ${Object.keys(TIPOS).map(fila).join('')}`;
       cont.querySelectorAll('.obj:not([disabled])').forEach(b => b.onclick = () => { equipar(b.dataset.t, b.dataset.id); pintar(); MECA.refrescarCabecera && MECA.refrescarCabecera(); });

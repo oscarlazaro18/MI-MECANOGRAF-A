@@ -9,6 +9,7 @@
      racha: N        → llegar a una racha de N días seguidos
      ppm: N          → una sesión de al menos 1 minuto a N ppm con un 90% de precisión o más
      juegos: N       → jugar N partidas en la sala de minijuegos
+     retos: N        → superar N retos del día
    El dibujo de cada gorro, gafas o complemento está en js/avatar.js (mismo id). */
 MECA.registrar('config', 'avatar', {
   avatar: {
@@ -57,6 +58,7 @@ MECA.registrar('config', 'avatar', {
       { id: 'bufanda', nombre: 'Bufanda', req: { finales: 3 } },
       { id: 'medalla', nombre: 'Medalla', req: { estrellas3: 10 } },
       { id: 'perlas', nombre: 'Collar de perlas', req: { nivel: 11 } },
+      { id: 'estrella', nombre: 'Estrella de mar', req: { retos: 5 } },
       { id: 'cohete', nombre: 'Insignia de cohete', req: { ppm: 60 } }
     ]
   }

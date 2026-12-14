@@ -62,7 +62,7 @@
         limpiar = null;
         const puntos = res.puntos ?? res.good * 5;
         const rec = MECA.avatar ? MECA.avatar.partida(id, puntos) : { record: puntos, nuevo: false };
-        if (res.ks >= 10) MECA.estad.registrar({ seccion: 'juegos', modo: id, titulo: 'Minijuego: ' + inf.nombre, longitud: 'corto' }, res);
+        if (res.ks >= 10) MECA.estad.registrar({ seccion: 'juegos', modo: id, titulo: 'Minijuego: ' + inf.nombre, longitud: 'corto', puntos }, res);
         else MECA.estad.sumarTeclas(res.teclas);
         MECA.sonido.fin();
         zona.innerHTML = `<div class="mini-res jg-res"><h3>${U.esc(inf.fin)}</h3>
