@@ -529,3 +529,34 @@ La fase 0 se publicó en `main` y `gh-pages` (6ed71a4) con el sí de Oscar. La f
 **Cómo probar:** Inicio › «Entrenar hoy» (sin datos: «Calibración de 1 minuto»); después sale la tecla, el motivo y el plan. En cualquier ejercicio: clic en «ppm» para pasar a cpm y «◎ Concentración». Sin perfil (o en una ventana privada): «⚡ Probar ya, sin crear perfil».
 
 **Cómo revertir:** no publicar la rama o revertir el commit de la fase 1. Las claves nuevas se pueden dejar: la versión anterior las ignora.
+
+## 12. Especificación de mejoras · Fase 2 (ejercicios, ayuda y análisis) · 15/12/2026
+
+Tres incrementos en la rama `claude/project-thread-ylo3vd`: análisis (8c69fd9), ejercicios (e3aafb0) y ayuda y aspecto (commit final de la fase). Pruebas: `NODE_PATH=$(npm root -g) node pruebas/fase2.mjs` → 20 de 20 (el incremento 1 partía de 2 de 6). Fases 0 y 1 siguen en 24/24 y 17/17. Publicada en `main` y `gh-pages` con el sí previo de Oscar («publícala cuando esté lista»).
+
+| ID | Estado | Archivos | Prueba (pruebas/fase2.mjs) | Resultado | Pendiente |
+| --- | --- | --- | --- | --- | --- |
+| T01 Repetición | Hecho | js/repeticion.js (nuevo), js/motor.js | reconstruye el mismo resultado (correctas, intentos, errores, segundos) sin guardar sesión; pausa, velocidad y siguiente error; desactivable | Pasa | Solo la última sesión y solo en memoria (no se guarda nada) |
+| M02 Cursor de ritmo | Hecho | js/motor.js, perfil.js | reloj simulado: 40 ppm → 100 caracteres en 30 s; se para en pausa; independiente del cursor real | Pasa | — |
+| M03 Regularidad | Hecho | js/analisis.js (nuevo) | constante = 100; 20/60 < 40 constante; <6 tramos = sin dato | Pasa | — |
+| M08 Desglose | Hecho | js/analisis.js, js/motor.js, practica.js (#/practica/intento) | «casa»/«caxa» muestra s → x; botón para practicar esas palabras | Pasa | Omitidos/sobrantes siempre 0: el motor no deja saltar ni añadir letras |
+| K07 Inventadas | Hecho | js/generador.js | pronunciables, fuera del diccionario; sin bucles con pocas letras | Pasa | — |
+| K08 Repeticiones y % | Hecho | js/generador.js, practica.js | ×2 repite cada palabra; 0 % sin mayúsculas ni signos | Pasa | — |
+| K10 Código por lenguaje | Hecho | data/codigo.js (nuevo), generador.js, practica.js | HTML con `<`, Python sin `<`; texto inerte | Pasa | — |
+| K11 Solo cifras | Hecho | js/generador.js, practica.js | solo dígitos de la longitud elegida | Pasa | — |
+| M05 Palabra perfecta / Sin fallos | Hecho | js/motor.js, practica.js (Reto) | sin fallos termina al primer error; palabra perfecta al confirmar una palabra con error | Pasa | — |
+| M06 Mínimos | Hecho | js/motor.js | gracia de 10 s; muestra umbral y motivo | Pasa | Sin «velocidad por palabra» |
+| M07 Mayús contraria | Hecho | js/motor.js, perfil.js | A con Mayús derecha pasa; con la izquierda es error; desactivable | Pasa | Solo con teclado físico que distinga las Mayús |
+| O02 Alfabeto | Hecho | js/generador.js, practica.js | 27 letras con Ñ entre N y O; récord por variante; fuera de las marcas | Pasa | — |
+| M11 Sonidos separados | Hecho | js/sonido.js, perfil.js, motor.js | pulsación, error y fin de tiempo por separado; en silencio no suena nada; fin visible (parpadeo) | Pasa | — |
+| M09 Una línea | Hecho | js/motor.js, perfil.js, css | una sola línea que se desliza; próximas 2 palabras resaltadas; «por líneas» sigue de serie | Pasa | — |
+| M10 Aspecto | Ampliado | js/aspecto.js, css | otra tipografía con tildes y signos en línea; espacios con punto; letra equivocada encima/debajo/oculta; por perfil | Pasa | Tipografías y marca de error ya existían |
+| T03 Voz | Hecho | js/voz.js (nuevo), js/motor.js, perfil.js | lee cada palabra con voz española local; sin ella no habla y avisa | Pasa (con voz simulada) | Probar con voces reales de Windows/Android |
+
+**Todo desactivable y apagado de serie** (comprobado en la prueba OFF): cursor de ritmo, Mayús contraria, una línea, próximas palabras, voz, retos y repeticiones. La repetición temporal está activa de serie porque no guarda nada; se apaga en Perfil.
+
+**Ajustes nuevos:** `repeticion`, `ritmoCursor`, `mayusOpuesta`, `desplaza`, `proximas`, `voz`, `capsPct`, `punctPct`, `repPalabra`, `lenguaje`, `cifrasLong`, `alfabeto`, `reto`, `sError`, `sFin`; en Aspecto: `espacios`, `fantasma`. Sesiones nuevas: sección `alfabeto`.
+
+**Cómo probar:** Práctica › Ejercicios rápidos (Inventadas, Solo cifras, Código con lenguaje, Alfabeto, Mayúsculas/Signos %, Repetir, Reto). Al terminar: «Desglose y regularidad», «▶ Ver repetición» y «Practicar estas palabras». Perfil › Más ajustes de escritura (cursor de ritmo, una línea, próximas palabras, voz, Mayús contraria). Perfil › Sonido (error y fin de tiempo).
+
+**Cómo revertir:** revertir los tres commits de la fase 2 (o cada incremento por separado). Los ajustes nuevos se ignoran en la versión anterior.

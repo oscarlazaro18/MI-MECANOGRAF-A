@@ -137,7 +137,52 @@ await prueba('O02', 'Alfabeto: 27 letras con la Ñ entre N y O, récord por vari
   ok(t === 'abcdefghijklmnñopqrstuvwxyz' && t.length === 27 && r.n === 1 && r.mejor === null && r.corta === null && r.rec, JSON.stringify({ t, r }));
 });
 
-/* ===== (aquí sigue el incremento 3) ===== */
+/* ================= Incremento 3: ayuda y aspecto ================= */
+await prueba('M11', 'Avisos de pulsación, error y fin de tiempo por separado; en silencio no suena nada', async () => {
+  await preparar({ sound: true, sVol: 40, sTeclas: false, sError: false, sFin: false });
+  await page.keyboard.press('Shift');
+  await motor({ texto: 'ab', fallo: 'seguir' }); const n0 = await page.evaluate(() => MECA.sonido.sonados || 0);
+  await page.keyboard.type('xb'); await page.waitForFunction(() => window.__res);
+  const n1 = await page.evaluate(() => MECA.sonido.sonados || 0);
+  await page.evaluate(() => { const S = MECA.alm.ajustes(); S.sError = true; MECA.alm.guardarAjustes(S); MECA.sonido.olvidar(); });
+  await motor({ texto: 'ab', fallo: 'seguir' }); await page.keyboard.type('xb'); await page.waitForFunction(() => window.__res);
+  const n2 = await page.evaluate(() => MECA.sonido.sonados || 0);
+  await page.evaluate(() => { const S = MECA.alm.ajustes(); S.sound = false; MECA.alm.guardarAjustes(S); MECA.sonido.olvidar(); MECA.sonido.tecla(true); MECA.sonido.fin(); });
+  const n3 = await page.evaluate(() => MECA.sonido.sonados || 0);
+  ok(n1 === n0 && n2 === n1 + 1 && n3 === n2, JSON.stringify({ n0, n1, n2, n3 }));
+});
+await prueba('M09', 'Una sola línea que se desliza, con las próximas palabras resaltadas', async () => {
+  await preparar({ desplaza: 'continuo', proximas: true });
+  await motor({ texto: 'el perro de mi vecino corre cada tarde por la orilla del río y vuelve cansado a casa', fallo: 'seguir' });
+  await page.keyboard.type('el perro de mi vecino corre cada tarde por la ');
+  const r = await page.evaluate(() => { const sp = [...document.querySelectorAll('#pz .c')]; const tops = new Set(sp.map(x => x.offsetTop)); const cur = document.querySelector('#pz .c.cur').getBoundingClientRect(), v = document.querySelector('#pz .view').getBoundingClientRect(); return { lineas: tops.size, dentro: cur.left >= v.left && cur.right <= v.right, prox: [...document.querySelectorAll('#pz .w.siguiente')].map(w => w.textContent) }; });
+  ok(r.lineas === 1 && r.dentro && r.prox.join(' ') === 'orilla del', JSON.stringify(r));
+});
+await prueba('M10', 'Otra tipografía, espacios con punto y letra equivocada encima; se conserva por perfil', async () => {
+  await preparar({ vista: { fuente: 'atkinson', espacios: true, fantasma: 'arriba' } });
+  await page.evaluate(() => MECA.aplicarAjustes());
+  await motor({ texto: 'ñá ¿qué? sí', fallo: 'seguir' }); await page.keyboard.type('x');
+  const r = await page.evaluate(() => { const sp = [...document.querySelectorAll('#pz .c')]; const el = document.documentElement; return { anchos: sp.every(s => s.getBoundingClientRect().width > 0), linea: new Set(sp.map(s => s.offsetTop)).size, punto: getComputedStyle(sp[2], '::after').content, fant: el.dataset.fant, fuente: getComputedStyle(document.querySelector('#pz .txt')).fontFamily }; });
+  const otro = await page.evaluate(() => { const A = MECA.alm, p1 = A.activoId(); A.crear('Otro'); const v = A.ajustes().vista; A.cambiar(p1); return v; });
+  ok(r.anchos && r.linea === 1 && /·/.test(r.punto) && r.fant === 'arriba' && /Atkinson/i.test(r.fuente) && !otro, JSON.stringify({ r, otro }));
+});
+await prueba('T03', 'Voz: lee la palabra siguiente con voz española local; sin ella no habla y avisa', async () => {
+  const instalar = locales => page.evaluate(locales => {
+    window.__dichos = [];
+    const fake = { getVoices: () => [{ lang: 'es-ES', localService: locales, name: 'Prueba' }, { lang: 'en-US', localService: true, name: 'En' }], speak: u => __dichos.push(u.text), cancel() { }, addEventListener() { } };
+    Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+  }, locales);
+  await preparar({ voz: true }); await instalar(true);
+  await motor({ texto: 'hola perro azul' }); await page.keyboard.type('hola ');
+  const a = await page.evaluate(() => __dichos.slice());
+  await instalar(false); await motor({ texto: 'hola perro' }); await page.keyboard.type('hola '); await page.waitForTimeout(50);
+  const b = await page.evaluate(() => ({ d: __dichos.length, aviso: document.querySelector('#pz .hint').textContent }));
+  ok(a.join() === 'hola,perro' && b.d === 0 && /voz/.test(b.aviso), JSON.stringify({ a, b }));
+});
+await prueba('OFF', 'Todas las opciones nuevas vienen desactivadas de serie (salvo la repetición temporal)', async () => {
+  const r = await page.evaluate(() => { const D = MECA.alm.AJUSTES_DEF; return [D.ritmoCursor, D.mayusOpuesta, D.desplaza, D.proximas, D.voz, D.reto || '', D.repPalabra || 1]; });
+  ok(JSON.stringify(r) === '["no",false,"lineas",false,false,"",1]', JSON.stringify(r));
+});
 
 await prueba('REG', 'Sin errores de JavaScript', async () => { ok(!errores.length, errores.slice(0, 3).join(' | ')); });
 await nav.close(); srv.kill();

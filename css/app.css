@@ -586,3 +586,15 @@ dialog.repeticion{width:min(1000px,94vw);max-height:92vh;border:1px solid var(--
 dialog.repeticion::backdrop{background:rgba(0,0,0,.55)}
 .rp-hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.rp-hd h2{margin:0}
 dialog.repeticion .live .reini,dialog.repeticion .live .concentra-btn{display:none}
+/* Fase 2: fin de tiempo (M11), una línea continua y próximas palabras (M09), espacios y letra equivocada (M10) */
+.box.fin-tiempo{animation:finT .5s 2}
+@keyframes finT{50%{box-shadow:0 0 0 4px var(--acc)}}
+.box.continuo .view{height:calc(var(--size)*1.7*1.2)}
+.box.continuo .txt{white-space:nowrap;display:inline-block}
+.w.siguiente{text-decoration:underline;text-decoration-color:var(--b-line3);text-underline-offset:.25em}
+.t-esp .c.sp{position:relative}
+.t-esp .c.sp::after{content:'·';position:absolute;left:0;right:0;text-align:center;color:var(--b-pend);opacity:.8}
+.t-esp .c.sp.mal::after{content:attr(data-mal)}
+[data-fant=arriba] .c.mal::after{top:auto;bottom:80%}
+[data-fant=no] .c.mal::after{display:none}
+.live .voz-btn{background:none;border:1px solid var(--b-line3);color:var(--b-ink2);border-radius:10px;padding:4px 12px;font-size:14px;min-height:34px}

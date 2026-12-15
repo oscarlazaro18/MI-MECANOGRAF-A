@@ -20,6 +20,8 @@
     unidad: 'ppm', concentracion: false,
     /* fase 2: repetición temporal de la última sesión y cursor de ritmo ('no', 'meta', 'media', 'anterior') */
     repeticion: true, ritmoCursor: 'no',
+    /* M07 Mayús contraria, M09 desplazamiento ('lineas' o 'continuo') y próximas palabras, T03 voz */
+    mayusOpuesta: false, desplaza: 'lineas', proximas: false, voz: false,
     sound: false, kb: true, fing: true, heat: false, tema: 'auto', minutosDia: 0,
     rapMode: 'palabras', rapLen: 't60', sabe: null, manos: 'auto', manosKb: false,
     /* objetivo diario: minutosDia > 0 = propio; 0 = automático (semanal ÷ 7); diaNo = sin objetivo diario */

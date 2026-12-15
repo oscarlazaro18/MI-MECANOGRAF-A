@@ -22,7 +22,9 @@
             <div class="f"><label for="sVol">Volumen: <output id="sVolN" for="sVol">${S.sVol}</output> %</label><input type="range" id="sVol" min="0" max="100" step="5" value="${S.sVol}" aria-valuetext="${S.sVol} por ciento">
               <label for="sTipo">Sonido de las teclas</label><select id="sTipo"><option value="suave">Clic suave</option><option value="maquina">Máquina de escribir</option><option value="gota">Gota de agua</option></select></div>
             <div class="f snd-grupos">
-              <div class="snd-g"><label class="sw"><input type="checkbox" id="sTeclas"${S.sTeclas !== false ? ' checked' : ''}> Al teclear (clic al acertar, golpecito al fallar)</label><button class="btn alt peq" data-probar="teclas" aria-label="Probar sonido al teclear">▶ Probar</button></div>
+              <div class="snd-g"><label class="sw"><input type="checkbox" id="sTeclas"${S.sTeclas !== false ? ' checked' : ''}> Al teclear (clic al acertar)</label><button class="btn alt peq" data-probar="teclas" aria-label="Probar sonido al teclear">▶ Probar</button></div>
+              <div class="snd-g"><label class="sw"><input type="checkbox" id="sError"${S.sError !== false ? ' checked' : ''}> Aviso al fallar (además se ve en rojo)</label></div>
+              <div class="snd-g"><label class="sw"><input type="checkbox" id="sFin"${S.sFin !== false ? ' checked' : ''}> Aviso de fin de tiempo (además el recuadro parpadea)</label></div>
               <div class="snd-g"><label class="sw"><input type="checkbox" id="sJuegos"${S.sJuegos !== false ? ' checked' : ''}> Minijuegos y logros</label><button class="btn alt peq" data-probar="juegos" aria-label="Probar sonidos de minijuegos">▶ Probar</button></div>
               <div class="snd-g"><label class="sw"><input type="checkbox" id="sPulpo"${S.sPulpo !== false ? ' checked' : ''}> Voz de Octavio (mimos, reacciones, subir de nivel)</label><button class="btn alt peq" data-probar="pulpo" aria-label="Probar la voz de Octavio">▶ Probar</button></div>
             </div>
@@ -37,6 +39,9 @@
             <label for="sAtajo">Atajo para reiniciar un ejercicio</label><select id="sAtajo"><option value="ctrl-enter">Ctrl + Intro (recomendado)</option><option value="esc">Esc</option><option value="no">Ninguno (solo el botón ↻ Reiniciar)</option></select>
             <p class="mute" style="font-size:13px;margin:4px 0 8px">Tab y Mayús + Tab sirven para moverte por la página sin perder lo escrito. En los ejercicios con texto, Esc pausa salvo que lo elijas para reiniciar.</p>
             <label for="sRitmo">Cursor de ritmo (una marca azul que avanza a tu ritmo objetivo)</label><select id="sRitmo"><option value="no">Sin cursor de ritmo</option><option value="meta">A mi velocidad objetivo</option><option value="media">A mi media (últimas 10 sesiones)</option><option value="anterior">A mi sesión anterior</option></select>
+            <label for="sDesp">Cómo avanza el texto</label><select id="sDesp"><option value="lineas">Por líneas (estático)</option><option value="continuo">Una sola línea que se desliza</option></select>
+            <label class="sw"><input type="checkbox" id="sProx"${S.proximas ? ' checked' : ''}> Resaltar las dos palabras siguientes</label>
+            <label class="sw"><input type="checkbox" id="sVoz"${S.voz ? ' checked' : ''}> Leer en voz alta cada palabra (solo con una voz española instalada en el dispositivo)</label>
             <label class="sw"><input type="checkbox" id="sMayus"${S.mayusOpuesta ? ' checked' : ''}> Exigir la Mayús de la mano contraria (A con la Mayús derecha; solo con teclado físico que las distinga)</label>
             <label class="sw"><input type="checkbox" id="sRep"${S.repeticion !== false ? ' checked' : ''}> Guardar la repetición de la última sesión (solo mientras la página está abierta)</label>
             <label class="sw"><input type="checkbox" id="sBlind"${S.blind ? ' checked' : ''}> Modo ciego (no marca los errores)</label>
@@ -80,6 +85,10 @@
       $('#sAtajo').value = S.atajoReinicio || 'ctrl-enter';
       $('#sRitmo').value = S.ritmoCursor || 'no';
       $('#sRitmo').onchange = e => { const S = A.ajustes(); S.ritmoCursor = e.target.value; A.guardarAjustes(S); U.aviso('Guardado'); };
+      $('#sDesp').value = S.desplaza || 'lineas';
+      $('#sDesp').onchange = e => { const S = A.ajustes(); S.desplaza = e.target.value; A.guardarAjustes(S); U.aviso('Guardado'); };
+      $('#sProx').onchange = e => { const S = A.ajustes(); S.proximas = e.target.checked; A.guardarAjustes(S); U.aviso('Guardado'); };
+      $('#sVoz').onchange = e => { const S = A.ajustes(); S.voz = e.target.checked; A.guardarAjustes(S); U.aviso(S.voz && MECA.voz && !MECA.voz.disponible() ? 'Guardado, pero no hay voz española en este dispositivo' : 'Guardado'); };
       $('#sMayus').onchange = e => { const S = A.ajustes(); S.mayusOpuesta = e.target.checked; A.guardarAjustes(S); U.aviso('Guardado'); };
       $('#sRep').onchange = e => { const S = A.ajustes(); S.repeticion = e.target.checked; A.guardarAjustes(S); U.aviso('Guardado'); };
       $('#sAtajo').onchange = e => { const S = A.ajustes(); S.atajoReinicio = e.target.value; A.guardarAjustes(S); U.aviso('Guardado'); };
@@ -102,7 +111,7 @@
       $('#sVol').oninput = e => { $('#sVolN').textContent = e.target.value; e.target.setAttribute('aria-valuetext', e.target.value + ' por ciento'); };
       $('#sVol').onchange = e => { guardar('sVol', +e.target.value); MECA.sonido.probar('teclas'); };
       $('#sTipo').onchange = e => { guardar('sTipo', e.target.value); MECA.sonido.probar('teclas'); };
-      ['Teclas', 'Juegos', 'Pulpo'].forEach(k => $('#s' + k).onchange = e => guardar('s' + k, e.target.checked));
+      ['Teclas', 'Error', 'Fin', 'Juegos', 'Pulpo'].forEach(k => $('#s' + k).onchange = e => guardar('s' + k, e.target.checked));
       main.querySelectorAll('[data-probar]').forEach(b => b.onclick = () => MECA.sonido.probar(b.dataset.probar));
       if (params[0] === 'sonido') setTimeout(() => $('#sonido').scrollIntoView({ block: 'start' }), 30);
       if (params[0] === 'aspecto') setTimeout(() => $('#aspecto').scrollIntoView({ block: 'start' }), 30);

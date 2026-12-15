@@ -18,7 +18,7 @@
   const MARCAS = { sub: 'Subrayado', ond: 'Subrayado ondulado', tach: 'Tachado', no: 'Ninguna (solo color)' };
   /* Valores por defecto: colores null = los del modo claro/oscuro */
   const DEF = { ok: null, okBg: null, okFondo: true, okInt: 16, no: null, noBg: null, noFondo: true, noInt: 18, marca: 'sub',
-    cur: null, curLetra: true, pend: null, fuente: 'jetbrains', ls: 0, sep: true };
+    cur: null, curLetra: true, pend: null, fuente: 'jetbrains', ls: 0, sep: true, espacios: false, fantasma: 'abajo' };
   const PRESETS = {
     fondos: { t: 'Con fondos de color', v: {} },
     clasico: { t: 'Clásico (sin fondos)', v: { okFondo: false, ok: null, marca: 'no', sep: false, curLetra: false } },
@@ -47,6 +47,7 @@
     set('--t-ls', v.ls ? v.ls + 'em' : null);
     r.dataset.marca = v.marca;
     r.classList.toggle('t-sep', !!v.sep);
+    r.classList.toggle('t-esp', !!v.espacios); r.dataset.fant = v.fantasma;
     r.classList.toggle('t-curletra', !!v.curLetra);
     cargarFuente(v.fuente);
   }
@@ -106,6 +107,8 @@
             <label class="asp-sel">Tipografía <select data-sel="fuente">${Object.entries(FUENTES).map(([k, f]) => `<option value="${k}"${v.fuente === k ? ' selected' : ''}>${f.t}</option>`).join('')}</select></label>
             <label class="asp-rng">Tamaño: <b>${S.size}</b> px <input type="range" min="18" max="44" step="1" value="${S.size}" data-rng="size"></label>
             <label class="asp-rng">Espacio entre letras: <b>${U.num(v.ls, 2)}</b> <input type="range" min="0" max="0.3" step="0.02" value="${v.ls}" data-rng="ls"></label>
+            <label class="sw"><input type="checkbox" data-chk="espacios"${v.espacios ? ' checked' : ''}> Mostrar los espacios con un punto ·</label>
+            <label class="asp-sel">Letra equivocada <select data-sel="fantasma">${[['abajo', 'Debajo de la letra'], ['arriba', 'Encima de la letra'], ['no', 'No mostrarla']].map(([k, t]) => `<option value="${k}"${v.fantasma === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
             <label class="sw"><input type="checkbox" data-chk="sep"${v.sep ? ' checked' : ''}> Separar los fondos de cada letra</label>
           </fieldset>
         </div>

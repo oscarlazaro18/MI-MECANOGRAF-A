@@ -22,6 +22,7 @@
         <div><b class="la">100</b>%</div>
         <div class="hint" aria-live="polite"></div>
         <button type="button" class="concentra-btn" aria-pressed="false" title="Oculta el menú, el teclado y las cifras mientras escribes">◎ Concentración</button>
+        <button type="button" class="voz-btn" hidden title="Repetir la palabra en voz alta">🔊 Repetir</button>
         <button type="button" class="reini">↻ Reiniciar</button>
       </div>
       <div class="pbar"${op.modo === 'texto' && op.mostrarProgreso ? '' : ' hidden'}><i></i></div>
@@ -50,6 +51,11 @@
     /* T01: grabación temporal de la sesión (solo este ejercicio y solo en memoria) */
     const GRABA = !op.replay && MECA.alm.ajustes().repeticion !== false;
     /* M02: cursor de ritmo (ajuste ritmoCursor u op.ritmoPpm) */
+    /* M09: desplazamiento continuo en una línea y próximas palabras resaltadas (ajustes desplaza, proximas) */
+    const CONTINUO = (op.desplaza || MECA.alm.ajustes().desplaza) === 'continuo', PROX = !!MECA.alm.ajustes().proximas;
+    box.classList.toggle('continuo', CONTINUO);
+    /* T03: lectura en voz alta de cada palabra (ajuste voz), solo con voz española local */
+    const VOZ = !op.replay && (op.voz != null ? op.voz : !!MECA.alm.ajustes().voz) && MECA.voz && MECA.voz.disponible();
     const MAYUS = op.mayusOpuesta != null ? op.mayusOpuesta : !!MECA.alm.ajustes().mayusOpuesta;
     const RITMO = op.ritmoPpm != null ? op.ritmoPpm : MECA.motorUI.ritmoDe(MECA.alm.ajustes().ritmoCursor);
     const wordsHtml = (ws, lead) => (lead ? '<span class="c sp"> </span>' : '') + ws.map(w => '<span class="w">' + [...w].map(c => `<span class="c">${U.esc(c)}</span>`).join('') + '</span>').join('<span class="c sp"> </span>');
@@ -75,7 +81,14 @@
     function setCur() {
       const prev = txt.querySelector('.cur'); prev && prev.classList.remove('cur', 'mal');
       const s = T.spans[T.pos];
-      if (s) { s.classList.add('cur'); const lh = parseFloat(getComputedStyle(txt).lineHeight); const top = s.offsetTop; txt.style.transform = top > lh ? `translateY(${-(top - lh)}px)` : ''; }
+      if (s && CONTINUO) { s.classList.add('cur'); const w = txt.parentNode.clientWidth; txt.style.transform = `translateX(${Math.round(Math.min(0, w * 0.35 - s.offsetLeft))}px)`; }
+      else if (s) { s.classList.add('cur'); const lh = parseFloat(getComputedStyle(txt).lineHeight); const top = s.offsetTop; txt.style.transform = top > lh ? `translateY(${-(top - lh)}px)` : ''; }
+      /* M09: resaltar las próximas palabras; T03: leer la palabra que empieza */
+      if (s && (PROX || VOZ)) {
+        const w = s.closest('.w') || (s.nextElementSibling && s.nextElementSibling.closest('.w'));
+        if (PROX) { txt.querySelectorAll('.w.siguiente').forEach(x => x.classList.remove('siguiente')); let n = w, k = 0; while (n && k < 2) { if (n.classList.contains('w')) { n.classList.add('siguiente'); k++; } n = n.nextElementSibling; } }
+        if (VOZ && w && w !== T.vozW && (T.pos === 0 || T.text[T.pos - 1] === ' ')) { T.vozW = w; MECA.voz.hablar(w.textContent); }
+      }
       if (op.teclado) op.teclado.resaltar(T.text[T.pos]);
       if (op.modo === 'texto') $l('.pbar i').style.width = (T.pos / T.text.length * 100).toFixed(1) + '%';
     }
@@ -217,6 +230,7 @@
       clearInterval(timer); T.done = true; T.corriendo = false; concentra(false);
       /* segundos reales (reloj monotónico); solo se redondea al presentar */
       const e = op.modo === 'tiempo' ? Math.min(op.duracion, e0) : e0;
+      if (op.modo === 'tiempo' && e0 >= op.duracion && !op.replay) { MECA.sonido.fin && MECA.sonido.fin(); box.classList.add('fin-tiempo'); }
       const ok = correctas(), m = MECA.validez.metricas(ok, e), mb = MECA.validez.metricas(T.pos, e);
       let pend = 0, corregidos = 0;
       for (let i = 0; i < T.pos; i++) if (T.ok[i] === false) pend++;
@@ -268,6 +282,8 @@
     });
     hid.addEventListener('focus', () => { clearTimeout(avisar.t); const h = $l('.hint'); h.textContent = HINT; h.classList.remove('aviso'); });
     $l('.reini').addEventListener('click', () => M.reiniciar());
+    if (VOZ) { $l('.voz-btn').hidden = false; $l('.voz-btn').onclick = () => { if (T.vozW) MECA.voz.hablar(T.vozW.textContent); M.foco(); }; }
+    else if (!op.replay && MECA.alm.ajustes().voz && MECA.voz) setTimeout(() => avisar('No hay voz en español en este dispositivo: sigue el texto escrito.', 5000), 0);
     /* M04: palabras o caracteres por minuto (ajuste «unidad»; 40 ppm = 200 cpm, misma marca) */
     $l('.unidad').addEventListener('click', () => { const S = MECA.alm.ajustes(); S.unidad = UNI() === 'cpm' ? 'ppm' : 'cpm'; MECA.alm.guardarAjustes(S); live(); });
     /* M01: modo concentración (ajuste «concentracion»): se aplica mientras corre la prueba */
