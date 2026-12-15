@@ -560,3 +560,26 @@ Tres incrementos en la rama `claude/project-thread-ylo3vd`: análisis (8c69fd9),
 **Cómo probar:** Práctica › Ejercicios rápidos (Inventadas, Solo cifras, Código con lenguaje, Alfabeto, Mayúsculas/Signos %, Repetir, Reto). Al terminar: «Desglose y regularidad», «▶ Ver repetición» y «Practicar estas palabras». Perfil › Más ajustes de escritura (cursor de ritmo, una línea, próximas palabras, voz, Mayús contraria). Perfil › Sonido (error y fin de tiempo).
 
 **Cómo revertir:** revertir los tres commits de la fase 2 (o cada incremento por separado). Los ajustes nuevos se ignoran en la versión anterior.
+
+## 13. Especificación de mejoras · Fase 3 (contenidos y herramientas locales) · 15/12/2026
+
+Sin O03 (otros teclados), por decisión de Oscar: se mantiene solo el teclado español. Tres incrementos en la rama `claude/project-thread-ylo3vd`: contenidos, enseñanza y herramientas. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/fase3.mjs` → 11 de 11; fases 0, 1 y 2 siguen en 24/24, 17/17 y 20/20. Publicada en `main` y `gh-pages` con el sí previo de Oscar.
+
+| ID | Estado | Archivos | Prueba (pruebas/fase3.mjs) | Resultado | Pendiente |
+| --- | --- | --- | --- | --- | --- |
+| K09 Libros | Hecho | js/vistas/libros.js, data/libros/faro.js (libro propio) | índice, avance y «Seguir: capítulo 1, párrafo 2» tras el primero; otro perfil sin avance | Pasa | Solo un libro propio; libros del usuario, vía biblioteca |
+| M12 Citas | Hecho | js/vistas/citas.js, data/citas.js | filtro por longitud e idioma, evita repetidas, autor y procedencia visibles | Pasa | Ampliar la colección (solo dominio público o propias) |
+| R02 Idiomas | Hecho | js/vistas/examen.js, data/textos-en.js, js/validez.js | examen en inglés; marcas separadas por idioma | Pasa | Teclado e interfaz siguen en español (a propósito) |
+| Biblioteca por lotes | Hecho | js/biblioteca.js, practica.js (Mis textos) | 3 válidos + 1 duplicado, dos veces → 3; deshacer; exportar; JSON no ejecutable | Pasa | — |
+| T02 Demostraciones | Hecho | js/demos.js, iniciacion.js | subtítulos, teclas resaltadas, pausa y «Saltar demostración» | Pasa | Animaciones de teclado, no vídeos |
+| T04 Una mano | Hecho | js/unamano.js, js/teclado.js | al cambiar de mano cambian dedos y Mayús; niveles con estrellas aparte | Pasa | Probar con personas que escriban con una mano |
+| T05 Microlecciones | Hecho (piloto) | js/vistas/tildes.js | explicación, práctica, repaso y evaluación con texto nuevo; estrellas en progreso.micro | Pasa | Más unidades si el piloto funciona |
+| T06 Editor de cursos | Hecho | js/vistas/cursos.js | reordenar y guardar; exportar e importar conservan reglas y orden; formato ajeno rechazado | Pasa | — |
+| R01 Informe | Hecho | js/vistas/informe.js, examen.js | solo pruebas válidas; todos los datos y «no es una acreditación oficial» | Pasa | — |
+| O03 Distribuciones | Descartado | — | — | — | Oscar no lo quiere |
+
+**Rutas nuevas:** Práctica › Libros y Citas, Mis textos › Importar; Examen › Idioma del texto; Aprender (menú) › Unidad: tildes, Con una mano, Mis cursos; Iniciación › Demostraciones; `#/informe` (también desde el resultado de un examen válido).
+
+**Claves nuevas por perfil:** `libros`, `biblioteca`, `cursosPropios` (en exportar); progreso: `unaMano`, `micro.tildes`, `cursosPropios`. Las 26 lecciones y sus estrellas no cambian.
+
+**Cómo revertir:** revertir los commits de la fase 3 (uno por incremento).

@@ -116,7 +116,25 @@ await prueba('T05', 'Unidad de tildes: explicación, práctica, repaso y evaluac
   ok(r.nuevo && r.tildes && r.st.estrellas === 3 && Object.keys(r.st.pasos).length === 4 && r.lec === 0, JSON.stringify(r));
 });
 
-/* ===== (aquí sigue el incremento C) ===== */
+/* ================= Incremento C: herramientas ================= */
+await prueba('T06', 'Editor de cursos: ordenar y guardar; exportar e importar conserva reglas y orden', async () => {
+  await preparar();
+  const id = await page.evaluate(() => MECA.cursosPropios.crear({ nombre: 'Prueba', niveles: [{ texto: 'uno uno', prec: 95, ppm: 10, retroceso: false }, { texto: 'dos dos', prec: 80, ppm: 0, retroceso: true }] }));
+  await page.goto(URL + '#/cursos/editar/' + id); await page.waitForTimeout(200);
+  await page.click('[data-i="0"] [data-m=abajo]'); await page.fill('#cNom', 'Prueba editada'); await page.click('#cGuardar'); await page.waitForTimeout(200);
+  const r = await page.evaluate(id => { const C = MECA.cursosPropios, c = C.lista().find(x => x.id === id); const id2 = C.importar(C.exportar(id)); const c2 = C.lista().find(x => x.id === id2); let mal = ''; try { C.importar('{"formato":"otro","niveles":[]}'); } catch (e) { mal = 'rechazado'; } return { c, igual: JSON.stringify(c.niveles) === JSON.stringify(c2.niveles) && c2.nombre === c.nombre, mal }; }, id);
+  await page.goto(URL + '#/cursos/jugar/' + id + '/1'); await page.waitForTimeout(200);
+  const back = await page.evaluate(() => { const m = MECA.motorActivo; return m.estado().text; });
+  ok(r.c.nombre === 'Prueba editada' && r.c.niveles[0].texto === 'dos dos' && r.c.niveles[1].retroceso === false && r.igual && r.mal && back === 'uno uno', JSON.stringify({ r, back }));
+});
+await prueba('R01', 'Informe imprimible solo para pruebas válidas, con todos los datos y el aviso de práctica privada', async () => {
+  const ids = await page.evaluate(() => { const b = { v: 2, dia: MECA.util.hoy(), t: Date.now(), seccion: 'examen', titulo: 'Examen de 1 min', ks: 300, err: 6, fallo: 'segundo', borrado: 'si', idioma: 'es' }; MECA.alm.guardarSesiones([Object.assign({ id: 'ok1', s: 60, sReal: 60, ppm: 42, cpm: 210, prec: 96.5 }, b), Object.assign({ id: 'no1', s: 30, sReal: 30, ppm: 60, prec: 99 }, b)]); return ['ok1', 'no1']; });
+  await page.goto(URL + '#/informe/ok1'); await page.waitForTimeout(200);
+  const a = await page.evaluate(() => document.querySelector('.informe') && document.querySelector('.informe').textContent);
+  await page.goto(URL + '#/informe/no1'); await page.waitForTimeout(200);
+  const b = await page.evaluate(() => ({ inf: !!document.querySelector('.informe'), txt: document.querySelector('#iNo') && document.querySelector('#iNo').textContent }));
+  ok(a && ['Prueba', '60,0 s', 'Español', '42 palabras/min', '210 caracteres/min', '96,5 %', 'Examen de 1 min', 'con retroceso', 'no es una acreditación oficial'].every(x => a.includes(x)) && !b.inf && /1 minuto/.test(b.txt), JSON.stringify({ a: (a || '').slice(0, 300), b }));
+});
 
 await prueba('REG', 'Sin errores de JavaScript', async () => { ok(!errores.length, errores.slice(0, 3).join(' | ')); });
 await nav.close(); srv.kill();
