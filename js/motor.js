@@ -18,7 +18,7 @@
     cont.innerHTML = `
       <div class="live" aria-live="off">
         <div><b class="lt">0</b><span class="ltl">s</span></div>
-        <div><b class="lw">0</b><button type="button" class="unidad" title="Cambiar entre palabras y caracteres por minuto"></button></div>
+        <div data-ayuda-ppm><b class="lw">0</b><button type="button" class="unidad" title="Cambiar entre palabras y caracteres por minuto"></button></div>
         <div><b class="la">100</b>%</div>
         <div class="hint" aria-live="polite"></div>
         <button type="button" class="concentra-btn" aria-pressed="false" title="Oculta el menú, el teclado y las cifras mientras escribes">◎ Concentración</button>
@@ -52,7 +52,10 @@
     const GRABA = !op.replay && MECA.alm.ajustes().repeticion !== false;
     /* M02: cursor de ritmo (ajuste ritmoCursor u op.ritmoPpm) */
     /* M09: desplazamiento continuo en una línea y próximas palabras resaltadas (ajustes desplaza, proximas) */
-    const CONTINUO = (op.desplaza || MECA.alm.ajustes().desplaza) === 'continuo', PROX = !!MECA.alm.ajustes().proximas;
+    /* «Sin cursor» (js/aspecto.js): texto fijo y completo, sin desplazamiento ni próximas palabras */
+    const SINCUR = !op.replay && MECA.aspecto && MECA.aspecto.sinCursor ? MECA.aspecto.sinCursor() : false;
+    box.classList.toggle('sincur', !!SINCUR);
+    const CONTINUO = !SINCUR && (op.desplaza || MECA.alm.ajustes().desplaza) === 'continuo', PROX = !SINCUR && !!MECA.alm.ajustes().proximas;
     box.classList.toggle('continuo', CONTINUO);
     /* T03: lectura en voz alta de cada palabra (ajuste voz), solo con voz española local */
     const VOZ = !op.replay && (op.voz != null ? op.voz : !!MECA.alm.ajustes().voz) && MECA.voz && MECA.voz.disponible();
@@ -69,7 +72,7 @@
       txt.innerHTML = wordsHtml(words); txt.style.transform = '';
       T.spans = txt.querySelectorAll('.c');
       box.classList.add('idle'); box.classList.remove('typing', 'pausa');
-      veil.textContent = 'Empieza tecleando la primera letra (marcada con el cursor y en el teclado). El tiempo cuenta desde esa pulsación.';
+      veil.textContent = SINCUR ? 'Empieza tecleando la primera letra del texto. El tiempo cuenta desde esa pulsación.' : 'Empieza tecleando la primera letra (marcada con el cursor y en el teclado). El tiempo cuenta desde esa pulsación.';
       setCur(); live();
     }
     function extend() {
@@ -81,7 +84,8 @@
     function setCur() {
       const prev = txt.querySelector('.cur'); prev && prev.classList.remove('cur', 'mal');
       const s = T.spans[T.pos];
-      if (s && CONTINUO) { s.classList.add('cur'); const w = txt.parentNode.clientWidth; txt.style.transform = `translateX(${Math.round(Math.min(0, w * 0.35 - s.offsetLeft))}px)`; }
+      if (s && SINCUR) s.classList.add('cur');
+      else if (s && CONTINUO) { s.classList.add('cur'); const w = txt.parentNode.clientWidth; txt.style.transform = `translateX(${Math.round(Math.min(0, w * 0.35 - s.offsetLeft))}px)`; }
       else if (s) { s.classList.add('cur'); const lh = parseFloat(getComputedStyle(txt).lineHeight); const top = s.offsetTop; txt.style.transform = top > lh ? `translateY(${-(top - lh)}px)` : ''; }
       /* M09: resaltar las próximas palabras; T03: leer la palabra que empieza */
       if (s && (PROX || VOZ)) {
@@ -315,7 +319,7 @@
     const sinDato = !res.ks, cpm = UNI() === 'cpm';
     const facts = [['Precisión', sinDato ? '–' : U.num(res.prec, res.prec % 1 ? 1 : 0) + '%'], ['Bruto', cpm ? res.bruto * 5 + ' cpm' : res.bruto + ' ppm'], ['Errores', res.corregidos ? `${res.err} (${res.corregidos} corregido${res.corregidos > 1 ? 's' : ''})` : res.err], ['Tiempo', U.minutos(res.s) === '0 min' || res.s < 120 ? res.s + ' s' : U.minutos(res.s)]].concat(extra.facts || []);
     return `<div class="res on" aria-live="polite"><div class="rgrid">
-      <div class="big">${sinDato ? '–' : cpm ? Math.round(res.cpm != null ? res.cpm : res.ppm * 5) : res.ppm}<small>${U.esc(cpm && !/^¡/.test(extra.titulo || '') ? 'caracteres por minuto' : extra.titulo || 'palabras por minuto')}</small></div>
+      <div class="big" data-ayuda-ppm tabindex="0">${sinDato ? '–' : cpm ? Math.round(res.cpm != null ? res.cpm : res.ppm * 5) : res.ppm}<small>${U.esc(cpm && !/^¡/.test(extra.titulo || '') ? 'caracteres por minuto' : extra.titulo || 'palabras por minuto')}</small></div>
       <div><div class="facts">${facts.map(([l, v]) => `<div>${U.esc(l)}<b>${U.esc(v)}</b></div>`).join('')}</div>
       <svg class="spark" aria-label="Velocidad segundo a segundo"></svg>
       <div class="miss">${ms.length ? 'Fallaste: ' + ms.map(([c, n]) => `<span class="k1">${c === ' ' ? 'espacio' : U.esc(c)} ×${n}</span>`).join('') : 'Sin fallos. Impecable.'}</div></div></div>

@@ -37,6 +37,7 @@
       </div></section>`;
       if (MECA.mascota) MECA.mascota.enlazar(main);
       if (MECA.guia) MECA.guia.enlazar(main);
+      if (MECA.pulpoArrastre) MECA.pulpoArrastre.enlazar(main);
     }
   };
 })();
