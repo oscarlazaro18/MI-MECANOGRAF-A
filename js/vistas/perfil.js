@@ -34,6 +34,8 @@
           <div class="f">
             <label for="sFallo">Al equivocarte</label><select id="sFallo"><option value="segundo">Frenar al segundo fallo (recomendado)</option><option value="parar">Parar en cada error hasta acertar</option><option value="seguir">Seguir siempre, sin frenar</option></select>
             <p class="mute" style="font-size:13px;margin:4px 0 8px">Recomendado: el primer error se marca en rojo y sigues; si vuelves a fallar justo después, no avanza hasta que pulses la letra correcta. Así, si te comes un espacio, no se estropea toda la palabra.</p>
+            <label for="sAtajo">Atajo para reiniciar un ejercicio</label><select id="sAtajo"><option value="ctrl-enter">Ctrl + Intro (recomendado)</option><option value="esc">Esc</option><option value="no">Ninguno (solo el botón ↻ Reiniciar)</option></select>
+            <p class="mute" style="font-size:13px;margin:4px 0 8px">Tab y Mayús + Tab sirven para moverte por la página sin perder lo escrito. En los ejercicios con texto, Esc pausa salvo que lo elijas para reiniciar.</p>
             <label class="sw"><input type="checkbox" id="sBlind"${S.blind ? ' checked' : ''}> Modo ciego (no marca los errores)</label>
           </div>
           <div class="f">
@@ -72,6 +74,8 @@
       const $ = s => U.$(s, main);
       const guardar = (k, v) => { const S = A.ajustes(); S[k] = v; A.guardarAjustes(S); MECA.aplicarAjustes(); MECA.refrescarCabecera(); };
       $('#sTema').value = S.tema; $('#sFallo').value = S.modoFallo;
+      $('#sAtajo').value = S.atajoReinicio || 'ctrl-enter';
+      $('#sAtajo').onchange = e => { const S = A.ajustes(); S.atajoReinicio = e.target.value; A.guardarAjustes(S); U.aviso('Guardado'); };
       $('#sFallo').onchange = e => { const S = A.ajustes(); S.modoFallo = e.target.value; S.stop = e.target.value === 'parar'; A.guardarAjustes(S); U.aviso('Guardado'); }; $('#sManos').value = S.manos || 'auto';
       if (MECA.avatar) { MECA.avatar.armario($('#armario')); if (params[0] === 'pulpo') setTimeout(() => $('#tuPulpo').scrollIntoView({ block: 'start' }), 30); }
       $('#sVida').onchange = e => guardar('mascotaVida', e.target.checked);

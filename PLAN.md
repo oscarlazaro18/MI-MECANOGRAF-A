@@ -474,3 +474,29 @@ Se marca `[x]` al terminar cada tarea y se anota la fecha de cierre de cada fase
 1. **Dónde alojarla para compartir el enlace.** (GitHub Pages: gratis, estático y con enlace fijo. Si prefieres, también vale Netlify o mandar la carpeta en un zip para abrir con doble clic.)
 2. **Objetivo diario de minutos sin meta.** La v1 trae 15 min por defecto. (Quitar el valor por defecto: el anillo solo aparece si tienes una meta o si eliges tú los minutos en Perfil.)
 3. **Mascota de la fase 2.** (Propongo un personaje original y sencillo, por ejemplo un pequeño escalador con mochila, dibujado en SVG. Si tienes una idea o nombre, dímelo antes de la fase 2.)
+
+## 10. Especificación de mejoras · Fase 0 (B01–B05) · 15/12/2026
+
+Rama `claude/project-thread-ylo3vd` (sobre `main` 32ad1f4). Sin publicar en `main` ni `gh-pages`. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/fase0.mjs` (Playwright + Chromium, servidor local). Antes de corregir: 8 de 24 superadas; después: 24 de 24. La fase 4 del documento no se implementará (decisión de Oscar).
+
+| ID | Estado | Archivos | Prueba (pruebas/fase0.mjs) | Resultado | Pendiente |
+| --- | --- | --- | --- | --- | --- |
+| B01 Pegado | Hecho | js/motor.js | pegar (Ctrl+V) en ejercicio y Examen, arrastrar, ñ á ü ¿ ¡ @, tecla muerta por composición, entrada de 2 caracteres sin pegar, pegar en Mis textos | Antes: pegar sumaba 17 caracteres y el examen avanzaba. Ahora: 0 caracteres y aviso «Pegar no cuenta». Mis textos sigue admitiendo pegar | Probar a mano con teclado español físico, Firefox y móvil |
+| B02 Coherencia | Hecho | js/validez.js (nuevo), js/estadisticas.js, js/vistas/evolucion.js, js/vistas/estad-mas.js, js/avatar.js, js/retos.js, js/metas.js | 1 s a 204 ppm no sube la marca; marca corta aparte; sesiones antiguas conservadas y etiquetadas | Antes: Gráficas mostraba 204. Ahora: 31 (la prueba de 1 min) | — |
+| B03 Teclado | Hecho | js/motor.js, js/vistas/practica.js, fallos.js, intermedio.js, perfil.js, js/almacen.js, css/app.css | Tab y Mayús+Tab sin reiniciar; botón «↻ Reiniciar» y Ctrl+Intro; examen sigue el reloj y avisa al salir | Antes: Tab reiniciaba. Ahora: pasa | Revisar con lector de pantalla |
+| B04 Contraste | Hecho | css/base.css, css/app.css, css/juegos.css, css/teclado.css, js/app.js | contraste en claro y oscuro; error con subrayado; movimiento reducido | Botones: antes 3,51; ahora 4,67 (claro y oscuro). Texto 17,9/15,4; secundario 5,1/6,7; error 5,2/7,5; foco 3,5/5,3; selección 21 | — |
+| B05 Comparabilidad | Hecho | js/validez.js, js/motor.js, js/estadisticas.js, js/vistas/examen.js | campos guardados; examen con y sin retroceso en grupos distintos; repetición del mismo texto contada | Antes: no se guardaba retroceso ni duración real. Ahora: pasa | — |
+
+**Reglas por propósito (js/validez.js, único sitio):** historial ≥10 pulsaciones; entrenamiento (medias, objetivos, guía, gráficas) ≥20 s en práctica, examen, fallos, avanzado o historias; marca principal y premios (logros del pulpo, reto «supera tu media») ≥60 s **reales** y ≥90 % de precisión. Las prácticas válidas más cortas tienen «Mejor en prácticas cortas». Registros antiguos sin `sReal`: se aceptan para la marca si son exámenes o duran más de 60 s (sus segundos están redondeados).
+
+**Definiciones (versión de métricas 2):** palabras/min = caracteres correctos finales ÷ 5 ÷ minutos activos; caracteres/min = sin dividir entre 5; precisión = aciertos ÷ intentos; un borrado no borra el error. Se redondea solo al mostrar. Sin intentos → «–». Los 2 primeros segundos no se muestra velocidad en vivo.
+
+**Datos nuevos por sesión (sin tocar los identificadores existentes):** `v`, `tipo`, `durConf`, `sReal`, `idioma`, `distribucion`, `ayudas`, `borrado`, `fallo`, `contenido`, `rep`, `cpm`, `corregidos`, `pendientes`, `correcciones`. Ajuste nuevo `atajoReinicio` (`ctrl-enter` de serie, `esc` o `no`).
+
+**Qué ya existía:** composición y teclas muertas sin duplicar; editor de Mis textos con pegado; subrayado de errores (Aspecto del texto); regla de movimiento reducido; perfiles aislados; modo «segundo fallo» (intacto).
+
+**Limitaciones:** Esc ya no reinicia (solo pausa en textos, o reinicia si se elige en Perfil). Los exámenes antiguos salen como «(antiguo)» y no compiten con los nuevos. No probado en Edge, Firefox, Safari ni móvil real. El color de acento elegido se oscurece solo en los fondos con texto blanco.
+
+**Cómo probar en la web:** pegar en Práctica o Examen (no avanza y avisa); Tab durante un ejercicio (sale sin perder lo escrito) y Ctrl+Intro o «↻ Reiniciar»; Evolución › Gráficas (mejor marca de 1 min y mejor en prácticas cortas); Examen sin retroceso (tarjeta aparte); Perfil › Más ajustes de escritura › «Atajo para reiniciar».
+
+**Cómo revertir:** `git revert` del commit de la fase 0 en la rama, o no fusionarla. Los datos nuevos son campos añadidos: la versión anterior los ignora sin romper nada.

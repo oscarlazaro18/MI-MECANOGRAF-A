@@ -30,7 +30,7 @@
             titulo: best ? '¡Nueva mejor marca en este texto!' : 'palabras por minuto',
             facts: [['Texto', res.completo ? 'completo' : Math.round(res.chars / U.limpiarTexto(op.texto).length * 100) + '%']],
             nota: res.ks < 10 ? 'Sesión demasiado corta: no se guarda en tu historial.' : '',
-            botones: (op.siguiente ? '<button class="btn" data-a="sig">Siguiente texto (Tab)</button>' : '') + '<button class="btn alt" data-a="rep">Repetir</button>' + (op.volver ? `<a class="btn alt" href="${op.volver}">Elegir otro</a>` : '') + '<a class="btn alt" href="#/fallos">Practicar mis fallos</a>'
+            botones: (op.siguiente ? '<button class="btn" data-a="sig">Siguiente texto</button>' : '') + '<button class="btn alt" data-a="rep">Repetir</button>' + (op.volver ? `<a class="btn alt" href="${op.volver}">Elegir otro</a>` : '') + '<a class="btn alt" href="#/fallos">Practicar mis fallos</a>'
           });
           esc.res.querySelector('[data-a=rep]').onclick = empezar;
           const s = esc.res.querySelector('[data-a=sig]'); if (s) s.onclick = op.siguiente;
@@ -41,7 +41,7 @@
     const marcasPrevias = op.meta.textoId ? (marcas()[op.meta.textoId] || 0) : null;
     cont.innerHTML = `<div class="titulo-texto"><h3>${U.esc(op.titulo)}</h3><span class="mute" style="font-size:14px">${op.sub || ''}</span></div><div class="esc"></div>`;
     empezar();
-    const tecla = e => { if (e.key === 'Tab' && esc && esc.res.innerHTML && op.siguiente && !e.target.matches('input,textarea')) { e.preventDefault(); op.siguiente(); } };
+    const tecla = e => { if (MECA.atajo.es(e) && esc && esc.res.innerHTML && op.siguiente && !e.target.matches('input,textarea')) { e.preventDefault(); op.siguiente(); } };
     document.addEventListener('keydown', tecla);
     return () => document.removeEventListener('keydown', tecla);
   }
@@ -110,7 +110,7 @@
         mostrarProgreso: !isT, onReiniciar: () => empezar(),
         onFin: res => {
           MECA.estad.registrar({ seccion: 'practica', modo: S.rapMode, titulo: RAPIDOS.find(r => r[0] === S.rapMode)[1] }, res);
-          VU().mostrarResultado(esc, res, { botones: '<button class="btn" data-a="sig">Siguiente (Tab)</button>' + (texto ? '<button class="btn alt" data-a="rep">Repetir este texto</button>' : '') + '<a class="btn alt" href="#/fallos">Practicar mis fallos</a>' });
+          VU().mostrarResultado(esc, res, { botones: '<button class="btn" data-a="sig">Siguiente</button>' + (texto ? '<button class="btn alt" data-a="rep">Repetir este texto</button>' : '') + '<a class="btn alt" href="#/fallos">Practicar mis fallos</a>' });
           esc.res.querySelector('[data-a=sig]').onclick = () => empezar();
           const r = esc.res.querySelector('[data-a=rep]'); if (r) r.onclick = () => empezar(true);
         }
@@ -122,7 +122,7 @@
     U.$('#rCaps', main).onchange = e => { const S = A.ajustes(); S.caps = e.target.checked; A.guardarAjustes(S); empezar(); };
     U.$('#rPunct', main).onchange = e => { const S = A.ajustes(); S.punct = e.target.checked; A.guardarAjustes(S); empezar(); };
     empezar();
-    const tecla = e => { if (e.key === 'Tab' && esc && esc.res.innerHTML && !e.target.matches('input,textarea,select')) { e.preventDefault(); empezar(); } };
+    const tecla = e => { if (MECA.atajo.es(e) && esc && esc.res.innerHTML && !e.target.matches('input,textarea,select')) { e.preventDefault(); empezar(); } };
     document.addEventListener('keydown', tecla);
     return () => document.removeEventListener('keydown', tecla);
   }

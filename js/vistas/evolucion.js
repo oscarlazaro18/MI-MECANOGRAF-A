@@ -124,7 +124,7 @@
     const ses = A.sesiones(), med = E().medibles(ses, 20);
     const ahora = med.length ? Math.round(U.media(med.slice(-5).map(h => h.ppm))) : null;
     const antes = med.length >= 4 ? Math.round(U.media(med.slice(0, 2).map(h => h.ppm))) : null;
-    const mejor = med.length ? Math.max(...med.map(h => h.ppm)) : null;
+    const mejor = MECA.validez.mejor(ses).ppm;
     const racha = E().racha(ses), uso = MECA.uso ? MECA.uso.total(ses) : ses.reduce((a, h) => a + h.s, 0);
     const pr = MECA.progreso ? MECA.progreso.get() : { lecciones: {}, historias: {} };
     const lecs = Object.keys(pr.lecciones || {}).length, finales = Object.values(pr.historias || {}).reduce((a, h) => a + (h.finales || []).length, 0);
@@ -136,7 +136,7 @@
       <div class="logros">
         <div><span>🔥</span><b>${racha}</b><small>${racha === 1 ? 'día' : 'días'} de racha</small></div>
         <div><span>⏱️</span><b>${horas(uso)}</b><small>en la web</small></div>
-        <div><span>🏆</span><b>${mejor ?? '–'}</b><small>mejor marca</small></div>
+        <div title="${MECA.validez.explicacion}"><span>🏆</span><b>${mejor ?? '–'}</b><small>mejor marca (1 min o más)</small></div>
         <div><span>🎯</span><b>${metas}</b><small>objetivos logrados</small></div>
         <div><span>🐙</span><b>${lecs}</b><small>lecciones</small></div>
         <div><span>🎮</span><b>${partidas}</b><small>partidas</small></div>
@@ -207,10 +207,10 @@
       const ses = A.sesiones();
     const tot = ses.reduce((a, h) => a + h.s, 0);
     const ult10 = ses.slice(-10);
-    const med = E().medibles(ses, 1);
-    main.innerHTML = `<p class="mute">Velocidad, precisión, constancia, filas y teclas. Pasa el ratón por las gráficas para ver los valores. Ppm = palabras por minuto (cada 5 letras bien escritas cuentan como una palabra). Precisión = pulsaciones correctas entre pulsaciones totales.</p>
+    main.innerHTML = `<p class="mute">Velocidad, precisión, constancia, filas y teclas. Pasa el ratón por las gráficas para ver los valores. Ppm = palabras por minuto (cada 5 letras bien escritas cuentan como una palabra). Precisión = pulsaciones correctas entre pulsaciones totales. ${MECA.validez.explicacion}</p>
       <div class="tiles">
-        <div class="tile hi"><b>${med.length ? Math.max(...med.map(h => h.ppm)) : '–'}</b><span>Mejor marca (ppm)</span></div>
+        <div class="tile hi" title="${MECA.validez.explicacion}"><b>${MECA.validez.mejor(ses).ppm ?? '–'}</b><span>Mejor marca (ppm, 1 min o más)</span></div>
+        <div class="tile"><b>${MECA.validez.mejorCorta(ses).ppm ?? '–'}</b><span>Mejor en prácticas cortas</span></div>
         <div class="tile"><b>${ult10.length ? Math.round(U.media(ult10.map(h => h.ppm))) : '–'}</b><span>Media últimas 10</span></div>
         <div class="tile"><b>${ult10.length ? U.num(U.media(ult10.map(h => h.prec)), 1) + '%' : '–'}</b><span>Precisión media</span></div>
         <div class="tile"><b>${U.minutos(tot)}</b><span>Tiempo practicado</span></div>

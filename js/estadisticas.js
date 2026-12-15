@@ -12,9 +12,9 @@
     longitudDe,
     /* Guarda una sesión. meta: {seccion, modo, tema, textoId, titulo, longitud} */
     registrar(meta, res) {
-      if (!res || res.ks < 10) return null;
+      if (!res || !MECA.validez.vale(Object.assign({}, meta, res), 'historial')) return null;
       const t = Date.now(), dia = U.hoy();
-      const ses = Object.assign({ id: U.uid(), t, dia }, meta, {
+      const ses = Object.assign({ id: U.uid(), t, dia }, meta, MECA.validez.ficha(meta, res), {
         longitud: meta.longitud || longitudDe(res.chars), chars: res.chars, s: res.s, ppm: res.ppm, bruto: res.bruto,
         prec: res.prec, err: res.err, ks: res.ks
       });
@@ -67,8 +67,9 @@
       while (dias.has(d)) { st++; d = U.sumarDias(d, -1); }
       return st;
     },
-    /* Sesiones que cuentan para medir nivel (práctica, examen y fallos de al menos minS segundos) */
-    medibles(ses, minS = 30) { return (ses || A.sesiones()).filter(h => ['practica', 'examen', 'fallos', 'avanzado', 'historia'].includes(h.seccion) && h.s >= minS); },
+    /* Sesiones que cuentan para medir nivel: las válidas para entrenamiento (js/validez.js, ≥20 s)
+       y, si se pide, de al menos minS segundos */
+    medibles(ses, minS = 20) { return MECA.validez.filtrar(ses, 'entrenamiento').filter(h => h.s >= minS); },
     /* Agregado por semana: minutos, días activos, ppm y precisión medios */
     porSemana(ses) {
       const W = {};

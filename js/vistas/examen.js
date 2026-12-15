@@ -13,6 +13,8 @@
     return { txt, ids };
   }
 
+  const grupo = s => s.modo + (s.borrado === 'no' ? ' sin retroceso' : '') + (s.v ? '' : ' (antiguo)');
+
   MECA.vistas.examen = {
     titulo: 'Modo examen',
     render(main) {
@@ -32,9 +34,10 @@
       const pintarHist = () => {
         const p = previos();
         if (!p.length) { U.$('#xHist', main).innerHTML = '<p class="mute">Aún no has hecho ningún examen.</p>'; return; }
-        const porDur = {}; p.forEach(s => (porDur[s.modo] = porDur[s.modo] || []).push(s));
+        /* B05: con y sin retroceso, y los registros antiguos sin esos datos, no compiten entre sí */
+        const porDur = {}; p.forEach(s => { const g = grupo(s); (porDur[g] = porDur[g] || []).push(s); });
         U.$('#xHist', main).innerHTML = `<div class="tiles">${Object.entries(porDur).map(([m, l]) => `<div class="tile hi"><b>${Math.max(...l.map(s => s.ppm))}</b><span>Mejor en ${U.esc(m)} · media ${Math.round(U.media(l.map(s => s.ppm)))} ppm</span></div>`).join('')}</div>
-          <div class="tabla"><table><thead><tr><th>Fecha</th><th>Duración</th><th>Ppm</th><th>Precisión</th><th>Errores</th></tr></thead><tbody>${p.slice(-15).reverse().map(s => `<tr><td>${U.fechaCorta(s.t)} ${U.hora(s.t)}</td><td>${U.esc(s.modo)}</td><td class="n">${s.ppm}</td><td class="n">${U.num(s.prec, 1)}%</td><td class="n">${s.err}</td></tr>`).join('')}</tbody></table></div>`;
+          <div class="tabla"><table><thead><tr><th>Fecha</th><th>Duración</th><th>Ppm</th><th>Precisión</th><th>Errores</th></tr></thead><tbody>${p.slice(-15).reverse().map(s => `<tr><td>${U.fechaCorta(s.t)} ${U.hora(s.t)}</td><td>${U.esc(grupo(s))}</td><td class="n">${s.ppm}</td><td class="n">${U.num(s.prec, 1)}%</td><td class="n">${s.err}</td></tr>`).join('')}</tbody></table></div>`;
       };
       pintarHist();
       main.querySelectorAll('#xDur .chip').forEach(b => b.onclick = () => { dur = +b.dataset.d; main.querySelectorAll('#xDur .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); });
@@ -53,10 +56,10 @@
           fallo: MECA.alm.ajustes().modoFallo === 'parar' ? 'segundo' : MECA.alm.ajustes().modoFallo, etiqueta: 'Examen: escribe aquí',
           onReiniciar: () => { if (MECA.motorActivo) MECA.motorActivo.destruir(); U.$('#xEsc', main).innerHTML = ''; U.$('#xConf', main).hidden = false; U.$('#xGo', main).focus(); },
           onFin: res => {
-            const ant = previos().filter(s => s.modo === dur + ' min');
-            const mejor = ant.length ? Math.max(...ant.map(s => s.ppm)) : 0;
-            MECA.estad.registrar({ seccion: 'examen', modo: dur + ' min', titulo: 'Examen de ' + dur + ' min', textos: ids, longitud: dur >= 3 ? 'largo' : 'medio' }, res);
-            const nota = !ant.length ? 'Es tu primer examen de esta duración: ya tienes una referencia.' : res.ppm > mejor ? `¡Superas tu mejor examen de ${dur} min (${mejor} ppm)!` : `Tu mejor examen de ${dur} min es de ${mejor} ppm; la media, ${Math.round(U.media(ant.map(s => s.ppm)))} ppm.`;
+            const ses = MECA.estad.registrar({ seccion: 'examen', modo: dur + ' min', titulo: 'Examen de ' + dur + ' min', textos: ids, longitud: dur >= 3 ? 'largo' : 'medio' }, res);
+            const V = MECA.validez, ant = ses ? previos().filter(s => s.id !== ses.id && V.clave(s) === V.clave(ses)) : [];
+            const mejor = ant.length ? Math.max(...ant.map(s => s.ppm)) : 0, g = ses ? grupo(ses) : dur + ' min';
+            const nota = !ses ? 'Demasiado corto: no se guarda.' : !ant.length ? `Es tu primer examen de este tipo (${g}): ya tienes una referencia.` : res.ppm > mejor ? `¡Superas tu mejor examen de ${g} (${mejor} ppm)!` : `Tu mejor examen de ${g} es de ${mejor} ppm; la media, ${Math.round(U.media(ant.map(s => s.ppm)))} ppm.`;
             VU().mostrarResultado(esc, res, { titulo: 'ppm en el examen', nota, facts: sinRetroceso ? [['Modo', 'sin retroceso']] : [], botones: '<button class="btn" data-a="otro">Otro examen</button><a class="btn alt" href="#/evolucion">Ver evolución</a><a class="btn alt" href="#/fallos">Practicar mis fallos</a>' });
             esc.res.querySelector('[data-a=otro]').onclick = () => { U.$('#xEsc', main).innerHTML = ''; U.$('#xConf', main).hidden = false; U.$('#xGo', main).focus(); };
             pintarHist();

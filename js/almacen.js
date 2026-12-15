@@ -14,6 +14,8 @@
     size: 28, caret: 'l', acc: '#f0532d', caps: false, punct: false, stop: false, blind: false,
     /* modo de fallo (js/motor.js): 'segundo' (de serie), 'parar' o 'seguir' */
     modoFallo: 'segundo',
+    /* atajo para reiniciar ejercicios (js/motor.js, MECA.atajo): 'ctrl-enter', 'esc' o 'no' */
+    atajoReinicio: 'ctrl-enter',
     sound: false, kb: true, fing: true, heat: false, tema: 'auto', minutosDia: 0,
     rapMode: 'palabras', rapLen: 't60', sabe: null, manos: 'auto', manosKb: false,
     /* objetivo diario: minutosDia > 0 = propio; 0 = automático (semanal ÷ 7); diaNo = sin objetivo diario */

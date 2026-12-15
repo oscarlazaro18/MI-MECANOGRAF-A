@@ -78,7 +78,7 @@
       return {
         min: l.reduce((a, h) => a + h.s, 0) / 60, dias: new Set(l.map(h => h.dia)).size, n: l.length,
         ppm: med.length ? U.media(med.map(h => h.ppm)) : null, prec: med.length ? U.media(med.map(h => h.prec)) : null,
-        mejor: med.length ? Math.max(...med.map(h => h.ppm)) : null
+        mejor: MECA.validez.mejor(l).ppm
       };
     };
     return { esta: resumen(ses.filter(h => h.dia >= lun)), ant: resumen(ses.filter(h => h.dia >= lunAnt && h.dia < lun)) };

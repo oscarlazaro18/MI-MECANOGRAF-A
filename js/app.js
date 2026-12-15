@@ -7,9 +7,16 @@
     iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado', historias: 'Historias'
   };
 
+  /* B04: versión del acento que da al menos 4,5:1 con texto blanco (#f0532d → #c43c18 aprox.) */
+  function fondoAcento(hex) {
+    let c = (hex || '#f0532d').replace('#', '').match(/../g).map(x => parseInt(x, 16));
+    const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    for (let i = 0; i < 30 && 1.05 / (lum(c) + 0.05) < 4.6; i++) c = c.map(v => Math.round(v * 0.96));
+    return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
   function aplicarAjustes() {
     const S = A.ajustes(), r = document.documentElement;
-    r.style.setProperty('--acc', S.acc); r.style.setProperty('--size', S.size + 'px');
+    r.style.setProperty('--acc', S.acc); r.style.setProperty('--acc-f', fondoAcento(S.acc)); r.style.setProperty('--size', S.size + 'px');
     if (MECA.aspecto) MECA.aspecto.aplicar(S);
     /* Modo claro/oscuro (js/tema.js): manda el ajuste del perfil activo; sin perfil, el del navegador */
     if (window.MecaTema) { if (A.activo()) MecaTema.guardar(S.tema); else MecaTema.aplicar(); }

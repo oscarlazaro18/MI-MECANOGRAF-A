@@ -63,7 +63,7 @@
 .acceso b{font-size:22px}
 .acceso span{color:var(--b-mute);font-size:15px}
 .acceso .mas{margin-top:auto;color:var(--acc);font-weight:600;font-size:15px}
-.acceso.dest{background:var(--acc);border-color:var(--acc);color:#fff}
+.acceso.dest{background:var(--acc-f);border-color:var(--acc-f);color:#fff}
 .acceso.dest span,.acceso.dest .mas{color:#fff}
 .sublinks{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;position:relative;z-index:2}
 .sublinks a{font-size:13px;padding:6px 10px;border-radius:14px;background:var(--b-line);color:var(--b-ink);text-decoration:none}
@@ -104,6 +104,10 @@ details.tablavista summary{cursor:pointer;color:var(--mute);min-height:32px;disp
 .live{display:flex;gap:28px;align-items:baseline;color:var(--b-mute);font-size:15px;min-height:40px;flex-wrap:wrap}
 .live b{color:var(--acc);font:600 30px/1 'JetBrains Mono',monospace;margin-right:6px}
 .live .hint{margin-left:auto;font-size:14px}
+.live .hint.aviso{color:var(--b-ink);font-weight:600}
+.live .hint.aviso::before{content:'⚠ '}
+.live .reini{background:none;border:1px solid var(--b-line3);color:var(--b-ink2);border-radius:10px;padding:4px 12px;font-size:14px;min-height:34px}
+.live .reini:hover{border-color:var(--acc)}
 .pbar{height:4px;background:var(--b-line);border-radius:2px;margin-top:8px;overflow:hidden}
 .pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
 .box{position:relative;margin-top:10px;background:var(--b-card);border-radius:18px;padding:clamp(14px,2.2vw,26px) clamp(18px,3vw,34px);cursor:text}
@@ -178,7 +182,7 @@ details.tablavista summary{cursor:pointer;color:var(--mute);min-height:32px;disp
 .gusto{position:relative}
 .gusto input{position:absolute;opacity:0;width:1px;height:1px}
 .gusto span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);cursor:pointer;user-select:none}
-.gusto input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.gusto input:checked+span{background:var(--acc-f);border-color:var(--acc-f);color:#fff}
 .gusto input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
 
 /* Bienvenida */
@@ -217,7 +221,7 @@ details.tablavista summary{cursor:pointer;color:var(--mute);min-height:32px;disp
 .prox{background:var(--card);border-radius:18px;padding:28px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .prox .pulpo{width:120px}
 
-@media(max-width:760px){.two,.rgrid{grid-template-columns:minmax(0,1fr)}.live .hint{display:none}.live{gap:18px}}
+@media(max-width:760px){.two,.rgrid{grid-template-columns:minmax(0,1fr)}.live .hint:not(.aviso){display:none}.live{gap:18px}}
 
 /* Octavio, el pulpo */
 .pulpo{display:block;overflow:visible}
@@ -367,13 +371,13 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 .pasos-alta{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 6px;flex-wrap:wrap;counter-reset:pa}
 .pasos-alta li{counter-increment:pa;font-size:14px;padding:4px 12px 4px 6px;border-radius:16px;background:color-mix(in srgb,currentColor 8%,transparent);opacity:.7;display:flex;gap:6px;align-items:center}
 .pasos-alta li::before{content:counter(pa);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,currentColor 18%,transparent)}
-.pasos-alta li.act{opacity:1;background:var(--acc);color:#fff}
+.pasos-alta li.act{opacity:1;background:var(--acc-f);color:#fff}
 .pasos-alta li.hecho{opacity:1}.pasos-alta li.hecho::before{content:'✓';background:var(--good);color:#fff}
 
 /* Evolución: pestañas, resumen, uso */
 .pestanas{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .pestanas a{padding:8px 14px;border-radius:12px;text-decoration:none;color:var(--mute);font-weight:600;min-height:40px;display:inline-flex;align-items:center}
-.pestanas a.on{background:var(--acc);color:#fff}
+.pestanas a.on{background:var(--acc-f);color:#fff}
 .pestanas a:not(.on):hover{color:var(--ink);background:var(--card)}
 .evo-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .evo-hero>.pulpo,.saludo.compacto>.pulpo{width:90px;height:auto;flex:none;margin-top:18px}
@@ -418,7 +422,7 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 #navLinks .apr-link{color:var(--acc);font-weight:600}
 #navLinks .apr-link:hover{color:var(--acc)}
 #navLinks>li>button.apr-mas{padding:0 10px 0 2px}
-.apr-badge{display:none;font-size:11px;font-weight:700;line-height:1;background:var(--acc);color:#fff;border-radius:10px;padding:4px 8px;margin-left:2px;white-space:nowrap}
+.apr-badge{display:none;font-size:11px;font-weight:700;line-height:1;background:var(--acc-f);color:#fff;border-radius:10px;padding:4px 8px;margin-left:2px;white-space:nowrap}
 .novato .apr-badge{display:inline-block}
 .nav-fila{display:none}
 .apr-movil,.jg-movil{display:none}
@@ -550,7 +554,7 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 .g-ruta{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px}
 .g-et{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--b-line2);color:var(--b-mute)}
 .g-et.hecha{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}
-.g-et.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.g-et.on{background:var(--acc-f);border-color:var(--acc-f);color:#fff;font-weight:700}
 @media(max-width:860px){.guia-b::before{display:none}}
 /* Sonido (Perfil › Sonido, js/sonido.js) */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

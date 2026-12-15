@@ -145,7 +145,7 @@
     const estado = M.logrado ? '<span class="mt-ok">¡Conseguido! 🎉</span>' : p.terminado ? '<span class="mt-fin">Se acabó el plazo</span>' : `<span class="mute">${p.quedan === 1 ? 'Último día' : 'Quedan ' + p.quedan + ' días'}</span>`;
     return `<div class="mt-tarjeta${M.logrado ? ' logrado' : ''}">
       <div class="mt-cab"><b>${T.nombre}</b><span class="mt-nivel">${NOMBRE_NIVEL[M.nivel] || ''}</span></div>
-      <div class="mt-linea"><span>🚀 Llegar a <b>${M.ppm}</b> palabras por minuto</span>${barra(p.pPpm)}<small class="mute">Tu mejor marca: ${p.mejor || '–'}</small></div>
+      <div class="mt-linea"><span>🚀 Llegar a <b>${M.ppm}</b> palabras por minuto</span>${barra(p.pPpm)}<small class="mute">Tu mejor velocidad en este periodo: ${p.mejor || '–'}</small></div>
       <div class="mt-linea"><span>⏱️ Practicar <b>${M.minutos} min</b></span>${barra(p.pMin)}<small class="mute">Llevas ${Math.floor(p.minutos)} min</small></div>
       <div class="mt-pie">${estado}${(M.logrado || p.terminado) ? ' <a class="btn peq" href="#/evolucion/objetivos">Elegir otro</a>' : ''}</div></div>`;
   }

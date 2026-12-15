@@ -2,7 +2,7 @@
    y después el código de la aplicación, en orden, y arranca la web. */
 (function () {
   const CODIGO = [
-    'js/almacen.js', 'js/aspecto.js', 'js/sonido.js', 'js/teclado.js', 'js/manos.js', 'js/motor.js', 'js/estadisticas.js',
+    'js/almacen.js', 'js/aspecto.js', 'js/sonido.js', 'js/teclado.js', 'js/manos.js', 'js/motor.js', 'js/validez.js', 'js/estadisticas.js',
     'js/objetivos.js', 'js/uso.js', 'js/metas.js', 'js/graficas.js', 'js/pulpo.js', 'js/mascota.js', 'js/avatar.js', 'js/retos.js', 'js/generador.js',
     'js/vistas/bienvenida.js', 'js/vistas/prueba.js', 'js/vistas/hola.js', 'js/vistas/inicio.js', 'js/vistas/practica.js', 'js/vistas/examen.js',
     'js/vistas/fallos.js', 'js/vistas/evolucion.js', 'js/vistas/estad-mas.js', 'js/consejo-aprender.js', 'js/guia.js', 'js/vistas/perfil.js',

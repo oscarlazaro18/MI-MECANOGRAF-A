@@ -65,7 +65,7 @@
       lecciones: lecs.length, estrellas: lecs.reduce((s, l) => s + (l.estrellas || 0), 0), estrellas3: lecs.filter(l => l.estrellas >= 3).length,
       aprobados, niveles, finales, partidas: juegos.partidas || 0,
       racha: rachaMaxima(ses),
-      ppm: ses.filter(s => s.s >= 55 && s.prec >= 90).reduce((m, s) => Math.max(m, s.ppm || 0), 0),
+      ppm: MECA.validez.mejor(ses).ppm || 0,
       retos: MECA.retos ? MECA.retos.hechos().length : 0
     };
   }
