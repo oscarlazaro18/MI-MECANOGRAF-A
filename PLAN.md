@@ -8,7 +8,7 @@ Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y 
 - 10 minijuegos (Salta rocas, Burbujas, Cangrejos, Pesca, ¿Qué tecla es?, Eco, Al compás, Contrarreloj, Carriles, Escalada).
 - 20 temas con 126 textos originales (6 por tema y 9 en Real Zaragoza y Perros), añadidos por tandas en orden de prioridad (archivos `data/textos/<tema>.js`, `<tema>-2.js` y `<tema>-3.js`).
 - 5 historias ramificadas (fútbol, perros, montaña, relojería, pádel), cada una con 2 decisiones por camino y 4 finales.
-- Iniciación: 26 lecciones (4 escritas a mano y 22 generadas), Intermedio: 6 niveles, Avanzado: 6 niveles.
+- Iniciación: 26 lecciones de 6 ejercicios (4 escritas a mano y 22 generadas), con el avance guardado tras cada ejercicio; Intermedio: 6 niveles, Avanzado: 6 niveles.
 
 ### Pendiente o posibles mejoras
 - Más historias ramificadas para temas que aún no tienen la suya (música, moda, videojuegos, cine).
@@ -33,6 +33,18 @@ Decisiones tomadas (lo más simple):
 - La experiencia se calcula con lo ya guardado (cuenta lo practicado antes). Nivel N+1 cuesta 150 × N XP. Lo desbloqueado no se pierde aunque baje la racha.
 - Manos: el vídeo de referencia no se pudo reproducir con sonido; solo se vieron fotogramas sueltos (manos translúcidas sobre el teclado que estiran el dedo hacia la tecla). Se hizo con dibujo propio. Estilo automático por el nombre (lista de nombres + terminación en -a); se puede fijar a mano en Perfil.
 - Los minijuegos de la sala registran sesión (cuentan para la racha y la evolución) si hay al menos 10 pulsaciones.
+
+### Lecciones más cortas, sin «Al compás» y avance guardado (15/12/2026, 15:00)
+Pedido por Oscar: la lección de F y J se le hacía larga (10 ejercicios), «Al compás» le marea y al cerrar a mitad de lección perdía lo hecho. Los datos guardados se conservan: el progreso de lecciones (`progreso`) no cambia de formato y solo se añade la clave por perfil `enCurso` (se exporta, se importa y se borra con el resto).
+
+| Cambio | Archivos | Commit | Cómo quitarlo a mano |
+|---|---|---|---|
+| **«Al compás» fuera de lo obligatorio**: no sale en ninguna lección de Iniciación ni en el reto del día. Sigue en la sala de Minijuegos | `js/vistas/iniciacion.js` (`ROT`), `data/lecciones/ini-01.js`, `ini-03.js`, `js/retos.js` (`JUEGOS`) | 0bee8ef | Volver a poner `'ritmo'` en `ROT` y en `JUEGOS` |
+| **6 ejercicios por lección** en las 26 de Iniciación (antes 8 a 11): Carriles con las teclas de la lección, 3 minijuegos en rotación, una práctica de palabras y el repaso. Las 4 escritas a mano recortadas igual. La de tildes tiene 4 (no admite minijuegos de letras). Las explicaciones y «pulsa la tecla 3 veces» no cuentan como ejercicio | `js/vistas/iniciacion.js` (`generar`), `data/lecciones/ini-01…04.js` | 0bee8ef | Revertir el commit |
+| **Auditoría de minijuegos rehecha**: la rotación avanza 3 puestos por lección sobre 8 juegos (incluida Escalada), así se reparten parejos. En toda Iniciación: Carriles 25, Escalada 12, ¿Qué tecla es? 10, Pesca 10, Burbujas 9, Contrarreloj 9, Eco 9, Salta rocas 9, Cangrejos 8, Al compás 0 (antes: carriles 25, escalada 25, cangrejos 13, burbujas 12, pesca 11, contrarreloj 11, rocas 11, memoria 9, eco 8, al compás 8). Total de ejercicios: 154 (antes 211) | `js/vistas/iniciacion.js` | 0bee8ef | — |
+| **El avance se guarda tras cada ejercicio** (y tras cada explicación): justo al terminar un minijuego o una práctica, sin esperar a pulsar «Continuar». Al volver a la lección aparece «Seguimos donde lo dejaste: llevas X de 6 ejercicios» con botón «Empezar de cero»; en el mapa la lección lleva la marca «A medias» y el botón principal pasa a «Seguir: … · X de 6». Si se cierra justo después del último ejercicio, al volver sale directamente la pantalla final con las estrellas. Si la lección cambia de forma en una actualización, se empieza de cero | `js/vistas/iniciacion.js` (`MECA.enCurso`, `guardarAvance`), `js/almacen.js` (`CLAVES`), `css/juegos.css` (`.lec-retoma`, `.lec-medias`) | 0bee8ef | Revertir el commit (la clave `enCurso` sobrante no molesta) |
+
+Probado en Chromium (ordenador 1366×768 y móvil Pixel 7): hacer las explicaciones, las 3 teclas y Carriles en la lección 1, cerrar la pestaña sin pulsar «Continuar» y reabrir → sigue en Burbujas con 1 de 6; «Empezar de cero» vuelve a la intro; lección generada (7) retomada tras recargar; cierre pendiente completa la lección con sus estrellas; el progreso antiguo de otras lecciones se conserva; la sala sigue ofreciendo «Al compás».
 
 ### Salta rocas pulido, Minijuegos como pestaña y objetivo de hoy junto al bocadillo (15/12/2026, tarde)
 Pedido por Oscar. Los datos guardados se conservan (no hay claves nuevas; la clave `meca2.estadMasAbierto` deja de usarse y no molesta).
