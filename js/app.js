@@ -160,6 +160,7 @@
       const reac = MECA.mascota ? MECA.mascota.reaccion(res) : '';
       if (reac) { const r = esc.res.querySelector('.res'); if (r) r.insertAdjacentHTML('afterbegin', reac); }
       MECA.motorUI.dibujarSpark(esc.res.querySelector('.spark'), res.secs);
+      MECA.motorUI.enlazarResultado(esc.res, res);
       esc.teclado.calor();
       const b = esc.res.querySelector('.acts .btn'); b && b.focus();
       MECA.refrescarCabecera();

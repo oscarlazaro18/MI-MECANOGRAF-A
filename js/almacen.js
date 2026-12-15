@@ -18,6 +18,8 @@
     atajoReinicio: 'ctrl-enter',
     /* unidad de velocidad (ppm o cpm) y modo concentración (js/motor.js) */
     unidad: 'ppm', concentracion: false,
+    /* fase 2: repetición temporal de la última sesión y cursor de ritmo ('no', 'meta', 'media', 'anterior') */
+    repeticion: true, ritmoCursor: 'no',
     sound: false, kb: true, fing: true, heat: false, tema: 'auto', minutosDia: 0,
     rapMode: 'palabras', rapLen: 't60', sabe: null, manos: 'auto', manosKb: false,
     /* objetivo diario: minutosDia > 0 = propio; 0 = automático (semanal ÷ 7); diaNo = sin objetivo diario */

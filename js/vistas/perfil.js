@@ -36,6 +36,8 @@
             <p class="mute" style="font-size:13px;margin:4px 0 8px">Recomendado: el primer error se marca en rojo y sigues; si vuelves a fallar justo después, no avanza hasta que pulses la letra correcta. Así, si te comes un espacio, no se estropea toda la palabra.</p>
             <label for="sAtajo">Atajo para reiniciar un ejercicio</label><select id="sAtajo"><option value="ctrl-enter">Ctrl + Intro (recomendado)</option><option value="esc">Esc</option><option value="no">Ninguno (solo el botón ↻ Reiniciar)</option></select>
             <p class="mute" style="font-size:13px;margin:4px 0 8px">Tab y Mayús + Tab sirven para moverte por la página sin perder lo escrito. En los ejercicios con texto, Esc pausa salvo que lo elijas para reiniciar.</p>
+            <label for="sRitmo">Cursor de ritmo (una marca azul que avanza a tu ritmo objetivo)</label><select id="sRitmo"><option value="no">Sin cursor de ritmo</option><option value="meta">A mi velocidad objetivo</option><option value="media">A mi media (últimas 10 sesiones)</option><option value="anterior">A mi sesión anterior</option></select>
+            <label class="sw"><input type="checkbox" id="sRep"${S.repeticion !== false ? ' checked' : ''}> Guardar la repetición de la última sesión (solo mientras la página está abierta)</label>
             <label class="sw"><input type="checkbox" id="sBlind"${S.blind ? ' checked' : ''}> Modo ciego (no marca los errores)</label>
           </div>
           <div class="f">
@@ -75,6 +77,9 @@
       const guardar = (k, v) => { const S = A.ajustes(); S[k] = v; A.guardarAjustes(S); MECA.aplicarAjustes(); MECA.refrescarCabecera(); };
       $('#sTema').value = S.tema; $('#sFallo').value = S.modoFallo;
       $('#sAtajo').value = S.atajoReinicio || 'ctrl-enter';
+      $('#sRitmo').value = S.ritmoCursor || 'no';
+      $('#sRitmo').onchange = e => { const S = A.ajustes(); S.ritmoCursor = e.target.value; A.guardarAjustes(S); U.aviso('Guardado'); };
+      $('#sRep').onchange = e => { const S = A.ajustes(); S.repeticion = e.target.checked; A.guardarAjustes(S); U.aviso('Guardado'); };
       $('#sAtajo').onchange = e => { const S = A.ajustes(); S.atajoReinicio = e.target.value; A.guardarAjustes(S); U.aviso('Guardado'); };
       $('#sFallo').onchange = e => { const S = A.ajustes(); S.modoFallo = e.target.value; S.stop = e.target.value === 'parar'; A.guardarAjustes(S); U.aviso('Guardado'); }; $('#sManos').value = S.manos || 'auto';
       if (MECA.avatar) { MECA.avatar.armario($('#armario')); if (params[0] === 'pulpo') setTimeout(() => $('#tuPulpo').scrollIntoView({ block: 'start' }), 30); }

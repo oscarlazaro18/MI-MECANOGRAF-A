@@ -157,6 +157,12 @@
     titulo: 'Práctica',
     render(main, p) {
       if (p[0] === 'texto') return vistaTexto(main, p[1]);
+      /* M08: práctica con las palabras del último intento (cada una 3 veces) */
+      if (p[0] === 'intento' && MECA.palabrasIntento && MECA.palabrasIntento.length) {
+        const w = [...new Set(MECA.palabrasIntento)], texto = U.barajar(w.concat(w, w)).join(' ');
+        main.innerHTML = `<section class="band stage pegado"><div class="wrap"><p><a href="#/practica" class="mute">← Práctica</a></p><div id="pSes"></div></div></section>`;
+        return sesionTexto(U.$('#pSes', main), { texto, titulo: 'Las palabras de tu último intento', meta: { seccion: 'practica', modo: 'intento', titulo: 'Palabras del intento' } });
+      }
       if (p[0] === 'rapidos') return vistaRapidos(main);
       if (p[0] === 'mistextos') return vistaMisTextos(main);
       return vistaTextos(main);

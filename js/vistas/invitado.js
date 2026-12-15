@@ -16,7 +16,7 @@
             esc.zona.hidden = true;
             esc.res.innerHTML = MECA.motorUI.htmlResultado(res, { nota: 'Como invitado no se guarda este resultado.', botones: `<a class="btn" href="${destino}">Crear mi perfil y guardar mi progreso</a><button class="btn alt" data-a="otra">Otra vez</button>` });
             MECA.motorUI.dibujarSpark(esc.res.querySelector('.spark'), res.secs);
-            esc.res.querySelector('[data-a=otra]').onclick = empezar;
+            esc.res.querySelector('[data-a=otra]').onclick = empezar; MECA.motorUI.enlazarResultado(esc.res, res);
             esc.res.querySelector('.btn').focus();
           }
         });

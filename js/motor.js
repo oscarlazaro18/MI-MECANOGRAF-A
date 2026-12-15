@@ -45,6 +45,12 @@
     }
 
     let T = null, timer = null;
+    /* reloj: el real (monotónico) o uno virtual para las repeticiones (js/repeticion.js) */
+    const now = op.reloj || (() => performance.now());
+    /* T01: grabación temporal de la sesión (solo este ejercicio y solo en memoria) */
+    const GRABA = !op.replay && MECA.alm.ajustes().repeticion !== false;
+    /* M02: cursor de ritmo (ajuste ritmoCursor u op.ritmoPpm) */
+    const RITMO = op.ritmoPpm != null ? op.ritmoPpm : MECA.motorUI.ritmoDe(MECA.alm.ajustes().ritmoCursor);
     const wordsHtml = (ws, lead) => (lead ? '<span class="c sp"> </span>' : '') + ws.map(w => '<span class="w">' + [...w].map(c => `<span class="c">${U.esc(c)}</span>`).join('') + '</span>').join('<span class="c sp"> </span>');
 
     function nuevo() {
@@ -52,7 +58,7 @@
       let words;
       if (op.texto) words = U.limpiarTexto(op.texto).split(' ');
       else { words = []; const n = Math.max(60, op.duracion * 2); for (let i = 0; i < n; i++) words.push(op.generador()); }
-      T = { text: words.join(' '), pos: 0, ok: [], start: 0, acum: 0, corriendo: false, ks: 0, good: 0, err: 0, corr: 0, rOk: false, ritmo: {}, done: false, secs: [], miss: {}, errPos: new Set(), pares: {}, teclas: {}, tiempos: {}, lastSec: 0, lastKey: 0 };
+      T = { text: words.join(' '), pos: 0, ok: [], start: 0, acum: 0, corriendo: false, ks: 0, good: 0, err: 0, corr: 0, rOk: false, ritmo: {}, ev: [], t0: null, okT: [], errT: [], subs: [], rIdx: -1, done: false, secs: [], miss: {}, errPos: new Set(), pares: {}, teclas: {}, tiempos: {}, lastSec: 0, lastKey: 0 };
       txt.innerHTML = wordsHtml(words); txt.style.transform = '';
       T.spans = txt.querySelectorAll('.c');
       box.classList.add('idle'); box.classList.remove('typing', 'pausa');
@@ -72,7 +78,7 @@
       if (op.teclado) op.teclado.resaltar(T.text[T.pos]);
       if (op.modo === 'texto') $l('.pbar i').style.width = (T.pos / T.text.length * 100).toFixed(1) + '%';
     }
-    const elapsed = () => T.acum + (T.corriendo ? (performance.now() - T.start) / 1000 : 0);
+    const elapsed = () => T.acum + (T.corriendo ? (now() - T.start) / 1000 : 0);
     function correctas() { let c = 0; for (let i = 0; i < T.pos; i++) if (T.ok[i]) c++; return c; }
     /* durante los 2 primeros segundos no se publica velocidad (sería inestable) */
     function ppm() { const e = elapsed(); return e > 2 ? Math.round(MECA.validez.metricas(correctas(), e).ppm) : 0; }
@@ -88,21 +94,31 @@
       const e = elapsed(), s = Math.floor(e);
       if (s > T.lastSec) { T.lastSec = s; T.secs.push(ppm()); }
       live();
+      ritmoCur(e);
+      if (op.replay) return;
       if (op.modo === 'tiempo' && e >= op.duracion) { fin(); return; }
-      if (op.modo === 'texto' && op.inactividad && performance.now() - T.lastKey > op.inactividad * 1000) pausar(true);
+      if (op.modo === 'texto' && op.inactividad && now() - T.lastKey > op.inactividad * 1000) pausar(true);
       op.onProgreso && op.onProgreso({ pos: T.pos, total: T.text.length, segundos: e });
     }
     function arrancar() {
       if (T.corriendo) return;
-      T.start = performance.now(); T.corriendo = true;
+      T.start = now(); T.corriendo = true;
       clearInterval(timer); timer = setInterval(tick, 200);
       box.classList.remove('idle', 'pausa');
       concentra(MECA.alm.ajustes().concentracion);
     }
+    function ritmoCur(e) {
+      if (!RITMO || !T.spans) return;
+      const i = Math.min(T.spans.length - 1, Math.floor(RITMO * 5 * e / 60));
+      if (i === T.rIdx) return;
+      T.spans[T.rIdx] && T.spans[T.rIdx].classList.remove('ritmo'); T.rIdx = i; T.spans[i] && T.spans[i].classList.add('ritmo');
+    }
+    const grabar = (tipo, x, mal) => { if (!GRABA) return; if (T.t0 === null) T.t0 = now(); T.ev.push([tipo, x, Math.round(now() - T.t0), mal ? 1 : 0]); };
     function pausar(auto) {
       if (!T.corriendo) return;
+      grabar('p', auto ? 1 : 0);
       /* en pausa automática no se cuenta el tiempo de inactividad */
-      T.acum += ((auto ? T.lastKey : performance.now()) - T.start) / 1000; T.rOk = false;
+      T.acum += ((auto ? T.lastKey : now()) - T.start) / 1000; T.rOk = false;
       T.corriendo = false; clearInterval(timer);
       box.classList.add('idle', 'pausa');
       veil.textContent = auto ? 'En pausa por inactividad. Sigue tecleando la letra marcada para continuar.' : 'En pausa. Sigue tecleando la letra marcada para continuar.';
@@ -125,10 +141,11 @@
       arrancar();
       if (primera && op.teclado && op.teclado.enfocar) op.teclado.enfocar();
       if (primera && op.onEmpezar) op.onEmpezar();
-      const ahora = performance.now(), dt = primera || !T.lastKey ? 0 : ahora - T.lastKey;
+      const ahora = now(), dt = primera || !T.lastKey ? 0 : ahora - T.lastKey;
       T.lastKey = ahora;
       box.classList.add('typing'); clearTimeout(teclear.t); teclear.t = setTimeout(() => box.classList.remove('typing'), 600);
       const exp = T.text[T.pos];
+      grabar('k', ch, ch !== exp);
       op.teclado && op.teclado.pulsar(ch);
       /* segundo error seguido: no avanza ni cuenta otro error, hasta pulsar la tecla correcta */
       if (ch !== exp && FALLO === 'segundo' && T.pos > 0 && T.ok[T.pos - 1] === false) {
@@ -139,12 +156,12 @@
       if (exp !== ' ') { const r = T.ritmo[exp] || (T.ritmo[exp] = { t: [], a: [] }); r.a.push(ch === exp ? 1 : 0); if (ch === exp && T.rOk && dt > 0 && dt <= 2000) r.t.push(Math.round(dt)); }
       T.rOk = ch === exp;
       if (ch === exp) {
-        T.good++; T.ok[T.pos] = true; stat(exp, 1); MECA.sonido.tecla(false);
+        T.good++; T.ok[T.pos] = true; T.okT.push(elapsed()); stat(exp, 1); MECA.sonido.tecla(false);
         /* tiempo hasta acertar esta tecla (para «teclas más lentas»); se ignoran pausas de más de 3 s */
         if (dt > 0 && dt < 3000 && exp !== ' ') { const v = T.tiempos[exp] || (T.tiempos[exp] = [0, 0]); v[0] += Math.round(dt); v[1]++; }
       }
       else {
-        T.err++; stat(exp, 0); T.miss[exp] = (T.miss[exp] || 0) + 1; T.errPos.add(T.pos); MECA.sonido.tecla(true);
+        T.err++; T.errT.push(elapsed()); T.subs.push([T.pos, exp, ch]); stat(exp, 0); T.miss[exp] = (T.miss[exp] || 0) + 1; T.errPos.add(T.pos); MECA.sonido.tecla(true);
         const prev = T.text[T.pos - 1];
         if (prev && prev !== ' ' && exp !== ' ') { const par = (prev + exp).toLowerCase(); T.pares[par] = (T.pares[par] || 0) + 1; }
         if (FALLO === 'parar') { fantasma(ch); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); live(); return; }
@@ -158,6 +175,7 @@
     }
     function atras(palabra) {
       if (!T || T.done || T.pos === 0 || !op.retroceso) return;
+      grabar('b', palabra ? 1 : 0);
       T.rOk = false;
       do { T.pos--; T.corr++; T.ok[T.pos] = undefined; T.spans[T.pos].classList.remove('ok', 'no'); }
       while (palabra && T.pos > 0 && T.text[T.pos - 1] !== ' ');
@@ -192,6 +210,9 @@
         miss: T.miss, secs: T.secs, pares: T.pares, palabras: palabrasFalladas(), teclas: T.teclas, tiempos: T.tiempos,
         completo: T.pos >= T.text.length
       };
+      /* M03: velocidad por tramos completos de 5 s y regularidad; M08: desglose de la entrada */
+      Object.assign(res, MECA.analisis.tramos(T.okT, T.errT, e), { desglose: MECA.analisis.desglose(T.text, T.pos, T.subs, T.ks) });
+      if (GRABA && T.ev.length) res.rep = { texto: T.text, ev: T.ev, finT: Math.round(now() - T.t0), cfg: res.cfg, original: { correctas: ok, ks: T.ks, err: T.err, sReal: res.sReal, ppm: res.ppm } };
       op.teclado && op.teclado.resaltar(null);
       op.onFin && op.onFin(res);
     }
@@ -241,7 +262,10 @@
       modoFallo: FALLO,
       activo: () => T && !T.done,
       destruir() { clearInterval(timer); concentra(false); if (MECA.motorActivo === M) MECA.motorActivo = null; },
-      pausar: () => T && T.corriendo && pausar(false)
+      pausar: () => T && T.corriendo && pausar(false),
+      /* para la repetición: aplica una entrada grabada */
+      simular(tipo, x) { if (tipo === 'k') teclear(x); else if (tipo === 'b') atras(!!x); else if (tipo === 'p') pausar(!!x); },
+      terminarYa: () => T && !T.done && fin()
     };
     nuevo();
     MECA.motorActivo = M;
@@ -258,8 +282,9 @@
       <div><div class="facts">${facts.map(([l, v]) => `<div>${U.esc(l)}<b>${U.esc(v)}</b></div>`).join('')}</div>
       <svg class="spark" aria-label="Velocidad segundo a segundo"></svg>
       <div class="miss">${ms.length ? 'Fallaste: ' + ms.map(([c, n]) => `<span class="k1">${c === ' ' ? 'espacio' : U.esc(c)} ×${n}</span>`).join('') : 'Sin fallos. Impecable.'}</div></div></div>
+      ${MECA.analisis.htmlExtra(res)}
       ${extra.nota ? `<p class="rnota">${extra.nota}</p>` : ''}
-      <div class="acts">${extra.botones || ''}</div></div>`;
+      <div class="acts">${extra.botones || ''}${res.rep ? '<button class="btn alt" data-a="repeticion">▶ Ver repetición</button>' : ''}${res.desglose && res.desglose.lista.length ? '<button class="btn alt" data-a="intento">Practicar estas palabras</button>' : ''}</div></div>`;
   }
   function dibujarSpark(svg, secs) {
     const W = svg.clientWidth || 300, Hh = 80, d = secs.length ? secs : [0];
@@ -288,5 +313,19 @@
     es(e) { const a = MECA.atajo.actual(); return a === 'ctrl-enter' ? e.key === 'Enter' && (e.ctrlKey || e.metaKey) : a === 'esc' ? e.key === 'Escape' : false; }
   };
   MECA.Motor = Motor;
-  MECA.motorUI = { htmlResultado, dibujarSpark };
+  /* ppm del cursor de ritmo: 'meta' (Entrenar), 'media' (últimas 10 sesiones medibles), 'anterior' o nada */
+  function ritmoDe(tipo) {
+    if (!tipo || tipo === 'no' || !MECA.alm.activo()) return 0;
+    if (tipo === 'meta') return MECA.ritmo ? MECA.ritmo.metaPpm() : 30;
+    const med = MECA.estad.medibles(null);
+    if (tipo === 'anterior') return med.length ? med[med.length - 1].ppm : 0;
+    return med.length ? Math.round(U.media(med.slice(-10).map(h => h.ppm))) : 0;
+  }
+  /* enlaza los botones comunes del resultado (repetición y práctica de las palabras del intento) */
+  function enlazarResultado(cont, res) {
+    const r = cont.querySelector('[data-a=repeticion]'); if (r) r.onclick = () => MECA.repeticion.abrir(res.rep);
+    const p = cont.querySelector('[data-a=intento]');
+    if (p) p.onclick = () => { MECA.palabrasIntento = res.desglose.lista.map(x => x.palabra); location.hash = '#/practica/intento/' + Date.now(); };
+  }
+  MECA.motorUI = { htmlResultado, dibujarSpark, ritmoDe, enlazarResultado };
 })();
