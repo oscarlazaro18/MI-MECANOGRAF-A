@@ -15,6 +15,7 @@ Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y 
 - Escribir a mano las lecciones 5-26 de Iniciación si las generadas se quedan cortas.
 - Ajustar los umbrales de objetivos (data/config.js) cuando haya datos reales de uso.
 - Recordatorio periódico para exportar los datos.
+- Multijugador y red social (retos por enlace, amigos): plan escrito hasta la fase 2 en §9, sin ejecutar; necesita servidor (Supabase) y el sí de Oscar.
 
 ### Ampliación nocturna (14-15/12/2026): qué se añadió y cómo quitar cada cosa
 Cada función va en su propio commit y en archivos separados. Para quitar una, basta con revertir su commit (`git revert <commit>`) o seguir los pasos de su línea.
@@ -454,3 +455,256 @@ Se marca `[x]` al terminar cada tarea y se anota la fecha de cierre de cada fase
 1. **Dónde alojarla para compartir el enlace.** (GitHub Pages: gratis, estático y con enlace fijo. Si prefieres, también vale Netlify o mandar la carpeta en un zip para abrir con doble clic.)
 2. **Objetivo diario de minutos sin meta.** La v1 trae 15 min por defecto. (Quitar el valor por defecto: el anillo solo aparece si tienes una meta o si eliges tú los minutos en Perfil.)
 3. **Mascota de la fase 2.** (Propongo un personaje original y sencillo, por ejemplo un pequeño escalador con mochila, dibujado en SVG. Si tienes una idea o nombre, dímelo antes de la fase 2.)
+
+---
+
+## 9. Multijugador y red social · plan (sin ejecutar)
+
+Escrito el 15/12/2026 a petición de Oscar. **Solo es un plan**: no hay código, ni cuentas, ni tablas creadas, y la web publicada no cambia. Se ejecuta fase a fase y solo con su confirmación expresa antes de cada una (misma regla que el resto del proyecto).
+
+### 9.1 Principios (valen para todas las fases)
+- **Todo lo social es opcional.** Quien no quiera sigue como hoy: sin cuentas, con sus perfiles en `localStorage` (prefijo `meca2.`). Ninguna pantalla actual pasa a necesitar internet.
+- **Primero en local, luego a la nube.** Cada resultado se guarda primero en el navegador, como ahora. Si hay conexión y la persona ha activado lo social, se envía; si no, queda en una cola y se envía al volver.
+- **Si el servidor falla, se pausa o se llena, solo cae el apartado social**, con un aviso amable de Octavio («Ahora mismo no llego a la nube; tus resultados se guardan aquí y los subo luego»). El resto de la web funciona igual.
+- **Interruptor general.** Un archivo de configuración con `activado: false` esconde todo lo social sin borrar nada. Así se puede apagar en un minuto.
+- **Datos mínimos.** Solo se sube lo necesario: alias, pulpo, cifras de progreso. Nunca textos de «Mis textos», historial completo ni pulsaciones.
+- **Sin chat libre ni fotos** hasta la fase 5 (moderación). Los únicos textos que escribe la gente son el alias y, en retos, el texto del reto (con límites).
+- **La seguridad la pone el servidor**, no la web: la clave pública va dentro del código (es normal y visible), así que cada tabla lleva reglas de **Row Level Security (RLS)** que deciden quién lee y quién escribe cada fila.
+
+### 9.2 Servicio y coste
+- **Recomendado: Supabase** (base de datos Postgres + inicio de sesión + reglas RLS, con panel web). Alternativa: Firebase (Google), equivalente para esto pero con reglas en otro lenguaje y base de datos de documentos.
+- **Plan gratuito.** Cifras orientativas **sin verificar** (confirmar en supabase.com/pricing antes de lanzar): unos 50.000 usuarios activos al mes, 500 MB de base de datos, 2 proyectos gratis y **pausa del proyecto tras unos 7 días sin actividad**. Para una web de este tamaño sobra.
+- **Sin tarjeta no hay cobros**: si se llega al límite, el servicio se frena o se pausa, no factura. Plan de pago orientativo **~25 $/mes**, solo si un día crece mucho.
+- **Correo de inicio de sesión**: el envío de correos incluido en el plan gratis tiene un límite bajo por hora (verificar la cifra). Si se usa inicio por correo con mucha gente, haría falta un servicio de correo propio (también hay gratuitos).
+- **Región**: elegir una de la Unión Europea (por ejemplo Fráncfort) por privacidad.
+
+### 9.3 Estructura de archivos (común a las fases 1 y 2)
+Sigue la regla del proyecto: scripts clásicos (sin módulos ni compilación) para que la web siga abriéndose con doble clic. Lo social solo carga sus archivos si está activado.
+
+```
+data/social-config.js        # { activado:false, url, claveAnon, region } (la clave anon es pública)
+js/vendor/supabase.min.js    # cliente oficial, versión fija, copiado al repo (no depende de un CDN)
+js/social/nube.js            # conexión, estado (conectado / sin conexión / pausado), aviso amable, sesión
+js/social/cola.js            # cola local de envíos pendientes y sincronización al volver
+js/social/retos.js           # fase 1: crear reto, leer reto por código, enviar resultado, marcador
+js/social/amigos.js          # fase 2: código de amigo, solicitudes, resumen de amigos
+js/social/resumen.js         # fase 2: calcula el resumen público desde los datos locales
+js/vistas/reto.js            # fase 1: #/reto/<código>, #/retos
+js/vistas/amigos.js          # fase 2: #/amigos
+js/vistas/social-perfil.js   # Perfil › Social: activar, alias, qué compartir, salir, borrar
+js/vistas/privacidad.js      # #/privacidad: aviso de datos en lenguaje claro
+css/social.css
+servidor/                    # NO se publica en la web: SQL para pegar en Supabase
+  001_base.sql               # perfiles públicos + funciones comunes
+  002_retos.sql              # fase 1
+  003_amigos.sql             # fase 2
+  pruebas-rls.sql            # comprobaciones de las reglas
+  LEEME.md                   # cómo crear el proyecto y aplicar los SQL, paso a paso
+```
+
+Claves locales nuevas (no se toca ninguna existente):
+- `meca2.social` → `{ activado, alias, uid, ultimoEnvio }` del navegador.
+- `meca2.social.auth` → sesión del cliente de Supabase (se le indica esta clave para mantener el prefijo).
+- `meca2.p.<id>.social` → por perfil: si está vinculado a una cuenta, qué comparte, retos creados y jugados.
+- `meca2.p.<id>.social.cola` → envíos pendientes (máx. 200; los más viejos se descartan).
+
+Cada perfil local se vincula, si quiere, a **una** cuenta en la nube. Varios perfiles del mismo ordenador pueden tener cuentas distintas o ninguna.
+
+---
+
+### Fase 0 · Preparación (decidir antes de programar nada)
+
+**Objetivo**: dejar cerradas las decisiones y el aviso de privacidad, y tener el proyecto de Supabase creado y vacío.
+
+**Decisiones a cerrar con Oscar** (propuesta entre paréntesis):
+1. **Servicio**: Supabase o Firebase. (Supabase.)
+2. **Inicio de sesión**:
+   - Fase 1: **sin cuenta visible**. Al aceptar un reto se crea un usuario anónimo (Supabase lo permite) y solo se pide un alias. (Recomendado.)
+   - Fase 2: para tener amigos y no perder el progreso al cambiar de navegador, se vincula ese usuario anónimo a un **correo con código de 6 cifras** (sin contraseña). (Recomendado.)
+   - Alternativa **nombre + PIN**: más cómodo para niños sin correo, pero un PIN de 4 cifras es fácil de adivinar y no se puede recuperar si se olvida; Supabase exige contraseñas de 6 caracteres como mínimo. Si se elige, PIN de 6 cifras y bloqueo tras varios intentos.
+3. **Edad mínima**: en España, por debajo de 14 años hace falta el permiso de madre, padre o tutor para tratar datos. (Lo social solo a partir de 14 años, con una casilla «Tengo 14 años o más»; por debajo, la web sigue igual pero sin lo social.)
+4. **Qué se comparte y con quién**: ver tabla de la fase 2. Por defecto, lo mínimo.
+5. **Retos con texto propio** o solo con textos de la web. (Las dos cosas, con texto propio limitado a 600 caracteres, filtro de palabras malsonantes y visible solo para quien tenga el código.)
+6. **Nombre visible**: alias libre o generado («Pulpo Azul 27»). (Libre con filtro, con botón para generar uno.)
+
+**Pantallas**: ninguna nueva en la web. Se redacta el texto de `#/privacidad`.
+
+**Aviso de privacidad (borrador de contenido)**: qué se guarda (alias, pulpo, cifras de progreso que elijas, resultados de retos, correo solo si lo das), para qué (retos y amigos), dónde (Supabase, servidores en la UE), cuánto tiempo (hasta que borres tu cuenta; los retos caducan a los 30 días), quién lo ve (según lo que elijas), cómo borrarlo todo (botón en Perfil › Social) y contacto (un correo de Oscar para esto, a decidir).
+
+**Pasos de Oscar** (~10 minutos):
+1. Crear cuenta en supabase.com (con su cuenta de GitHub es lo más rápido). **Sin poner tarjeta.**
+2. Crear un proyecto llamado `mi-mecanografia`, región UE, y guardar la contraseña de la base de datos (no hace falta dármela).
+3. Crear un segundo proyecto `mi-mecanografia-pruebas` para probar sin tocar el real.
+4. Darme la **URL del proyecto** y la **clave anon/publishable** (son públicas). Para aplicar los SQL, dos opciones: (a) Oscar pega los archivos de `servidor/` en el editor SQL del panel siguiendo el LEEME, o (b) me da un token de acceso temporal y lo revoca al terminar. **Nunca** la clave `service_role`/secreta.
+5. Decidir las preguntas de arriba y el correo de contacto.
+
+> Nota: ahora mismo el entorno donde trabajo no puede conectar con supabase.com (red restringida). Si se elige la opción (b), habría que permitir ese dominio en la configuración del entorno; con la opción (a) no hace falta.
+
+**Pasos míos**: redactar `servidor/LEEME.md`, el aviso de privacidad y los SQL; revisar las cifras del plan gratuito en la web oficial; dejar la tabla de decisiones en este PLAN.md.
+
+**Riesgos**: elegir mal el inicio de sesión y tener que migrar cuentas luego (por eso empezar anónimo y vincular después, que Supabase soporta); datos de menores.
+
+**Hecho cuando**: decisiones apuntadas aquí, proyectos creados, aviso de privacidad aprobado por Oscar.
+
+**Cómo quitarlo**: borrar el proyecto en el panel de Supabase. No hay nada en la web.
+
+---
+
+### Fase 1 · Retos por enlace (casi sin cuentas)
+
+**Objetivo**: cualquiera puede crear un reto con un texto, compartir un enlace o código y ver un marcador con los resultados de quienes lo jueguen. Sin registro: solo alias.
+
+**Cómo funciona para la persona**
+1. Tras terminar un texto en Práctica, Examen o un texto propio: botón **«Retar a alguien»**.
+2. Elige duración (texto completo o 1 min) y caducidad (1, 7 o 30 días). Se genera un código de 6 letras/números sin caracteres confusos (sin 0/O, 1/I/L), por ejemplo `K7PQ2M`, y un enlace `…/MI-MECANOGRAF-A/#/reto/K7PQ2M`.
+3. Botones «Copiar enlace» y «Compartir» (el menú de compartir del móvil).
+4. Quien abre el enlace ve el texto, el alias de quien reta y su marca, pone su alias (o uno generado) y juega con el motor normal.
+5. Al terminar ve el **marcador**: mejor intento de cada persona, ordenado por ppm (con precisión mínima del 90 % para entrar; si no, sale «fuera de marcador» con un consejo).
+6. Se puede repetir; cuenta el mejor intento. El resultado también se guarda en local como sesión normal (`seccion:'reto'`), así cuenta para racha y evolución.
+
+**Pantallas**
+- Botón «Retar a alguien» en la pantalla de resultados.
+- `#/reto/<código>`: portada del reto (texto, quién reta, caducidad, marcador), botón «Jugar».
+- Marcador al terminar, con tu posición resaltada y Octavio celebrando si quedas primero.
+- `#/retos`: «Mis retos» (creados y jugados, guardados en local) y casilla para escribir un código.
+- Primera vez: ventana corta «Para jugar retos se guarda tu alias y tu resultado en la nube» + casilla de 14 años + enlace a `#/privacidad`.
+- Aviso amable si no hay conexión o el reto caducó.
+
+**Modelo de datos (Supabase)**
+| Tabla | Columnas | Notas |
+|---|---|---|
+| `retos` | `id uuid`, `codigo text único`, `creador uuid` (usuario), `alias_creador text`, `texto text` (≤ 600), `texto_id text` (si es de la web), `modo text` ('texto' o 'tiempo'), `segundos int`, `creado timestamptz`, `caduca timestamptz`, `oculto bool` | Caducan a los 30 días como mucho; una tarea programada diaria borra los caducados |
+| `resultados` | `id`, `reto_id`, `usuario uuid`, `alias text` (≤ 20), `ppm numeric`, `precision numeric`, `segundos numeric`, `errores int`, `creado` | Un usuario puede tener varios; el marcador usa el mejor |
+| `denuncias` | `id`, `reto_id`, `usuario`, `motivo text`, `creado` | Botón «Avisar de algo raro»; 3 avisos ocultan el reto hasta que Oscar lo revise |
+
+Funciones del servidor (para no exponer tablas enteras):
+- `reto_por_codigo(codigo)` → devuelve un reto si existe, no está oculto ni caducado. Así **nadie puede listar todos los retos**: hay que saber el código.
+- `marcador(codigo)` → mejor resultado por usuario, top 50, solo alias y cifras (nunca el id de usuario).
+- `crear_reto(...)` → genera el código, aplica límites (máx. 10 retos por usuario y día) y el filtro de palabras.
+
+**Reglas de privacidad y seguridad (RLS)**
+- RLS activado en las tres tablas; **sin lectura directa** de `retos` ni `resultados` para nadie: solo a través de las funciones de arriba.
+- `resultados`: insertar solo si `usuario = auth.uid()`, el reto existe y no ha caducado; cifras dentro de lo posible (`ppm` entre 0 y 250, `precision` entre 0 y 100, `segundos` ≥ 5). Nadie puede editar ni borrar resultados ajenos.
+- `retos`: el creador puede borrar (o «ocultar») los suyos; nadie más.
+- `denuncias`: insertar solo la propia, una por reto y usuario.
+- Límite de envíos: máx. 30 resultados por usuario y hora (función del servidor).
+- **Trampas**: se aceptan cifras plausibles, pero un marcador de retos entre conocidos no puede ser 100 % a prueba de trampas sin validar cada pulsación en el servidor. Se acepta ese riesgo en esta fase; en la fase 3 (competir) se refuerza.
+
+**Cola y fallos**
+- Si no hay conexión al terminar, el resultado se guarda en `meca2.p.<id>.social.cola` y se envía la próxima vez que haya red (al cargar la web o al volver la conexión). El marcador muestra tu intento como «pendiente de subir».
+- Si Supabase está pausado o da error, `nube.js` marca el estado «sin nube» durante 5 minutos y no vuelve a intentarlo en cada tecla.
+
+**Pasos de Oscar**: confirmar la fase; aplicar `001_base.sql` y `002_retos.sql` en el proyecto de pruebas (o darme el token temporal); jugar un reto conmigo desde dos dispositivos; después, aplicar en el proyecto real y dar el sí para publicar.
+
+**Pasos míos**: SQL + RLS + funciones; archivos `js/social/*` y vistas; filtro de palabras; pruebas; actualizar PLAN.md y COMO-AMPLIAR.md.
+
+**Riesgos**
+- Texto ofensivo en un reto propio → límite de longitud, filtro, solo visible con código, botón de aviso y ocultado automático.
+- Proyecto gratuito pausado por inactividad → el reto muestra el aviso amable; Oscar lo reactiva en el panel. (Opcional: una tarea automática semanal que haga una consulta para que no se pause; decidir si se quiere.)
+- Alguien prueba códigos al azar → 31^6 ≈ 887 millones de combinaciones y límite de consultas.
+
+**Hecho cuando**
+- Crear un reto, abrir el enlace en otro navegador sin cuenta, jugarlo y ver los dos resultados en el marcador.
+- Sin conexión: el resultado se guarda y se sube solo al volver.
+- Con `activado:false` o con Supabase caído, el resto de la web funciona igual y no hay errores en la consola.
+- Las pruebas de RLS pasan: no se pueden leer retos sin código, ni escribir resultados con otro usuario, ni cifras imposibles.
+- Probado en claro y oscuro, móvil y escritorio.
+
+**Cómo probar**
+- `servidor/pruebas-rls.sql`: consultas que simulan un usuario anónimo, otro usuario y nadie, y comprueban qué se puede y qué no.
+- Chromium automatizado con **dos contextos de navegador** (dos personas): crea reto, juega, compara marcadores; una tercera prueba con la red cortada.
+- Todo contra el proyecto de pruebas, nunca contra el real.
+
+**Cómo quitarlo**: `activado:false` en `data/social-config.js` (desaparecen el botón y las rutas); o revertir los commits de la fase; en Supabase, borrar las tablas con el bloque final de `002_retos.sql` (incluido y comentado) o borrar el proyecto. Los resultados locales se quedan como sesiones normales.
+
+---
+
+### Fase 2 · Amigos y progreso
+
+**Objetivo**: perfil en la nube opcional, añadir amigos con un código y ver su racha, nivel, velocidad y objetivos cumplidos, eligiendo cada uno qué comparte.
+
+**Cómo funciona para la persona**
+1. Perfil › Social › **«Activar amigos»**: confirma la edad, elige alias y vincula un correo (recibe un código de 6 cifras; sin contraseña). Si ya jugó retos, se reutiliza su usuario anónimo y no pierde nada.
+2. Elige qué comparte (casillas, todo apagado salvo alias y pulpo).
+3. Obtiene su **código de amigo** (por ejemplo `PULPO-7K2Q`) para pasarlo por WhatsApp o en persona.
+4. En `#/amigos` escribe el código de otra persona → se envía una solicitud → la otra la acepta o la rechaza. Se puede eliminar o bloquear a un amigo cuando se quiera.
+5. Ve una lista de tarjetas: pulpo, alias, y solo lo que cada amigo comparte. Octavio comenta cosas como «Lucía lleva 12 días de racha».
+6. En otro navegador, inicia sesión con el mismo correo y su resumen público aparece; su historial local **no** se copia (eso sigue siendo exportar/importar). Sincronizar el historial completo queda fuera de esta fase.
+
+**Qué se puede compartir** (cada casilla independiente)
+| Dato | Por defecto | De dónde sale |
+|---|---|---|
+| Alias y pulpo (colores y accesorios) | Sí (necesario) | `avatar.js` |
+| Nivel y XP del pulpo | No | `avatar.js` |
+| Racha de días y mejor racha | No | sesiones |
+| Velocidad: media de 7 días y mejor marca | No | sesiones (las mismas reglas que los objetivos: ≥ 20 s y ≥ 85 % de precisión) |
+| Precisión media de 7 días | No | sesiones |
+| Objetivos cumplidos (semana / mes) y minutos de la semana | No | `metas.js` |
+| Última vez que practicó (solo «hoy», «esta semana», «hace más») | No | sesiones |
+
+Nunca se comparte: historial, textos propios, teclas falladas, horarios exactos ni correo.
+
+**Pantallas**
+- Perfil › Social: activar/desactivar, alias, correo, casillas de qué compartir con vista previa «así te ven tus amigos», código de amigo (copiar, generar uno nuevo), **«Descargar mis datos de la nube»** y **«Borrar mi cuenta y mis datos»** (doble confirmación).
+- `#/amigos`: solicitudes recibidas (aceptar/rechazar), lista de amigos en tarjetas (máx. 100 amigos), añadir por código, bloquear.
+- Inicio: si tiene amigos, una línea pequeña con una novedad de amigos (sin añadir scroll; se puede apagar).
+- `#/privacidad` actualizado.
+
+**Modelo de datos (Supabase)**
+| Tabla | Columnas | Notas |
+|---|---|---|
+| `perfiles` | `usuario uuid` (clave, = auth.uid), `alias`, `pulpo jsonb`, `codigo_amigo text único`, `comparte jsonb` (casillas), `creado`, `actualizado` | Una fila por cuenta |
+| `resumenes` | `usuario`, `nivel`, `xp`, `racha`, `mejor_racha`, `ppm_7d`, `ppm_mejor`, `prec_7d`, `obj_semana_ok int`, `obj_mes_ok int`, `min_semana`, `ultima_actividad date`, `actualizado` | La web la recalcula en local y la sube como mucho una vez cada 10 min y al cerrar sesión |
+| `amistades` | `id`, `de uuid`, `para uuid`, `estado` ('pendiente', 'aceptada', 'bloqueada'), `creado` | Una sola fila por pareja |
+
+Funciones del servidor:
+- `solicitar_amistad(codigo)` → crea la solicitud (máx. 20 pendientes y 50 al día por usuario; no se puede uno mismo ni a quien te bloqueó; no dice si el código existe para evitar rastreo).
+- `responder_solicitud(id, aceptar)`, `eliminar_amigo(usuario)`, `bloquear(usuario)`.
+- `mis_amigos()` → devuelve, de cada amigo aceptado, **solo los campos que ese amigo tiene marcados** en `comparte`. El filtrado se hace en el servidor, no en la web.
+- `borrar_mi_cuenta()` → borra perfil, resumen, amistades y resultados de retos; la cuenta de acceso se elimina con una pequeña función del servidor (Edge Function) que usa la clave secreta **solo dentro de Supabase**, nunca en la web.
+
+**Reglas de privacidad y seguridad (RLS)**
+- `perfiles` y `resumenes`: cada usuario lee y escribe **solo su fila** (`usuario = auth.uid()`). Nadie lee filas ajenas directamente; los amigos solo ven datos a través de `mis_amigos()`.
+- `amistades`: cada usuario ve solo las filas donde es `de` o `para`; solo `para` puede pasar a 'aceptada'; cualquiera de los dos puede borrar; 'bloqueada' impide nuevas solicitudes.
+- Validaciones en la base de datos: alias 2-20 caracteres y filtro; `ppm` 0-250; `racha` ≤ días desde el registro; `comparte` solo con las claves conocidas.
+- Solo usuarios con correo vinculado pueden usar amigos (los anónimos solo retos).
+- Pruebas de RLS con tres usuarios (A, B amigos; C desconocido): C no ve nada de A; B solo ve lo que A comparte; si A desmarca una casilla, B deja de verla al instante.
+
+**Sincronización y fallos**
+- El resumen se calcula siempre en local (ya existen todos los datos); si no se puede subir, se reintenta más tarde. Si falla la nube, `#/amigos` muestra la última lista guardada en local con «actualizado hace X» y el aviso amable.
+- Cerrar sesión no borra nada local.
+
+**Pasos de Oscar**: confirmar la fase y las decisiones de fase 0 que afecten (correo, edad, casillas por defecto); activar el inicio por correo en el panel (y, si hace falta, el servicio de correo propio); aplicar `003_amigos.sql` en pruebas y luego en real; probar con una segunda persona (o dos navegadores); dar el sí para publicar.
+
+**Pasos míos**: SQL, RLS, funciones y Edge Function de borrado; `amigos.js`, `resumen.js` y vistas; vista previa «así te ven»; pruebas; PLAN.md y COMO-AMPLIAR.md.
+
+**Riesgos**
+- Fugas de privacidad por un fallo en las reglas → todo el acceso a datos de otros pasa por `mis_amigos()`, con pruebas automáticas que se ejecutan antes de cada publicación.
+- Acoso o solicitudes no deseadas → solo por código (no hay buscador de personas), límites, bloquear y eliminar.
+- Comparación que desanima (público no apasionado) → no hay ranking entre amigos en esta fase, solo tarjetas; el tono de Octavio anima («vais los dos de racha») en vez de comparar.
+- Límite de correos del plan gratis → servicio de correo propio si hay muchos registros.
+- Menores → casilla de edad y nada de chat ni fotos.
+
+**Hecho cuando**
+- Dos cuentas se añaden por código, se aceptan y ven solo lo que la otra comparte; al cambiar una casilla, el cambio se ve al recargar.
+- Bloquear y eliminar funcionan; un tercero no puede ver nada.
+- Borrar la cuenta elimina todo en la nube (comprobado en el panel) y deja intactos los datos locales.
+- Sin conexión o con la nube pausada, la web funciona y `#/amigos` muestra el aviso.
+- Pruebas de RLS y pruebas con dos navegadores en verde; claro y oscuro, móvil y escritorio.
+
+**Cómo probar**: igual que la fase 1, con tres contextos de navegador (A, B y C) contra el proyecto de pruebas, más `pruebas-rls.sql` ampliado. Revisión visual de Perfil › Social y `#/amigos`.
+
+**Cómo quitarlo**: apagar solo amigos con `amigos:false` en `data/social-config.js` (los retos siguen), o todo con `activado:false`; revertir los commits de la fase; en Supabase, el bloque final comentado de `003_amigos.sql` borra sus tablas y funciones.
+
+---
+
+### Fases 3 a 5 · pendientes (solo idea, sin detallar)
+- **Fase 3 · Competir**: ligas semanales entre amigos, ranking por velocidad con precisión mínima, retos del día comunes y medallas. Requiere reforzar las trampas (validar el ritmo de pulsaciones en el servidor).
+- **Fase 4 · Red social**: muro de logros de amigos, reacciones con emojis predefinidos (sin texto libre), grupos o clases con un código (útil para un colegio o un equipo).
+- **Fase 5 · Tiempo real y moderación**: carreras en directo entre 2-5 personas (Supabase Realtime), y si se abre texto libre, moderación: denuncias, revisión por Oscar, bloqueo de cuentas y normas de uso.
+
+### 9.4 Seguimiento del apartado social
+- [x] Plan escrito hasta la fase 2 (15/12/2026)
+- [ ] Fase 0: decisiones cerradas y proyecto de Supabase creado
+- [ ] Fase 1: retos por enlace
+- [ ] Fase 2: amigos y progreso
