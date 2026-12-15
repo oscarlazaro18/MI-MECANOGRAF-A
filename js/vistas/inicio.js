@@ -1,5 +1,5 @@
 /* Pantalla de inicio, compacta y pensada para enganchar: tu pulpo, lo siguiente que toca,
-   tus objetivos de la semana y del mes, el reto del día y accesos pequeños a todo. */
+   el objetivo de hoy junto al bocadillo de Octavio (en Inicio no sale arriba), tus objetivos de la semana y del mes, el reto del día y accesos pequeños a todo. */
 (function () {
   const U = MECA.util, A = MECA.alm;
   const ACCESOS = [
@@ -25,11 +25,10 @@
       main.innerHTML = `<section class="band oscuro compacta inicio"><div class="wrap">
         <div class="ini-top">
           ${MECA.avatar ? MECA.avatar.tarjeta(p.nombre) : MECA.pulpo({ animo: 'feliz' })}
-          <div class="ini-sig"><h1>¡Hola, ${U.esc(p.nombre)}!</h1>${MECA.guia ? MECA.guia.bocadillo((MECA.mascota && MECA.mascota.estado(ses).frase) || animo) : `<p class="mute">${U.esc(animo)}</p>`}
+          <div class="ini-sig"><h1>¡Hola, ${U.esc(p.nombre)}!</h1><div class="ini-bur">${MECA.guia ? MECA.guia.bocadillo((MECA.mascota && MECA.mascota.estado(ses).frase) || animo) : `<p class="mute">${U.esc(animo)}</p>`}${MECA.metas ? MECA.metas.tarjetaHoy(ses).replace('mt-tarjeta hoy-obj', 'mt-tarjeta hoy-obj junto') : ''}</div>
             <div class="acts"><a class="btn grande" href="${sug.href}">▶ ${U.esc(sug.txt)}</a></div></div>
         </div>
         <div class="ini-medio">
-          ${MECA.metas ? MECA.metas.tarjetaHoy(ses) : ''}
           ${m ? (sinMetas ? `<div class="mt-tarjeta vacia ancha"><b>🎯 Ponte un objetivo para esta semana y otro para el mes</b><p class="mute">Empieza por uno fácil: al conseguirlo tu pulpo gana experiencia.</p><a class="btn peq" href="#/evolucion/objetivos">Elegir objetivos</a></div>` : `${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}`) : ''}
           ${MECA.retos ? MECA.retos.panel() : ''}
         </div>

@@ -270,8 +270,8 @@
       const filas = ses.slice(-25).reverse();
       U.$('#tS', main).innerHTML = filas.length ? `<table><thead><tr><th>Fecha</th><th>Sección</th><th>Qué</th><th>Ppm</th><th>Precisión</th><th>Tiempo</th></tr></thead><tbody>${filas.map(h => `<tr><td>${U.fechaCorta(h.t)} ${U.hora(h.t)}</td><td>${SECC[h.seccion] || U.esc(h.seccion)}</td><td>${U.esc(h.titulo || h.modo || '')}</td><td class="n">${h.ppm}</td><td class="n">${U.num(h.prec, 1)}%</td><td class="n">${h.s < 120 ? h.s + ' s' : U.minutos(h.s)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Sin sesiones todavía.</div>';
     };
-    /* carpeta desplegable «Más estadísticas» (js/vistas/estad-mas.js) */
-    const mas = MECA.estadMas ? MECA.estadMas.montar(main, main.querySelector('.tiles')) : null;
+    /* «Leer más»: carpeta desplegable «Más estadísticas» al final de la página, cerrada (js/vistas/estad-mas.js) */
+    const mas = MECA.estadMas ? MECA.estadMas.montar(main, main.querySelector('#tS').closest('.panel')) : null;
     requestAnimationFrame(dibujar);
     let t; const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { dibujar(); mas && mas.redibujar(); }, 150); });
     ro.observe(U.$('#gV', main));

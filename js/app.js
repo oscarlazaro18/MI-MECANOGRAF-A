@@ -36,7 +36,9 @@
     if (p && MECA.metas) MECA.metas.comprobar(ses);
     if (p && MECA.mascota) MECA.mascota.comprobar(ses);
     const d = p && MECA.metas ? MECA.metas.diario(ses) : null;
-    $('#hoyBox').hidden = !d;
+    /* en Inicio el objetivo de hoy va junto al bocadillo de Octavio (js/vistas/inicio.js), no arriba */
+    const enInicio = (location.hash.replace(/^#\/?/, '').split('/')[0] || 'inicio') === 'inicio';
+    $('#hoyBox').hidden = !d || enInicio;
     if (d) {
       $('#todayMin').textContent = `${Math.floor(d.hecho)} / ${d.min} min`;
       $('#todayLbl').textContent = d.hecho >= d.min ? '¡hoy cumplido!' : 'objetivo de hoy';
@@ -63,7 +65,7 @@
   }
 
   function marcarMenu(r) {
-    U.$$('#navLinks [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r || (a.dataset.r === 'aprender' && ['iniciacion', 'intermedio', 'avanzado', 'juegos'].includes(r))));
+    U.$$('#navLinks [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r || (a.dataset.r === 'aprender' && ['iniciacion', 'intermedio', 'avanzado'].includes(r))));
   }
 
   function ir() {

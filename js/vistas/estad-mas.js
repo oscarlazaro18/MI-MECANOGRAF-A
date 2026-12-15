@@ -1,4 +1,5 @@
-/* Evolución › Gráficas y datos › «Más estadísticas» (carpeta desplegable):
+/* Evolución › Gráficas y datos › «Más estadísticas» (carpeta desplegable al final de la página,
+   como un «Leer más», siempre cerrada al entrar):
    racha máxima y calendario de días practicados, récords por tema, teclas más lentas y dedos que
    más fallan (con su evolución semana a semana), esta semana frente a la anterior, récords de los
    minijuegos, y hábitos (tiempo medio por sesión y mejor hora del día).
@@ -7,7 +8,6 @@
    Para quitarla: borra este archivo, su línea en js/datos.js y la llamada en js/vistas/evolucion.js. */
 (function () {
   const U = MECA.util, A = MECA.alm, D = MECA.datos, E = () => MECA.estad, G = () => MECA.graficas;
-  const CLAVE_ABIERTO = 'meca2.estadMasAbierto';
   const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const horas = s => s < 60 ? Math.round(s) + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : `${Math.floor(s / 3600)} h ${U.pad(Math.round(s % 3600 / 60))} min`;
 
@@ -214,15 +214,14 @@
 
   /* Pinta la carpeta desplegable al final de cont */
   function montar(cont, despuesDe) {
-    let abierto = false; try { abierto = localStorage.getItem(CLAVE_ABIERTO) === '1'; } catch (e) { }
     const det = document.createElement('details');
-    det.className = 'panel estad-mas'; if (abierto) det.open = true;
-    det.innerHTML = `<summary><span class="em-ico" aria-hidden="true">📂</span><b>Más estadísticas</b><span class="mute">rachas y calendario, récords por tema, teclas lentas, dedos, semana a semana, minijuegos y hábitos</span></summary><div class="em-cont"></div>`;
+    det.className = 'panel estad-mas leer-mas';
+    det.innerHTML = `<summary><span class="em-ico" aria-hidden="true">📂</span><span class="em-tit"><b class="em-cerrado">Leer más: más estadísticas</b><b class="em-abierto">Más estadísticas</b><span class="mute">Rachas y calendario, récords por tema, teclas lentas, dedos, semana a semana, minijuegos y hábitos</span></span></summary><div class="em-cont"></div>`;
     if (despuesDe) despuesDe.after(det); else cont.prepend(det);
     const c = det.querySelector('.em-cont');
     const pintar = () => { if (!c.innerHTML) c.innerHTML = html(); requestAnimationFrame(() => dibujar(c)); };
     if (det.open) pintar();
-    det.addEventListener('toggle', () => { try { localStorage.setItem(CLAVE_ABIERTO, det.open ? '1' : '0'); } catch (e) { } if (det.open) pintar(); });
+    det.addEventListener('toggle', () => { if (det.open) pintar(); });
     return { redibujar: () => det.open && dibujar(c) };
   }
 

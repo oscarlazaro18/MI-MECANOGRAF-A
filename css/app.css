@@ -13,6 +13,7 @@
 .today b{display:block;font-size:18px;line-height:1.1}
 .today span{color:var(--b-mute);font-size:13px}
 .streak{border-left:1px solid var(--b-line2);padding-left:18px}
+.hoy[hidden]+.streak{border-left:0;padding-left:0}
 .perfil-btn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 6px;border-radius:24px;border:1px solid var(--b-line3);background:transparent;color:var(--b-ink)}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--pc,var(--acc));display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px;flex:none}
 .menu-perfiles{position:absolute;right:0;top:100%;margin-top:8px;background:var(--b-card);border:1px solid var(--b-line2);border-radius:14px;padding:8px;z-index:40;min-width:240px;box-shadow:0 20px 40px -15px var(--sombra)}
@@ -302,6 +303,13 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 .ini-sig{flex:1 1 320px}
 .ini-sig h1{margin-bottom:2px}
 .ini-sig p{margin-bottom:10px}
+.ini-bur{display:flex;gap:14px;align-items:stretch;margin:8px 0 14px}
+.ini-bur .guia-b{margin:0;flex:1 1 auto}
+.ini-bur>p.mute{flex:1 1 auto;margin:0;align-self:center}
+.mt-tarjeta.hoy-obj.junto{flex:0 0 200px;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:14px}
+.mt-tarjeta.hoy-obj.junto>div:last-child{width:100%}
+.mt-tarjeta.hoy-obj.junto .hoy-origen{font-size:11.5px}
+@media(max-width:760px){.ini-bur{flex-direction:column}.mt-tarjeta.hoy-obj.junto{flex:none;flex-direction:row;align-items:center}}
 .btn.grande{min-height:52px;font-size:17px;padding:0 24px;border-radius:14px;box-shadow:0 8px 22px -10px var(--acc)}
 .ini-medio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
 .ini-medio .panel{margin:0;background:var(--b-card);border:1px solid var(--b-line)}
@@ -409,12 +417,15 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 .apr-badge{display:none;font-size:11px;font-weight:700;line-height:1;background:var(--acc);color:#fff;border-radius:10px;padding:4px 8px;margin-left:2px;white-space:nowrap}
 .novato .apr-badge{display:inline-block}
 .nav-fila{display:none}
-.apr-movil{display:none}
+.apr-movil,.jg-movil{display:none}
 @media(max-width:860px){
   .nav-fila{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .apr-movil{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--acc);color:var(--acc);font-weight:600;text-decoration:none;font-size:15px}
-  .nav.abierto .apr-movil{visibility:hidden}
+  .apr-movil{margin-left:auto}
+  .jg-movil{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--b-line3);color:var(--b-ink);font-weight:600;text-decoration:none;font-size:15px}
+  .nav.abierto .apr-movil,.nav.abierto .jg-movil{visibility:hidden}
 }
+@media(max-width:420px){.nav-fila{gap:8px}.apr-movil,.jg-movil{padding:0 10px;font-size:14px}.apr-movil .apr-badge{display:none}}
 .consejo-apr{display:flex;gap:14px;align-items:flex-start;background:color-mix(in srgb,var(--acc) 10%,var(--b-card));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);color:var(--b-ink);border-radius:16px;padding:12px 16px;margin-bottom:18px}
 .consejo-apr .pulpo{width:64px;height:auto;flex:none}
 .consejo-apr p{margin:4px 0 10px;font-size:15px}
@@ -453,6 +464,13 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 .estad-mas>summary::after{content:'▸';margin-left:auto;font-size:18px;transition:transform .15s}
 .estad-mas[open]>summary::after{transform:rotate(90deg)}
 .estad-mas>summary .mute{font-size:14px}
+.estad-mas.leer-mas{margin-top:20px}
+.em-tit{display:flex;flex-direction:column;gap:2px}
+.estad-mas .em-abierto,.estad-mas[open] .em-cerrado{display:none}
+.estad-mas[open] .em-abierto{display:inline}
+.estad-mas.leer-mas>summary::after{content:'▾';transform:none}
+.estad-mas.leer-mas[open]>summary::after{content:'▴';transform:none}
+.estad-mas.leer-mas:not([open])>summary .em-cerrado{color:var(--acc)}
 .em-ico{font-size:22px}
 .em-cont{padding:0 20px 20px}
 .em-bloque{background:var(--bg);border-radius:14px;padding:14px 16px;margin-top:14px}
