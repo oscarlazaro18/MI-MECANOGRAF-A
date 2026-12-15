@@ -44,7 +44,7 @@
       seqEl.innerHTML = obj.seq.map((c, i) => `<b class="${i < pos ? 'ok' : i === pos ? 'act' : ''}">${U.esc(c === ' ' ? '␣' : c)}</b>`).join('');
       rocas.forEach((r, i) => r.classList.toggle('objetivo', i === cur + 1));
       rocas[cur + 1].querySelectorAll('.esc-letras span').forEach((s, i) => { s.className = i < pos ? 'ok' : i === pos ? 'act' : ''; });
-      op.teclado && op.teclado.resaltar(obj.seq[pos]);
+      op.teclado && op.teclado.resaltar(obj.seq[pos] ?? null);
     }
     function tecla(e) {
       const ch = MECA.juegos.caracter(e); if (ch === null) return;
@@ -62,9 +62,12 @@
       }
       MECA.sonido.tecla(false);
       pos++;
-      if (pos < 3) { pintarSeq(); return; }
+      pintarSeq(); /* también la última letra se pone en verde antes del salto */
+      if (pos < 3) return;
       /* secuencia completa: salto */
-      saltando = true; pos = 0; cur++;
+      saltando = true;
+      setTimeout(() => {
+      pos = 0; cur++;
       cuenta.textContent = `${cur} / ${n}`;
       MECA.sonido.salto();
       pulpo.classList.add('salta');
@@ -75,6 +78,7 @@
         if (cur >= n) { op.teclado && op.teclado.resaltar(null); MECA.teclaJuego = null; seqEl.innerHTML = '<b class="ok">¡Cima!</b>'; MECA.sonido.fin(); setTimeout(() => alTerminar(C.resultado()), 700); return; }
         pintarSeq();
       }, 520);
+      }, 220);
     }
     colocar(); pintarSeq();
     MECA.teclaJuego = tecla;

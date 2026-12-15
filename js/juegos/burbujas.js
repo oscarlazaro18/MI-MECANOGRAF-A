@@ -7,13 +7,15 @@
   J.burbujas = function (cont, op, alTerminar) {
     const letras = [...op.letras], n = op.n || 20, vel = op.velocidad || 1;
     const C = J.contador();
-    let vidas = 3, puntos = 0, combo = 0, salidas = 0, vivas = [], ultimoSpawn = 0, raf = 0, fin = false, t0 = 0;
+    let vidas = 3, puntos = 0, combo = 0, salidas = 0, vivas = [], ultimoSpawn = -1e9, raf = 0, fin = false, t0 = 0;
     cont.innerHTML = `<div class="burbujas"><div class="jg-cab"><span>❤️ <b class="bb-vidas">3</b></span><span>Puntos <b class="bb-pts">0</b></span><span class="bb-cuenta">0 / ${n}</span></div><div class="bb-mar" aria-live="polite"><div class="bb-sup"></div></div></div>`;
     const mar = cont.querySelector('.bb-mar');
     const $v = cont.querySelector('.bb-vidas'), $p = cont.querySelector('.bb-pts'), $c = cont.querySelector('.bb-cuenta');
     let hechas = 0;
-    const dur = () => Math.max(3200, (8000 - hechas * 160) / vel);
-    const cada = () => Math.max(650, (1700 - hechas * 45) / vel);
+    /* Tiempo que tarda una burbuja en subir y cada cuánto sale otra: empiezan ágiles y se
+       aceleran con cada burbuja (antes subían en 8-11 s y se hacía lento). */
+    const dur = () => Math.max(1900, (5000 - hechas * 110) / vel);
+    const cada = () => Math.max(380, (1050 - hechas * 30) / vel);
     function nueva(now) {
       const ch = U.pick(letras);
       const el = document.createElement('div'); el.className = 'bb'; el.textContent = ch === ' ' ? '␣' : ch;
