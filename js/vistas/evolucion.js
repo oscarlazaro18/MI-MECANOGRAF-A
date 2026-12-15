@@ -2,7 +2,7 @@
 (function () {
   const U = MECA.util, A = MECA.alm, O = () => MECA.objetivos, G = () => MECA.graficas, E = () => MECA.estad;
   const SEM = { delante: 'Por delante', ruta: 'En ruta', detras: 'Por detrás' };
-  const SECC = { practica: 'Práctica', examen: 'Examen', fallos: 'Fallos', leccion: 'Lección', intermedio: 'Intermedio', avanzado: 'Avanzado', historia: 'Historia' };
+  const SECC = { practica: 'Práctica', examen: 'Examen', fallos: 'Fallos', leccion: 'Lección', intermedio: 'Intermedio', avanzado: 'Avanzado', historia: 'Historia', entreno: 'Entrenar' };
 
   /* ---------- formulario de meta ---------- */
   function formMeta(cont, alGuardar, previa) {

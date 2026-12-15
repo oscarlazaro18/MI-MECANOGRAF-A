@@ -23,6 +23,7 @@
       main.innerHTML = `<section class="band"><div class="wrap bienvenida">
         <div class="saludo">${MECA.pulpo({ animo: 'animo' })}<div><h1>${nuevo ? 'Nuevo perfil' : '¡Hola! Soy Octavio'}</h1>
           <p class="mute">${nuevo ? 'Cada persona tiene su perfil con sus gustos y sus estadísticas, guardados solo en este navegador.' : 'Tengo ocho tentáculos y los uso todos para escribir. Antes de empezar, cuéntame un par de cosas para preparar tus textos. Todo se guarda solo en este navegador, sin cuentas.'}</p></div></div>
+        <p class="acts"><a class="btn alt" id="bInvitado" href="#/invitado">⚡ Probar ya, sin crear perfil</a></p>
         <form id="fBien" novalidate>
           <div class="paso"><h2>1. ¿Cómo te llamas?</h2><div class="f"><label for="bNom">Tu nombre o apodo</label><input type="text" id="bNom" maxlength="30" autocomplete="off" required placeholder="Escribe tu nombre"></div></div>
           <div class="paso"><h2>2. ¿De qué te gusta leer?</h2><p class="mute">Elige uno o varios temas. Práctica, Examen e Historias usarán estos textos. Si no eliges ninguno, se mezclan todos. Puedes cambiarlo cuando quieras en Perfil.</p>${MECA.gustosUI.html([])}</div>

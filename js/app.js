@@ -81,7 +81,7 @@
     MECA.teclaJuego = null;
     const partes = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/').map(decodeURIComponent);
     let r = partes[0];
-    if (!A.activo() && r !== 'bienvenida') { location.replace('#/bienvenida'); return; }
+    if (!A.activo() && r !== 'bienvenida' && r !== 'invitado') { location.replace('#/bienvenida'); return; }
     /* Con un perfil ya creado, la bienvenida no vuelve a pedir el nombre (salvo «nuevo perfil») */
     if (r === 'bienvenida' && A.activo() && partes[1] !== 'nuevo') { location.replace('#/inicio'); return; }
     /* perfil nuevo: primero las 2 pruebas de nivel y los objetivos (js/vistas/prueba.js) */

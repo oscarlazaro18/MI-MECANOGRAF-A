@@ -8,7 +8,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { U.aviso('No se ha podido guardar: el almacenamiento del navegador está lleno o bloqueado.'); return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { } }
   };
-  const CLAVES = ['ajustes', 'gustos', 'sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'mistextos', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'alta', 'lentitud', 'mascota', 'enCurso'];
+  const CLAVES = ['ajustes', 'gustos', 'sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'mistextos', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'alta', 'lentitud', 'mascota', 'enCurso', 'ritmo', 'entreno'];
   const COLORES = ['#f0532d', '#2d6cf0', '#d6246e', '#d99a00', '#0aa5a0', '#8a5cf6'];
   const AJUSTES_DEF = {
     size: 28, caret: 'l', acc: '#f0532d', caps: false, punct: false, stop: false, blind: false,
@@ -16,6 +16,8 @@
     modoFallo: 'segundo',
     /* atajo para reiniciar ejercicios (js/motor.js, MECA.atajo): 'ctrl-enter', 'esc' o 'no' */
     atajoReinicio: 'ctrl-enter',
+    /* unidad de velocidad (ppm o cpm) y modo concentración (js/motor.js) */
+    unidad: 'ppm', concentracion: false,
     sound: false, kb: true, fing: true, heat: false, tema: 'auto', minutosDia: 0,
     rapMode: 'palabras', rapLen: 't60', sabe: null, manos: 'auto', manosKb: false,
     /* objetivo diario: minutosDia > 0 = propio; 0 = automático (semanal ÷ 7); diaNo = sin objetivo diario */
@@ -68,7 +70,7 @@
       if (p.activo === id) p.activo = p.lista[0]?.id || null;
       A.guardarPerfiles(p);
     },
-    borrarHistorial() { ['sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'lentitud', 'mascota', 'enCurso'].forEach(k => raw.del(A.clave(k))); },
+    borrarHistorial() { ['sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'lentitud', 'mascota', 'enCurso', 'ritmo', 'entreno'].forEach(k => raw.del(A.clave(k))); },
 
     /* Sesiones: se recortan a MAX_SES conservando las más recientes. */
     sesiones() { return A.get('sesiones', []); },

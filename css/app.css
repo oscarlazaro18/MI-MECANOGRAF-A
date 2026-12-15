@@ -562,3 +562,20 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 .snd-det[disabled]{opacity:.45}
 .snd-g{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .snd-g .sw{flex:1 1 220px;display:flex;margin:0;color:inherit;font-size:inherit}
+/* Fase 1: unidad ppm/cpm (M04) y modo concentración (M01) */
+.live .unidad{background:none;border:0;padding:0 2px;color:inherit;font:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.live .concentra-btn{background:none;border:1px solid var(--b-line3);color:var(--b-ink2);border-radius:10px;padding:4px 12px;font-size:14px;min-height:34px}
+.live .concentra-btn[aria-pressed=true]{border-color:var(--acc);color:var(--b-ink)}
+body.concentra #cabecera,body.concentra footer,body.concentra .kbwrap,body.concentra .live>div:nth-child(2),body.concentra .live>div:nth-child(3),body.concentra .titulo-texto,body.concentra .vista-hd,body.concentra .controles,body.concentra .pestanas,body.concentra .pulpo,body.concentra .live .hint{display:none!important}
+#salirConcentra{position:fixed;top:12px;right:12px;z-index:60}
+/* Entrenar hoy (K02-K06) */
+.en-teclas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.en-teclas span{display:inline-grid;place-items:center;min-width:44px;padding:4px 6px;border-radius:10px;border:2px solid var(--line);font:600 16px 'JetBrains Mono',monospace;background:var(--card)}
+.en-teclas span small{font:400 11px Sora,system-ui,sans-serif;color:var(--mute)}
+.en-teclas .dominada{border-color:var(--good)}
+.en-teclas .aprende{border-color:var(--warn)}
+.en-teclas .sin{border-style:dashed}
+.en-teclas .cerrada{opacity:.45}
+.en-plan{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.en-plan label{display:flex;gap:8px;align-items:center}
+.en-rec{font-size:22px}

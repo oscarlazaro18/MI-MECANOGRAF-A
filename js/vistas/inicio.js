@@ -3,6 +3,7 @@
 (function () {
   const U = MECA.util, A = MECA.alm;
   const ACCESOS = [
+    ['#/entrenar', '💪', 'Entrenar hoy', 'Tu tecla más floja, en 15 min'],
     ['#/iniciacion', '🐙', 'Aprender', 'Lecciones con minijuegos'],
     ['#/juegos', '🎮', 'Minijuegos', 'Burbujas, cangrejos y más'],
     ['#/historias', '📖', 'Historias', 'Tú decides cómo sigue'],
@@ -16,7 +17,7 @@
     titulo: 'Inicio',
     render(main) {
       const p = A.activo(), S = A.ajustes(), ses = A.sesiones();
-      if (S.sabe === 'algo') ACCESOS[0][0] = '#/intermedio';
+      if (S.sabe === 'algo') ACCESOS[1][0] = '#/intermedio';
       const sug = MECA.hola && MECA.hola.sugerencia ? MECA.hola.sugerencia() : { href: '#/practica', txt: 'Practicar con un texto' };
       const m = MECA.metas ? MECA.metas.leer() : null;
       const sinMetas = m && !MECA.metas.activa('semana') && !MECA.metas.activa('mes');

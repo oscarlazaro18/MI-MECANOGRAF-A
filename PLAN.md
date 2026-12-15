@@ -500,3 +500,32 @@ Rama `claude/project-thread-ylo3vd` (sobre `main` 32ad1f4). Sin publicar en `mai
 **Cómo probar en la web:** pegar en Práctica o Examen (no avanza y avisa); Tab durante un ejercicio (sale sin perder lo escrito) y Ctrl+Intro o «↻ Reiniciar»; Evolución › Gráficas (mejor marca de 1 min y mejor en prácticas cortas); Examen sin retroceso (tarjeta aparte); Perfil › Más ajustes de escritura › «Atajo para reiniciar».
 
 **Cómo revertir:** `git revert` del commit de la fase 0 en la rama, o no fusionarla. Los datos nuevos son campos añadidos: la versión anterior los ignora sin romper nada.
+
+## 11. Especificación de mejoras · Fase 1 (entrenador) · 15/12/2026
+
+La fase 0 se publicó en `main` y `gh-pages` (6ed71a4) con el sí de Oscar. La fase 1 está en la rama `claude/project-thread-ylo3vd`, **sin publicar**. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/fase1.mjs`. Antes de programar: 2 de 17 superadas; ahora: 17 de 17 (y la fase 0 sigue en 24 de 24).
+
+| ID | Estado | Archivos | Prueba (pruebas/fase1.mjs) | Resultado | Pendiente |
+| --- | --- | --- | --- | --- | --- |
+| K01 Tiempo por tecla | Hecho | js/motor.js, js/ritmo.js (nuevo), js/estadisticas.js | reloj simulado: se excluyen el primer carácter, una pausa de 20 s y la letra tras corregir; últimas 50 observaciones y mediana | Pasa | — |
+| K02 Estado por tecla | Hecho | js/ritmo.js, js/vistas/entrenar.js (nuevo), css/app.css | dominada / en aprendizaje / datos insuficientes, con texto y no en rojo | Pasa | — |
+| K03 Tecla prioritaria | Hecho | js/ritmo.js | «a» 220 ms y «ñ» 490 ms, meta 40 → ñ con motivo; con 2 muestras de ñ pide datos; al mejorar cambia; perfiles aislados | Pasa | Ajustar pesos con uso real |
+| K04 Series centradas | Hecho | js/ritmo.js | modo intensivo: 60 palabras, todas con ñ | Pasa | — |
+| K05 Apertura de letras | Hecho | js/ritmo.js | flexible y acumulativo difieren con una tecla antigua rezagada | Pasa | — |
+| K06 Itinerarios | Hecho | js/ritmo.js, js/vistas/entrenar.js | frecuencia `eaosrnidlctumpbgvyqhfzjñxkw` o filas `fjdkslañghrueiwoqptyvmbncxz`; cambiar conserva datos; abrir a mano no marca dominio | Pasa | — |
+| Entrenar hoy | Hecho | js/vistas/entrenar.js, js/vistas/inicio.js | acceso en Inicio; sin datos ofrece calibración o lección; con datos: tecla, motivo, cambiar, plan 2+4+3+4+2, versión corta, saltar bloques; evaluación con texto distinto | Pasa | — |
+| M01 Concentración | Hecho | js/motor.js, css/app.css | oculta menú, teclado y cifras; botón de salida accesible; se restaura | Pasa | — |
+| M04 ppm / cpm | Hecho | js/motor.js | se guarda la preferencia; 40 ppm = 200 cpm, sin otra marca | Pasa | — |
+| O01 Invitado | Hecho | js/vistas/invitado.js (nuevo), js/vistas/bienvenida.js, js/app.js | un clic desde la bienvenida, sin perfiles ni claves guardadas, y botón para crear perfil | Pasa | — |
+
+**Valores iniciales (propios, ajustables):** 50 observaciones por tecla, 12 para diagnosticar, dominio = 2 bloques seguidos (sesiones con ≥5 muestras de esa tecla) con ≥95 % y mediana ≤ 12 000 ÷ meta. Meta de serie: la del objetivo semanal o 30 palabras/min. Se empieza con 6 letras abiertas.
+
+**Datos nuevos por perfil:** claves `ritmo` y `entreno` (incluidas en exportar y borrar). Ajustes `unidad` (ppm/cpm) y `concentracion`. Los bloques de Entrenar se guardan como sección `entreno` (no suben medias ni marcas); la evaluación, como práctica.
+
+**Qué ya existía:** tiempos medios por tecla (`lentitud`, Más estadísticas), Fallos por tecla, el generador de palabras y el curso de Iniciación (sigue igual, como alternativa).
+
+**Limitaciones:** las teclas solo tienen datos a partir de ahora (las sesiones antiguas no guardaban los intervalos). Probado solo en Chromium a 1280 y 390 px. Pesos de la prioridad sin calibrar con usuarios reales.
+
+**Cómo probar:** Inicio › «Entrenar hoy» (sin datos: «Calibración de 1 minuto»); después sale la tecla, el motivo y el plan. En cualquier ejercicio: clic en «ppm» para pasar a cpm y «◎ Concentración». Sin perfil (o en una ventana privada): «⚡ Probar ya, sin crear perfil».
+
+**Cómo revertir:** no publicar la rama o revertir el commit de la fase 1. Las claves nuevas se pueden dejar: la versión anterior las ignora.

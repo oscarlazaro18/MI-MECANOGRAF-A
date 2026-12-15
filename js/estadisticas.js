@@ -21,6 +21,7 @@
       const lista = A.sesiones(); lista.push(ses); A.guardarSesiones(lista);
       E.sumarTeclas(res.teclas);
       E.sumarTiempos(res.tiempos);
+      if (MECA.ritmo) MECA.ritmo.observar(res.ritmo);
       const F = A.get('fallos', { pares: {}, palabras: {} });
       Object.entries(res.pares || {}).forEach(([p, n]) => F.pares[p] = (F.pares[p] || 0) + n);
       Object.entries(res.palabras || {}).forEach(([w, n]) => F.palabras[w] = (F.palabras[w] || 0) + n);

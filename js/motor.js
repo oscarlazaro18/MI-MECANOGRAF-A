@@ -18,9 +18,10 @@
     cont.innerHTML = `
       <div class="live" aria-live="off">
         <div><b class="lt">0</b><span class="ltl">s</span></div>
-        <div><b class="lw">0</b>ppm</div>
+        <div><b class="lw">0</b><button type="button" class="unidad" title="Cambiar entre palabras y caracteres por minuto"></button></div>
         <div><b class="la">100</b>%</div>
         <div class="hint" aria-live="polite"></div>
+        <button type="button" class="concentra-btn" aria-pressed="false" title="Oculta el menú, el teclado y las cifras mientras escribes">◎ Concentración</button>
         <button type="button" class="reini">↻ Reiniciar</button>
       </div>
       <div class="pbar"${op.modo === 'texto' && op.mostrarProgreso ? '' : ' hidden'}><i></i></div>
@@ -51,7 +52,7 @@
       let words;
       if (op.texto) words = U.limpiarTexto(op.texto).split(' ');
       else { words = []; const n = Math.max(60, op.duracion * 2); for (let i = 0; i < n; i++) words.push(op.generador()); }
-      T = { text: words.join(' '), pos: 0, ok: [], start: 0, acum: 0, corriendo: false, ks: 0, good: 0, err: 0, corr: 0, done: false, secs: [], miss: {}, errPos: new Set(), pares: {}, teclas: {}, tiempos: {}, lastSec: 0, lastKey: 0 };
+      T = { text: words.join(' '), pos: 0, ok: [], start: 0, acum: 0, corriendo: false, ks: 0, good: 0, err: 0, corr: 0, rOk: false, ritmo: {}, done: false, secs: [], miss: {}, errPos: new Set(), pares: {}, teclas: {}, tiempos: {}, lastSec: 0, lastKey: 0 };
       txt.innerHTML = wordsHtml(words); txt.style.transform = '';
       T.spans = txt.querySelectorAll('.c');
       box.classList.add('idle'); box.classList.remove('typing', 'pausa');
@@ -80,7 +81,7 @@
       const e = elapsed();
       if (op.modo === 'tiempo') { $l('.lt').textContent = Math.max(0, Math.ceil(op.duracion - e)); $l('.ltl').textContent = 's'; }
       else { const m = Math.floor(e / 60), s = Math.floor(e % 60); $l('.lt').textContent = m ? `${m}:${U.pad(s)}` : s; $l('.ltl').textContent = m ? '' : 's'; }
-      $l('.lw').textContent = e > 2 ? ppm() : '–'; $l('.la').textContent = Math.floor(prec());
+      $l('.lw').textContent = e > 2 ? (UNI() === 'cpm' ? ppm() * 5 : ppm()) : '–'; $l('.unidad').textContent = UNI() === 'cpm' ? 'cpm' : 'ppm'; $l('.la').textContent = Math.floor(prec());
     }
     function tick() {
       if (!T.corriendo) return;
@@ -96,11 +97,12 @@
       T.start = performance.now(); T.corriendo = true;
       clearInterval(timer); timer = setInterval(tick, 200);
       box.classList.remove('idle', 'pausa');
+      concentra(MECA.alm.ajustes().concentracion);
     }
     function pausar(auto) {
       if (!T.corriendo) return;
       /* en pausa automática no se cuenta el tiempo de inactividad */
-      T.acum += ((auto ? T.lastKey : performance.now()) - T.start) / 1000;
+      T.acum += ((auto ? T.lastKey : performance.now()) - T.start) / 1000; T.rOk = false;
       T.corriendo = false; clearInterval(timer);
       box.classList.add('idle', 'pausa');
       veil.textContent = auto ? 'En pausa por inactividad. Sigue tecleando la letra marcada para continuar.' : 'En pausa. Sigue tecleando la letra marcada para continuar.';
@@ -133,6 +135,9 @@
         MECA.sonido.tecla(true); fantasma(ch); return;
       }
       T.ks++;
+      /* K01: intervalo entre dos correctos seguidos, asociado a la tecla de destino (js/ritmo.js) */
+      if (exp !== ' ') { const r = T.ritmo[exp] || (T.ritmo[exp] = { t: [], a: [] }); r.a.push(ch === exp ? 1 : 0); if (ch === exp && T.rOk && dt > 0 && dt <= 2000) r.t.push(Math.round(dt)); }
+      T.rOk = ch === exp;
       if (ch === exp) {
         T.good++; T.ok[T.pos] = true; stat(exp, 1); MECA.sonido.tecla(false);
         /* tiempo hasta acertar esta tecla (para «teclas más lentas»); se ignoran pausas de más de 3 s */
@@ -153,6 +158,7 @@
     }
     function atras(palabra) {
       if (!T || T.done || T.pos === 0 || !op.retroceso) return;
+      T.rOk = false;
       do { T.pos--; T.corr++; T.ok[T.pos] = undefined; T.spans[T.pos].classList.remove('ok', 'no'); }
       while (palabra && T.pos > 0 && T.text[T.pos - 1] !== ' ');
       setCur(); live();
@@ -171,7 +177,7 @@
     function fin() {
       if (T.done) return;
       const e0 = elapsed();
-      clearInterval(timer); T.done = true; T.corriendo = false;
+      clearInterval(timer); T.done = true; T.corriendo = false; concentra(false);
       /* segundos reales (reloj monotónico); solo se redondea al presentar */
       const e = op.modo === 'tiempo' ? Math.min(op.duracion, e0) : e0;
       const ok = correctas(), m = MECA.validez.metricas(ok, e), mb = MECA.validez.metricas(T.pos, e);
@@ -181,7 +187,7 @@
       const res = {
         ppm: m.ppm === null ? 0 : Math.round(m.ppm), cpm: m.cpm, bruto: mb.ppm === null ? 0 : Math.round(mb.ppm),
         prec: Math.round(prec() * 10) / 10, err: T.err, s: Math.round(e), sReal: Math.round(e * 10) / 10, chars: T.pos, correctas: ok, ks: T.ks,
-        corregidos, pendientes: pend, correcciones: T.corr,
+        corregidos, pendientes: pend, correcciones: T.corr, ritmo: T.ritmo,
         cfg: { modo: op.modo, duracion: op.duracion, retroceso: op.retroceso, fallo: FALLO, ciego: !!op.blind },
         miss: T.miss, secs: T.secs, pares: T.pares, palabras: palabrasFalladas(), teclas: T.teclas, tiempos: T.tiempos,
         completo: T.pos >= T.text.length
@@ -220,6 +226,11 @@
     });
     hid.addEventListener('focus', () => { clearTimeout(avisar.t); const h = $l('.hint'); h.textContent = HINT; h.classList.remove('aviso'); });
     $l('.reini').addEventListener('click', () => M.reiniciar());
+    /* M04: palabras o caracteres por minuto (ajuste «unidad»; 40 ppm = 200 cpm, misma marca) */
+    $l('.unidad').addEventListener('click', () => { const S = MECA.alm.ajustes(); S.unidad = UNI() === 'cpm' ? 'ppm' : 'cpm'; MECA.alm.guardarAjustes(S); live(); });
+    /* M01: modo concentración (ajuste «concentracion»): se aplica mientras corre la prueba */
+    const cb = $l('.concentra-btn'); cb.setAttribute('aria-pressed', !!MECA.alm.ajustes().concentracion);
+    cb.addEventListener('click', () => { const S = MECA.alm.ajustes(); S.concentracion = !S.concentracion; MECA.alm.guardarAjustes(S); cb.setAttribute('aria-pressed', S.concentracion); if (T && T.corriendo) concentra(S.concentracion); M.foco(); });
     box.addEventListener('click', () => hid.focus());
 
     const M = {
@@ -229,7 +240,7 @@
       estado: () => T,
       modoFallo: FALLO,
       activo: () => T && !T.done,
-      destruir() { clearInterval(timer); if (MECA.motorActivo === M) MECA.motorActivo = null; },
+      destruir() { clearInterval(timer); concentra(false); if (MECA.motorActivo === M) MECA.motorActivo = null; },
       pausar: () => T && T.corriendo && pausar(false)
     };
     nuevo();
@@ -240,10 +251,10 @@
   /* Panel de resultados común */
   function htmlResultado(res, extra = {}) {
     const ms = Object.entries(res.miss).sort((x, y) => y[1] - x[1]).slice(0, 10);
-    const sinDato = !res.ks;
-    const facts = [['Precisión', sinDato ? '–' : U.num(res.prec, res.prec % 1 ? 1 : 0) + '%'], ['Bruto', res.bruto + ' ppm'], ['Errores', res.corregidos ? `${res.err} (${res.corregidos} corregido${res.corregidos > 1 ? 's' : ''})` : res.err], ['Tiempo', U.minutos(res.s) === '0 min' || res.s < 120 ? res.s + ' s' : U.minutos(res.s)]].concat(extra.facts || []);
+    const sinDato = !res.ks, cpm = UNI() === 'cpm';
+    const facts = [['Precisión', sinDato ? '–' : U.num(res.prec, res.prec % 1 ? 1 : 0) + '%'], ['Bruto', cpm ? res.bruto * 5 + ' cpm' : res.bruto + ' ppm'], ['Errores', res.corregidos ? `${res.err} (${res.corregidos} corregido${res.corregidos > 1 ? 's' : ''})` : res.err], ['Tiempo', U.minutos(res.s) === '0 min' || res.s < 120 ? res.s + ' s' : U.minutos(res.s)]].concat(extra.facts || []);
     return `<div class="res on" aria-live="polite"><div class="rgrid">
-      <div class="big">${sinDato ? '–' : res.ppm}<small>${U.esc(extra.titulo || 'palabras por minuto')}</small></div>
+      <div class="big">${sinDato ? '–' : cpm ? Math.round(res.cpm != null ? res.cpm : res.ppm * 5) : res.ppm}<small>${U.esc(cpm && !/^¡/.test(extra.titulo || '') ? 'caracteres por minuto' : extra.titulo || 'palabras por minuto')}</small></div>
       <div><div class="facts">${facts.map(([l, v]) => `<div>${U.esc(l)}<b>${U.esc(v)}</b></div>`).join('')}</div>
       <svg class="spark" aria-label="Velocidad segundo a segundo"></svg>
       <div class="miss">${ms.length ? 'Fallaste: ' + ms.map(([c, n]) => `<span class="k1">${c === ' ' ? 'espacio' : U.esc(c)} ×${n}</span>`).join('') : 'Sin fallos. Impecable.'}</div></div></div>
@@ -258,6 +269,18 @@
     svg.innerHTML = `<polyline points="0,${Hh} ${pts} ${W},${Hh}" fill="color-mix(in srgb,var(--acc) 18%,transparent)" stroke="none"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>`;
   }
 
+  const UNI = () => MECA.alm.ajustes().unidad || 'ppm';
+  /* Modo concentración: clase en <body> y botón de salida fijo, accesible por teclado */
+  function concentra(on) {
+    document.body.classList.toggle('concentra', !!on);
+    let b = document.getElementById('salirConcentra');
+    if (on && !b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'salirConcentra'; b.className = 'btn alt peq'; b.textContent = '✕ Salir del modo concentración';
+      b.onclick = () => { const S = MECA.alm.ajustes(); S.concentracion = false; MECA.alm.guardarAjustes(S); concentra(false); document.querySelectorAll('.concentra-btn').forEach(x => x.setAttribute('aria-pressed', 'false')); MECA.motorActivo && MECA.motorActivo.foco(); };
+      document.body.append(b);
+    }
+    if (!on && b) b.remove();
+  }
   /* Atajo de reinicio configurable (Perfil › Más ajustes de escritura): 'ctrl-enter' (de serie), 'esc' o 'no' */
   MECA.atajo = {
     actual: () => MECA.alm.ajustes().atajoReinicio || 'ctrl-enter',
