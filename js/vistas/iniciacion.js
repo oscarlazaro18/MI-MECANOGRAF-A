@@ -128,7 +128,10 @@
         const n = ls.findIndex(x => x.id === l.id) + 1, h = pr[l.id];
         return `<a class="lec${h ? ' hecha' : ''}${l.id === siguiente.id ? ' sig' : ''}${l.repaso ? ' repaso' : ''}" href="#/iniciacion/${l.id}"><span class="lec-n">${n}</span><b>${U.esc(l.titulo)}</b><span class="lec-teclas">${l.nuevas ? [...l.nuevas].map(x => `<kbd>${U.esc(x)}</kbd>`).join('') : 'Repaso'}</span>${medias[l.id] ? `<span class="lec-medias">A medias: ${vaPor(l)}</span>` : ''}<span class="estrellas" aria-label="${h ? h.estrellas : 0} estrellas de 3">${[1, 2, 3].map(i => `<i class="${h && h.estrellas >= i ? 'on' : ''}">★</i>`).join('')}</span></a>`;
       }).join('')}</div>`).join('')}
+      ${MECA.demos ? MECA.demos.botones() : ''}
+      <div class="acts"><a class="btn alt peq" href="#/tildes">✍️ Unidad piloto: tildes</a><a class="btn alt peq" href="#/unamano">✋ Escribir con una mano</a><a class="btn alt peq" href="#/cursos">🧩 Mis cursos</a></div>
       </div></section>`;
+    if (MECA.demos) MECA.demos.enlazar(main);
     MECA.enlazarSonido(main);
   }
 

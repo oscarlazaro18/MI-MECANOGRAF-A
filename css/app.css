@@ -598,3 +598,9 @@ dialog.repeticion .live .reini,dialog.repeticion .live .concentra-btn{display:no
 [data-fant=arriba] .c.mal::after{top:auto;bottom:80%}
 [data-fant=no] .c.mal::after{display:none}
 .live .voz-btn{background:none;border:1px solid var(--b-line3);color:var(--b-ink2);border-radius:10px;padding:4px 12px;font-size:14px;min-height:34px}
+/* Fase 3: libros, demostraciones */
+.libro{background:var(--b-card);border-radius:14px;padding:16px 18px;margin:10px 0}
+.libro ol a{display:inline-block;min-width:22px;text-align:center}
+.demo-sub{font-size:18px;min-height:3em}
+.demo-botones{margin-top:14px;flex-wrap:wrap}
+@media print{#cabecera,footer,.no-imprimir{display:none!important}.informe{color:#000;background:#fff}}

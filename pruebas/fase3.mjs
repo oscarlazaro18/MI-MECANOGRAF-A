@@ -76,7 +76,47 @@ await prueba('BIB', 'Importar dos veces 3 textos válidos y 1 duplicado deja 3 n
   ok(r.a === 3 && r.b === 0 && r.n === 3 && r.temas === 'perros,propio,musica' && r.exp === 3 && r.j === 2 && r.u === 2 && r.fin === 3 && r.t === 3 && r.mal, JSON.stringify(r));
 });
 
-/* ===== (aquí siguen los incrementos B y C) ===== */
+/* ================= Incremento B: enseñanza ================= */
+await prueba('T04', 'Una mano: al cambiar de mano cambian los dedos de todo el teclado y la Mayús', async () => {
+  const r = await page.evaluate(() => {
+    const out = {};
+    for (const mano of ['izquierda', 'derecha']) {
+      const d = document.createElement('div'); document.body.append(d);
+      const kb = MECA.Teclado(d, { mano, barra: false, encajar: false, manosKb: false });
+      kb.resaltar('P'); const sh = [...d.querySelectorAll('.k.next2')].map(e => e.dataset.k).join();
+      out[mano] = { a: MECA.unaMano.dedo('a', mano), j: d.querySelector('.k[data-k="j"]').dataset.f, sh }; d.remove();
+    }
+    return out;
+  });
+  ok(r.izquierda.a === 0 && r.derecha.a === 7 && r.izquierda.j === '3' && r.derecha.j === '4' && r.izquierda.sh === 'ShiftL' && r.derecha.sh === 'ShiftR', JSON.stringify(r));
+});
+await prueba('T04', 'Recorrido por niveles con estrellas propias, sin tocar las lecciones', async () => {
+  await page.goto(URL + '#/unamano/derecha/1'); await page.waitForTimeout(250);
+  const t = await page.evaluate(() => MECA.motorActivo.estado().text); await page.keyboard.type(t); await page.waitForTimeout(250);
+  const r = await page.evaluate(() => { const p = MECA.progreso.get(); return { um: p.unaMano && p.unaMano['um-derecha-1'], lec: Object.keys(p.lecciones).length, letras: /^[hjklñ ]+$/.test(MECA.alm.sesiones().slice(-1)[0] ? 'hjkl' : '') }; });
+  ok(r.um && r.um.estrellas === 3 && r.lec === 0 && /^[hjklñ ]+$/.test(t), JSON.stringify({ r, t: t.slice(0, 40) }));
+});
+await prueba('T02', 'Demostraciones con subtítulos, teclas resaltadas y botón para saltarlas', async () => {
+  await page.goto(URL + '#/iniciacion'); await page.waitForTimeout(250);
+  await page.click('[data-demo=tildes]'); await page.waitForTimeout(100);
+  const a = await page.evaluate(() => ({ sub: document.querySelector('.demo-sub').textContent, k: [...document.querySelectorAll('.demo .k.next, .demo .k.next2')].map(e => e.dataset.k) }));
+  await page.click('.demo [data-a=sig]'); const b = await page.evaluate(() => [...document.querySelectorAll('.demo .k.next, .demo .k.next2')].map(e => e.dataset.k).join());
+  await page.click('.demo [data-a=saltar]'); const c = await page.evaluate(() => !document.querySelector('dialog.demo'));
+  ok(/tilde/.test(a.sub) && a.k.includes('´') && /a/.test(b) && c, JSON.stringify({ a, b, c }));
+});
+await prueba('T05', 'Unidad de tildes: explicación, práctica, repaso y evaluación con texto nuevo; estrellas aparte', async () => {
+  await page.goto(URL + '#/tildes/explica'); await page.waitForTimeout(200);
+  const pasos = [];
+  for (const p of ['practica', 'repaso', 'evaluacion']) {
+    await page.goto(URL + '#/tildes/' + p); await page.waitForTimeout(250);
+    const t = await page.evaluate(() => MECA.motorActivo.estado().text); pasos.push(t);
+    await page.keyboard.type(t); await page.waitForTimeout(250);
+  }
+  const r = await page.evaluate(([pr, re, ev]) => { const u = new Set((pr + ' ' + re).split(' ')); const st = MECA.progreso.get().micro.tildes; return { nuevo: !ev.toLowerCase().split(/[^a-zñáéíóúü]+/).some(w => u.has(w)), tildes: /[áéíóú]/.test(ev), st, lec: Object.keys(MECA.progreso.get().lecciones).length }; }, pasos);
+  ok(r.nuevo && r.tildes && r.st.estrellas === 3 && Object.keys(r.st.pasos).length === 4 && r.lec === 0, JSON.stringify(r));
+});
+
+/* ===== (aquí sigue el incremento C) ===== */
 
 await prueba('REG', 'Sin errores de JavaScript', async () => { ok(!errores.length, errores.slice(0, 3).join(' | ')); });
 await nav.close(); srv.kill();
