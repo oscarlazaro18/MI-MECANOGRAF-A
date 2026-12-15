@@ -93,8 +93,8 @@
     main.innerHTML = `<section class="band stage pegado"><div class="wrap">${cabecera('rapidos')}
       <div class="controles"><div class="chips" id="rModos">${RAPIDOS.map(([k, l]) => `<button class="chip" data-m="${k}" aria-pressed="${S.rapMode === k}">${l}</button>`).join('')}</div>
       <span class="sep"></span><select id="rLen" aria-label="Duración">${LENS.map(([k, l]) => `<option value="${k}"${S.rapLen === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <label class="sw" style="color:#a9abb2;font-size:14px"><input type="checkbox" id="rCaps"${S.caps ? ' checked' : ''}> Mayúsculas</label>
-      <label class="sw" style="color:#a9abb2;font-size:14px"><input type="checkbox" id="rPunct"${S.punct ? ' checked' : ''}> Signos</label></div>
+      <label class="sw" style="color:var(--b-mute);font-size:14px"><input type="checkbox" id="rCaps"${S.caps ? ' checked' : ''}> Mayúsculas</label>
+      <label class="sw" style="color:var(--b-mute);font-size:14px"><input type="checkbox" id="rPunct"${S.punct ? ' checked' : ''}> Signos</label></div>
       <div id="rEsc"></div></div></section>`;
     enlazarPestanas(main);
     let esc, ultimas = null;
@@ -131,7 +131,7 @@
     const partes = () => A.get('mistextos', '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
     main.innerHTML = `<section class="band oscuro"><div class="wrap">${cabecera('mistextos')}
       <div class="grid2"><div><h3>Tus textos</h3><div class="lista-textos" id="mLista" style="grid-template-columns:1fr"></div></div>
-      <div class="f"><label for="mTa" style="color:#a9abb2">Pega aquí apuntes, definiciones o lo que quieras practicar. Separa cada texto con una línea en blanco.</label><textarea id="mTa" style="min-height:260px;background:#1c1f26;border-color:#2a2d35;color:#f2f1ed"></textarea><p class="note" style="color:#a9abb2">Se guarda solo, en tu perfil. Practicar con tus apuntes es una forma de repasar mientras ganas velocidad.</p></div></div>
+      <div class="f"><label for="mTa" style="color:var(--b-mute)">Pega aquí apuntes, definiciones o lo que quieras practicar. Separa cada texto con una línea en blanco.</label><textarea id="mTa" style="min-height:260px;background:var(--b-card);border-color:var(--b-line);color:var(--b-ink)"></textarea><p class="note" style="color:#a9abb2">Se guarda solo, en tu perfil. Practicar con tus apuntes es una forma de repasar mientras ganas velocidad.</p></div></div>
       </div></section><section class="band stage pegado" id="mSesWrap" hidden><div class="wrap" id="mSes"></div></section>`;
     enlazarPestanas(main);
     const ta = U.$('#mTa', main); ta.value = A.get('mistextos', '');

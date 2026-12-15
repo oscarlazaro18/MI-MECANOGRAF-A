@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f4f3ef">
+<script src="js/tema.js"></script>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/teclado.css">
@@ -24,10 +26,11 @@
     </a>
     <div class="today">
       <div class="hoy" id="hoyBox" hidden>
-        <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="#2c2f37"/><circle id="ringv" cx="32" cy="32" r="27" stroke="var(--acc)" stroke-linecap="round" stroke-dasharray="0 170" transform="rotate(-90 32 32)"/></svg>
+        <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="var(--b-line2)"/><circle id="ringv" cx="32" cy="32" r="27" stroke="var(--acc)" stroke-linecap="round" stroke-dasharray="0 170" transform="rotate(-90 32 32)"/></svg>
         <div><b id="todayMin">0 min</b><span id="todayLbl">objetivo de hoy</span></div>
       </div>
       <div class="streak"><b id="streak">0 días</b><span>racha</span></div>
+      <button class="tema-btn" id="temaBtn" type="button" aria-pressed="false"><svg class="tema-ico" viewBox="0 0 24 24" aria-hidden="true"><g class="sol"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g><path class="luna" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><span class="tema-lbl">Claro</span></button>
       <button class="perfil-btn" id="perfilBtn" aria-haspopup="true" aria-expanded="false"><span class="avatar" id="avatar">?</span><span class="pnom" id="pnom">Perfil</span></button>
       <div class="menu-perfiles" id="menuPerfiles" hidden></div>
     </div>

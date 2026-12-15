@@ -43,6 +43,16 @@ Al escribir solo se veía el teclado y no entero. Ahora:
 - Probado con Chromium a 1920×1080, 1366×768, 1280×720, 1024×768, 768×1024 y 390×844, en Práctica, ejercicios rápidos, lecciones y minijuegos.
 - Archivos: `js/teclado.js` (bloque «Encaje en pantalla»), `css/teclado.css`, `js/manos.js`, `js/app.js` (escenario), `js/motor.js` (una línea), `js/vistas/iniciacion.js`, `js/vistas/juegos.js`. Para quitarlo: revertir su commit, o pasar `encajar: false` a `MECA.Teclado`.
 
+### Modo claro y oscuro con un botón (15/12/2026)
+Antes solo se cambiaba en Perfil y ajustes, y en modo claro casi todo seguía oscuro (cabecera, menú, zona de escribir, teclado, Iniciación, Historias, minijuegos…). Ahora:
+- Botón sol/luna en la cabecera, en todas las pantallas (en móvil solo el icono). Un clic alterna claro ↔ oscuro y se recuerda en el navegador y en el perfil.
+- «Automático (como el sistema)» sigue en Perfil y ajustes; es lo que hay por defecto y cambia solo si el sistema pasa de claro a oscuro.
+- Toda la web sigue el modo: cabecera, menú, bandas, zona de escribir, resultados, teclado (teclas claras con los colores por dedo), manos, mapa de fallos, gráficas, lecciones, historias y minijuegos. Las escenas de agua de los juegos y el pulpo mantienen sus colores en los dos modos.
+- Sin destello al cargar: el modo se aplica en `<head>` antes de pintar. Ya no se usa `light-dark()` en el CSS, así que también va en navegadores antiguos (iPhone con iOS anterior a 17.5).
+- Un perfil nuevo hereda el modo elegido en el navegador.
+- Probado con Chromium a 1280×800 y 390×800 en claro y oscuro: todas las vistas, los 6 minijuegos, escribir con errores, historias, Fallos y Evolución; botón, recarga, cambio del sistema y selector de Perfil.
+- Archivos: `js/tema.js` (nuevo), `css/base.css` (variables `--b-*` de las bandas y `--k-*` del teclado, para claro y oscuro), `css/app.css`, `css/juegos.css`, `css/teclado.css` (colores fijos pasados a variables), `index.html` (botón), `js/app.js`, `js/almacen.js`. Para quitar solo el botón: borrar `#temaBtn` de `index.html`.
+
 Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, rama `gh-pages`). El código está en la raíz del repositorio `oscarlazaro18/MI-MECANOGRAF-A`.
 
 ### Decisiones de Oscar (14/12/2026)

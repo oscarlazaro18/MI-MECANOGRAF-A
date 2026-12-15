@@ -10,7 +10,14 @@
   function aplicarAjustes() {
     const S = A.ajustes(), r = document.documentElement;
     r.style.setProperty('--acc', S.acc); r.style.setProperty('--size', S.size + 'px');
-    if (S.tema === 'claro') r.dataset.theme = 'light'; else if (S.tema === 'oscuro') r.dataset.theme = 'dark'; else delete r.dataset.theme;
+    /* Modo claro/oscuro (js/tema.js): manda el ajuste del perfil activo; sin perfil, el del navegador */
+    if (window.MecaTema) { if (A.activo()) MecaTema.guardar(S.tema); else MecaTema.aplicar(); }
+  }
+  function alternarTema() {
+    const pref = MecaTema.alternar();
+    if (A.activo()) { const S = A.ajustes(); S.tema = pref; A.guardarAjustes(S); }
+    const sel = document.getElementById('sTema'); if (sel) sel.value = pref;
+    U.aviso(`Modo ${pref}. Para que siga al sistema, elige «Automático» en Perfil y ajustes.`);
   }
   MECA.aplicarAjustes = aplicarAjustes;
 
@@ -90,6 +97,7 @@
     A.migrarV1();
     aplicarAjustes();
     $('#perfilBtn').onclick = e => { e.stopPropagation(); menuPerfiles(); };
+    $('#temaBtn').onclick = alternarTema;
     document.addEventListener('click', e => {
       if (!$('#menuPerfiles').hidden && !e.target.closest('#menuPerfiles')) menuPerfiles(false);
       if (!$('#aprMenu').hidden && !e.target.closest('.desp')) { $('#aprMenu').hidden = true; $('#aprBtn').setAttribute('aria-expanded', 'false'); }

@@ -36,7 +36,7 @@
       p.lista.push({ id, nombre: nombre || 'Sin nombre', creado: Date.now(), color });
       p.activo = id;
       A.guardarPerfiles(p);
-      A.set('ajustes', Object.assign({}, AJUSTES_DEF, extra.ajustes || {}), id);
+      A.set('ajustes', Object.assign({}, AJUSTES_DEF, { tema: window.MecaTema ? MecaTema.pref : 'auto' }, extra.ajustes || {}), id);
       A.set('gustos', extra.gustos || [], id);
       return id;
     },

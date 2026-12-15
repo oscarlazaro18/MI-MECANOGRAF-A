@@ -23,7 +23,7 @@
         <div class="vista-hd"><div><h1>Modo examen</h1><p>Una prueba cronometrada para medirte: texto nuevo de tus temas, sin pausa. El resultado se guarda en tu historial como examen.</p></div></div>
         <div id="xConf">
           <div class="controles"><span class="lbl">Duración:</span><div class="chips" id="xDur">${durs.map(d => `<button class="chip" data-d="${d}" aria-pressed="${dur === d}">${d} min</button>`).join('')}</div>
-          <span class="sep"></span><label class="sw" style="color:#a9abb2"><input type="checkbox" id="xBack"${sinRetroceso ? ' checked' : ''}> Sin retroceso (no se puede borrar)</label></div>
+          <span class="sep"></span><label class="sw" style="color:var(--b-mute)"><input type="checkbox" id="xBack"${sinRetroceso ? ' checked' : ''}> Sin retroceso (no se puede borrar)</label></div>
           <div class="controles"><span class="lbl">Temas:</span><div class="chips" id="xTemas">${VU().chipsTemas(temas)}</div></div>
           <div class="acts" style="margin:4px 0 20px"><button class="btn" id="xGo">Empezar examen</button></div>
         </div>
