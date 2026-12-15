@@ -6,7 +6,7 @@
   J.info = J.info || {};
   J.info.carriles = J.info.carriles || { nombre: 'Carriles', icono: '🛤️', ayuda: 'Teclea la letra de la fila de abajo. ¡Sin mirar el teclado!', fin: 'Carriles completados', min: 1 };
   J.info.escalada = J.info.escalada || { nombre: 'Escalada', icono: '🧗', ayuda: 'Ayuda a tu pulpo a subir: teclea las 3 letras de la roca iluminada para saltar.', fin: '¡Has llegado a la cima!', min: 2 };
-  const ORDEN = ['burbujas', 'cangrejos', 'pesca', 'memoria', 'eco', 'ritmo', 'sprint', 'carriles', 'escalada'];
+  const ORDEN = ['rocas', 'burbujas', 'cangrejos', 'pesca', 'memoria', 'eco', 'ritmo', 'sprint', 'carriles', 'escalada'];
 
   const CONJ = {
     aprendidas: { t: 'Lo que ya he aprendido', letras: () => { const L = MECA.iniciacion ? MECA.iniciacion.lista() : []; const pr = MECA.progreso.get().lecciones; let s = ''; L.forEach(l => { if (pr[l.id]) s += l.nuevas; }); s = [...new Set([...s.toLowerCase()].filter(c => /[a-zñ]/.test(c)))].join(''); return s.length >= 2 ? s : 'asdfjklñ'; } },

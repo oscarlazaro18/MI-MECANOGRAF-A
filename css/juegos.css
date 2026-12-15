@@ -198,3 +198,34 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .cg-hueco.escapa .cg-cangrejo{bottom:-90px;background:#8a8d95;border-color:#6f727b}
 .cg-msg{text-align:center;margin:8px 0 0}
 @media(max-width:600px){.cg-playa{gap:8px;padding:12px;min-height:220px}.cg-hueco{height:96px}.cg-cangrejo{width:66px;height:58px}.cg-cangrejo b{font-size:24px}}
+
+/* Salta rocas (js/juegos/rocas.js) */
+.sr-mar{position:relative;height:230px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,var(--mar-b) 0%,var(--mar-b) 45%,var(--mar-a) 45%,color-mix(in srgb,var(--mar-a) 70%,#2d6cf0) 100%);margin-top:10px}
+.sr-cielo{position:absolute;right:8%;top:14px;width:46px;height:46px;border-radius:50%;background:#f4c24f;opacity:.85}
+.sr-olas{position:absolute;left:0;right:0;top:43%;height:16px;background:radial-gradient(circle at 10px -2px,transparent 10px,var(--mar-a) 11px) 0 0/20px 16px repeat-x;animation:olas 1.2s linear infinite}
+@keyframes olas{to{background-position:-20px 0}}
+.sr-pulpo{position:absolute;left:12%;bottom:26px;width:84px;transform:translateX(-50%);z-index:2}
+.sr-pulpo .pulpo{width:84px;height:auto}
+.sr-pulpo.salta{animation:srsalta .62s cubic-bezier(.3,.7,.4,1)}
+@keyframes srsalta{0%{transform:translate(-50%,0)}45%{transform:translate(-50%,-110px) rotate(-8deg)}100%{transform:translate(-50%,0)}}
+.sr-pulpo.choca{animation:srchoca .5s}
+@keyframes srchoca{20%,60%{transform:translateX(-58%) rotate(-10deg)}40%,80%{transform:translateX(-42%) rotate(10deg)}}
+.sr-capa{position:absolute;inset:0}
+.sr-roca{position:absolute;bottom:18px;width:0;z-index:1}
+.sr-piedra{position:absolute;bottom:0;left:-34px;width:68px;height:52px;border-radius:46% 54% 30% 30%/70% 64% 20% 20%;background:#7d7f87;box-shadow:inset -8px -6px 0 #62646b}
+.sr-w{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);font:600 20px 'JetBrains Mono',monospace;background:var(--b-card);color:var(--b-ink);border:1px solid var(--b-line2);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.sr-w i{font-style:normal}
+.sr-w i.ok{color:var(--t-ok);text-decoration:underline;text-decoration-thickness:2px}
+.sr-roca.obj .sr-w{border:2px solid var(--acc)}
+.sr-roca.hecha .sr-w{opacity:.45}
+.sr-roca.hecha .sr-w::after{content:' ✓'}
+.sr-roca.choque .sr-piedra{background:#a03a2d}
+.sr-roca.choque .sr-w{text-decoration:line-through;opacity:.5}
+.sr-palabra{min-height:58px;margin-top:12px;text-align:center;font:600 40px/1.3 var(--t-font,'JetBrains Mono',monospace);letter-spacing:.08em}
+.sr-palabra span{display:inline-block;padding:0 2px;border-radius:6px;color:var(--t-pend,var(--mute))}
+.sr-palabra span.ok{color:var(--t-ok);background:var(--t-ok-bg)}
+.sr-palabra span.cur{color:var(--t-cur,var(--acc));text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.15em}
+.sr-palabra.mal{animation:shake .25s}
+.sr-msg{text-align:center;min-height:24px}
+@media(max-width:600px){.sr-mar{height:190px}.sr-pulpo,.sr-pulpo .pulpo{width:64px}.sr-palabra{font-size:30px}.sr-w{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.sr-olas{animation:none}}
