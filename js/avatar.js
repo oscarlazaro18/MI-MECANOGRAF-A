@@ -21,6 +21,9 @@
       visera: () => `<path d="M44 40 Q100 22 156 40 L156 52 Q100 36 44 52 Z" fill="#fff"/><path d="M118 46 C150 40 182 46 188 56 C164 60 138 58 118 52 Z" fill="#4fb3e8"/>`,
       flor: () => `<path d="M42 56 C46 6 154 6 158 56" fill="none" stroke="#e85d75" stroke-width="6"/><g transform="translate(140 22)">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-11" rx="7" ry="11" fill="#fff" transform="rotate(${a})"/>`).join('')}<circle r="7" fill="#f4c24f"/></g>`,
       cocinero: () => `<rect x="58" y="22" width="84" height="22" rx="4" fill="#fff"/><circle cx="72" cy="12" r="18" fill="#fff"/><circle cx="100" cy="2" r="22" fill="#fff"/><circle cx="128" cy="12" r="18" fill="#fff"/><path d="M58 38 h84" stroke="#ddd" stroke-width="3"/>`,
+      marinero: () => `<path d="M52 46 C56 14 144 14 148 46 Z" fill="#fbfaf6"/><rect x="48" y="40" width="104" height="12" rx="6" fill="#2d5fb8"/><path d="M146 46 l16 10 l-4 -14 Z" fill="#2d5fb8"/><circle cx="100" cy="16" r="6" fill="#e85d75"/>`,
+      pirata: () => `<path d="M34 50 Q100 -16 166 50 Q100 30 34 50 Z" fill="#26282f"/><path d="M40 48 Q100 32 160 48" fill="none" stroke="#f4c24f" stroke-width="4"/><circle cx="100" cy="22" r="8" fill="#fbfaf6"/><path d="M93 32 l14 6 M107 32 l-14 6" stroke="#fbfaf6" stroke-width="3"/>`,
+      coral: () => `<g fill="#f0607a">${[[64, 40, -18], [82, 30, -8], [100, 24, 0], [118, 30, 8], [136, 40, 18]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-4" y="-22" width="8" height="26" rx="4"/><rect x="-14" y="-16" width="7" height="14" rx="3.5"/><rect x="7" y="-12" width="7" height="12" rx="3.5"/></g>`).join('')}</g><path d="M56 46 Q100 30 144 46" fill="none" stroke="#c94770" stroke-width="7" stroke-linecap="round"/>`,
       corona: () => `<path d="M60 36 L66 -2 L84 20 L100 -10 L116 20 L134 -2 L140 36 Z" fill="#f4c24f" stroke="#c99420" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="22" r="6" fill="#e85d75"/><circle cx="78" cy="26" r="4" fill="#4fb3e8"/><circle cx="122" cy="26" r="4" fill="#7bd389"/>`
     },
     gafas: {
@@ -28,6 +31,8 @@
       sol: () => `<g><rect x="60" y="70" width="36" height="26" rx="10" fill="#1c1f26" opacity=".9"/><rect x="104" y="70" width="36" height="26" rx="10" fill="#1c1f26" opacity=".9"/><path d="M96 78 h8 M60 76 l-16 -4 M140 76 l16 -4" stroke="#1c1f26" stroke-width="4"/><path d="M66 76 l8 -2" stroke="#fff" stroke-width="3" opacity=".6"/></g>`,
       corazon: () => `<g fill="#e85d75" opacity=".9">${[80, 120].map(x => `<path d="M${x} 98 C${x - 26} 82 ${x - 16} 64 ${x} 74 C${x + 16} 64 ${x + 26} 82 ${x} 98 Z"/>`).join('')}</g><path d="M96 80 h8" stroke="#e85d75" stroke-width="4"/>`,
       bucear: () => `<path d="M40 80 h120" stroke="#2b2e36" stroke-width="7"/><rect x="58" y="64" width="84" height="38" rx="16" fill="#9fe0f5" fill-opacity=".45" stroke="#f0532d" stroke-width="6"/>`,
+      aviador: () => `<path d="M40 78 h120" stroke="#7a5a32" stroke-width="7"/><g fill="#9fd3f0" fill-opacity=".55" stroke="#c99420" stroke-width="5"><circle cx="80" cy="82" r="16"/><circle cx="120" cy="82" r="16"/></g><path d="M74 76 l6 -3 M114 76 l6 -3" stroke="#fff" stroke-width="3"/>`,
+      estrellas: () => `${[80, 120].map(x => `<path d="M${x} 64 l5.5 11 l12 1.5 l-9 8.5 l2.5 12 l-11 -6 l-11 6 l2.5 -12 l-9 -8.5 l12 -1.5 Z" fill="#f4c24f" fill-opacity=".85" stroke="#d6246e" stroke-width="3" stroke-linejoin="round"/>`).join('')}<path d="M96 82 h8" stroke="#d6246e" stroke-width="4"/>`,
       monoculo: () => `<circle cx="120" cy="83" r="17" fill="none" stroke="#c99420" stroke-width="4"/><path d="M134 94 C140 120 130 130 124 140" fill="none" stroke="#c99420" stroke-width="2"/>`
     },
     cuello: {
@@ -37,6 +42,9 @@
       medalla: () => `<path d="M84 116 L100 140 L116 116" fill="none" stroke="#2d6cf0" stroke-width="7"/><circle cx="100" cy="146" r="11" fill="#f4c24f" stroke="#c99420" stroke-width="3"/><path d="M100 140 l2 5 h5 l-4 3 l2 5 l-5 -3 l-5 3 l2 -5 l-4 -3 h5 Z" fill="#c99420"/>`,
       perlas: () => `<g fill="#fbf8f0" stroke="#d9d3c3" stroke-width="1">${Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (0.15 + 0.7 * i / 10); return `<circle cx="${(100 - 46 * Math.cos(a)).toFixed(1)}" cy="${(110 + 18 * Math.sin(a)).toFixed(1)}" r="5"/>`; }).join('')}</g>`,
       estrella: () => `<path d="M100 118 l5 11 l12 1 l-9 8 l3 12 l-11 -6 l-11 6 l3 -12 l-9 -8 l12 -1 Z" fill="#f2789a" stroke="#c94770" stroke-width="2" stroke-linejoin="round"/><circle cx="97" cy="133" r="1.6" fill="#fff"/><circle cx="104" cy="131" r="1.6" fill="#fff"/>`,
+      caracola: () => `<path d="M70 114 Q100 132 130 114" fill="none" stroke="#7a5a32" stroke-width="3"/><path d="M100 128 C88 130 86 146 100 152 C114 146 112 130 100 128 Z" fill="#f6d7b8" stroke="#d29b6a" stroke-width="2"/><path d="M100 131 v18 M94 134 l3 14 M106 134 l-3 14" stroke="#d29b6a" stroke-width="1.5"/>`,
+      ancla: () => `<path d="M76 114 Q100 130 124 114" fill="none" stroke="#c99420" stroke-width="3"/><g fill="none" stroke="#e8b730" stroke-width="4" stroke-linecap="round"><circle cx="100" cy="130" r="4"/><path d="M100 134 v20 M92 140 h16 M88 148 q12 10 24 0"/></g>`,
+      salvavidas: () => `<ellipse cx="100" cy="128" rx="44" ry="14" fill="none" stroke="#fbfaf6" stroke-width="12"/><ellipse cx="100" cy="128" rx="44" ry="14" fill="none" stroke="#f0532d" stroke-width="12" stroke-dasharray="17 26"/>`,
       cohete: () => `<g transform="translate(100 130) rotate(-30)"><path d="M0 -16 C8 -8 8 6 5 12 h-10 C-8 6 -8 -8 0 -16 Z" fill="#f4f1ea"/><circle cy="-3" r="3.5" fill="#4fb3e8"/><path d="M-5 12 l-6 6 l2 -10 M5 12 l6 6 l-2 -10" fill="#f0532d"/><path d="M-3 13 l3 8 l3 -8" fill="#f4c24f"/></g>`
     }
   };
@@ -99,6 +107,14 @@
   function todos() { const c = cfg(); return Object.keys(TIPOS).flatMap(t => (c[t] || []).map(o => Object.assign({ tipo: t }, o))); }
   const clave = o => o.tipo + ':' + o.id;
 
+  /* ---------- premios de racha ---------- */
+  const deRacha = () => todos().filter(o => o.req && o.req.racha).sort((a, b) => a.req.racha - b.req.racha);
+  function infoRacha(h) {
+    const actual = MECA.estad ? MECA.estad.racha() : 0, mejor = h.racha;
+    const sig = deRacha().find(o => o.req.racha > mejor);
+    return { actual, mejor, sig, falta: sig ? sig.req.racha - Math.max(actual, 0) : 0 };
+  }
+
   function estado() {
     const h = hechos(), xp = xpDe(h), nv = nivelDe(xp);
     const guard = Object.assign({ color: 'naranja', gorros: null, gafas: null, cuello: null, desbloq: [], nivelVisto: 1 }, A.get('avatar', {}));
@@ -118,7 +134,10 @@
     if (primeraVez) return; /* al estrenar la función no se avisa de lo ya conseguido */
     const msgs = [];
     if (subio) msgs.push(`¡Subes al nivel ${nv.n}! ${nv.titulo ? '(' + nv.titulo + ')' : ''}`);
-    if (nuevos.length) msgs.push(`Nuevo para tu pulpo: ${nuevos.map(o => o.nombre).join(', ')}. Pruébalo en Perfil › Tu pulpo.`);
+    const rach = nuevos.filter(o => o.req.racha), otros = nuevos.filter(o => !o.req.racha);
+    if (rach.length) msgs.push(`🔥 ¡Premio de racha! Octavio gana: ${rach.map(o => o.nombre).join(', ')}.`);
+    if (otros.length) msgs.push(`Nuevo para tu pulpo: ${otros.map(o => o.nombre).join(', ')}.`);
+    if (nuevos.length) msgs.push('Pruébalo en Perfil › Tu pulpo.');
     if (msgs.length) { U.aviso(msgs.join(' ')); MECA.sonido && MECA.sonido.pulpo && MECA.sonido.pulpo(subio ? 'nivel' : 'regalo'); }
   }
 
@@ -141,6 +160,11 @@
     A.set('avatar', g);
   }
 
+  function lineaRacha(h) {
+    const r = infoRacha(h); if (!r.sig) return '';
+    return `<small class="mp-racha">🔥 ${r.actual ? `Racha: ${r.actual} ${r.actual === 1 ? 'día' : 'días'}` : 'Practica hoy para empezar racha'} · ${U.esc(r.sig.nombre)} a los ${r.sig.req.racha} ${r.sig.req.racha === 1 ? 'día' : 'días'}</small>`;
+  }
+
   /* Tarjeta para Inicio y Bienvenida: pulpo, nombre, nivel y barra de XP */
   function tarjeta(nombre) {
     const { nv } = estado();
@@ -149,7 +173,7 @@
     return `<div class="mi-pulpo">${dib}<div class="mp-info"><b class="mp-nombre">${U.esc(nombre)}</b>
       <span class="mp-nivel">Nivel ${nv.n}${nv.titulo ? ' · ' + U.esc(nv.titulo) : ''}</span>
       <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(nv.pct * 100)}" aria-label="Experiencia hacia el siguiente nivel"><i style="width:${(nv.pct * 100).toFixed(1)}%"></i></div>
-      <small class="mute">${U.num(nv.xp, 0)} XP · faltan ${U.num(nv.falta, 0)} para el nivel ${nv.n + 1}</small>${M && M.activa() ? M.necesidadesHtml(est) : ''}</div></div>`;
+      <small class="mute">${U.num(nv.xp, 0)} XP · faltan ${U.num(nv.falta, 0)} para el nivel ${nv.n + 1}</small>${lineaRacha(estado().h)}${M && M.activa() ? M.necesidadesHtml(est) : ''}</div></div>`;
   }
 
   /* Sección «Tu pulpo» del perfil: vista previa, experiencia y armario */
@@ -157,20 +181,25 @@
     function pintar() {
       const { h, nv, guard, libres } = estado();
       const c = cfg();
-      const fila = tipo => `<h4>${TIPOS[tipo]}${tipo === 'colores' ? '' : ' <small class="mute">(pulsa otra vez para quitarlo)</small>'}</h4><div class="armario">${(c[tipo] || []).map(o => {
+      const boton = (o, tipo) => {
         const ok = libres.has(tipo + ':' + o.id); const puesto = tipo === 'colores' ? guard.color === o.id : guard[tipo] === o.id;
         const req = o.req ? Object.entries(o.req)[0] : null;
         const prev = tipo === 'colores' ? `<span class="muestra" style="background:${o.cab}"></span>`
           : `<svg viewBox="${tipo === 'gorros' ? '30 -40 170 110' : tipo === 'gafas' ? '36 56 128 56' : '40 100 120 70'}" class="mini-obj">${DIBUJO[tipo][o.id] ? DIBUJO[tipo][o.id]('#f0532d') : ''}</svg>`;
         return `<button class="obj${puesto ? ' puesto' : ''}" ${ok ? '' : 'disabled'} data-t="${tipo}" data-id="${o.id}" aria-pressed="${puesto}" title="${ok ? U.esc(o.nombre) : U.esc(REQ_TXT[req[0]](req[1]))}">${prev}<span>${U.esc(o.nombre)}</span>${ok ? '' : `<small>🔒 ${U.esc(REQ_TXT[req[0]](req[1]))}</small>`}</button>`;
-      }).join('')}</div>`;
+      };
+      const fila = tipo => `<h4>${TIPOS[tipo]}${tipo === 'colores' ? '' : ' <small class="mute">(pulsa otra vez para quitarlo)</small>'}</h4><div class="armario">${(c[tipo] || []).map(o => boton(o, tipo)).join('')}</div>`;
+      const ri = infoRacha(h);
+      const racha = `<h4>🔥 Premios de racha <small class="mute">(un accesorio nuevo por cada meta de días seguidos)</small></h4>
+        <p class="mute peq-txt" id="racha-info">Racha actual: ${ri.actual} ${ri.actual === 1 ? 'día' : 'días'} · mejor racha: ${ri.mejor} ${ri.mejor === 1 ? 'día' : 'días'}${ri.sig ? ` · siguiente premio: ${U.esc(ri.sig.nombre)} a los ${ri.sig.req.racha} días` : ' · ¡tienes todos los premios!'}${ri.sig ? '.' : ''} Si la racha se corta, lo ganado no se pierde.</p>
+        <div class="armario armario-racha">${deRacha().map(o => boton(o, o.tipo).replace('<span>', `<b class="dias">${o.req.racha} ${o.req.racha === 1 ? 'día' : 'días'}</b><span>`)).join('')}</div>`;
       cont.innerHTML = `<div class="armario-cab"><div class="armario-prev">${miPulpo({ animo: 'animo' })}</div><div>
         <p class="mp-nivel" style="font-size:20px">Nivel ${nv.n}${nv.titulo ? ' · ' + U.esc(nv.titulo) : ''}</p>
         <div class="xpbar grande"><i style="width:${(nv.pct * 100).toFixed(1)}%"></i></div>
         <p class="mute">${U.num(nv.xp, 0)} XP. Te faltan ${U.num(nv.falta, 0)} XP para el nivel ${nv.n + 1}.</p>
         <p class="mute peq-txt">Ganas experiencia escribiendo (1 XP cada ${(c.xp || {}).cadaCaracteres || 10} letras correctas), terminando lecciones y estrellas, aprobando ejercicios y niveles, descubriendo finales de historias, jugando minijuegos, superando el reto del día y consiguiendo tus objetivos de la semana y del mes.</p>
         <p class="mute peq-txt">Llevas ${h.lecciones} ${h.lecciones === 1 ? "lección" : "lecciones"}, ${h.niveles} ${h.niveles === 1 ? "nivel superado" : "niveles superados"}, ${h.finales} ${h.finales === 1 ? "final" : "finales"}, ${h.partidas} ${h.partidas === 1 ? "partida" : "partidas"}, una racha máxima de ${h.racha} ${h.racha === 1 ? "día" : "días"} y un mejor minuto de ${h.ppm} ppm.</p></div></div>
-        ${Object.keys(TIPOS).map(fila).join('')}`;
+        ${racha}${Object.keys(TIPOS).map(fila).join('')}`;
       cont.querySelectorAll('.obj:not([disabled])').forEach(b => b.onclick = () => { equipar(b.dataset.t, b.dataset.id); pintar(); MECA.refrescarCabecera && MECA.refrescarCabecera(); });
     }
     pintar();
@@ -186,5 +215,5 @@
     return { record: Math.max(rec, puntos), nuevo: nuevo && rec > 0, anterior: rec };
   }
 
-  MECA.avatar = { estado, nivelDe, comprobar, miPulpo, opciones, tarjeta, armario, equipar, partida, DIBUJO };
+  MECA.avatar = { estado, deRacha, infoRacha, nivelDe, comprobar, miPulpo, opciones, tarjeta, armario, equipar, partida, DIBUJO };
 })();

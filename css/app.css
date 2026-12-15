@@ -604,3 +604,6 @@ dialog.repeticion .live .reini,dialog.repeticion .live .concentra-btn{display:no
 .demo-sub{font-size:18px;min-height:3em}
 .demo-botones{margin-top:14px;flex-wrap:wrap}
 @media print{#cabecera,footer,.no-imprimir{display:none!important}.informe{color:#000;background:#fff}}
+/* Premios de racha (js/avatar.js) */
+.mp-racha{display:block;margin-top:4px;font-size:13px;color:var(--acc)}
+.armario-racha .obj .dias{display:block;font-size:12px;color:var(--acc);margin-bottom:2px}

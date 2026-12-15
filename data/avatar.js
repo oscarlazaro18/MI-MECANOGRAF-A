@@ -6,7 +6,8 @@
      estrellas3: N   → sacar 3 estrellas en N lecciones
      niveles: N      → superar N niveles de Intermedio o Avanzado
      finales: N      → descubrir N finales de Historias
-     racha: N        → llegar a una racha de N días seguidos
+     racha: N        → llegar a una racha de N días seguidos (la mejor racha cuenta: si se corta no se pierde)
+                       Los objetos con racha salen también juntos en «Premios de racha».
      ppm: N          → una sesión de al menos 1 minuto a N ppm con un 90% de precisión o más
      juegos: N       → jugar N partidas en la sala de minijuegos
      retos: N        → superar N retos del día
@@ -43,14 +44,20 @@ MECA.registrar('config', 'avatar', {
       { id: 'visera', nombre: 'Visera deportiva', req: { niveles: 2 } },
       { id: 'flor', nombre: 'Diadema con flor', req: { estrellas3: 5 } },
       { id: 'cocinero', nombre: 'Gorro de cocinero', req: { juegos: 15 } },
-      { id: 'corona', nombre: 'Corona', req: { nivel: 20 } }
+      { id: 'corona', nombre: 'Corona', req: { nivel: 20 } },
+      /* Premios de racha (se ven juntos en Perfil › Tu pulpo › Premios de racha) */
+      { id: 'marinero', nombre: 'Gorro de marinero', req: { racha: 3 } },
+      { id: 'pirata', nombre: 'Sombrero pirata', req: { racha: 10 } },
+      { id: 'coral', nombre: 'Corona de coral', req: { racha: 30 } }
     ],
     gafas: [
       { id: 'redondas', nombre: 'Gafas redondas', req: { nivel: 4 } },
       { id: 'sol', nombre: 'Gafas de sol', req: { nivel: 9 } },
       { id: 'corazon', nombre: 'Gafas de corazón', req: { juegos: 5 } },
       { id: 'bucear', nombre: 'Gafas de bucear', req: { nivel: 14 } },
-      { id: 'monoculo', nombre: 'Monóculo', req: { ppm: 40 } }
+      { id: 'monoculo', nombre: 'Monóculo', req: { ppm: 40 } },
+      { id: 'aviador', nombre: 'Gafas de aviador', req: { racha: 5 } },
+      { id: 'estrellas', nombre: 'Gafas de estrella', req: { racha: 14 } }
     ],
     cuello: [
       { id: 'panuelo', nombre: 'Pañuelo', req: { nivel: 2 } },
@@ -59,7 +66,10 @@ MECA.registrar('config', 'avatar', {
       { id: 'medalla', nombre: 'Medalla', req: { estrellas3: 10 } },
       { id: 'perlas', nombre: 'Collar de perlas', req: { nivel: 11 } },
       { id: 'estrella', nombre: 'Estrella de mar', req: { retos: 5 } },
-      { id: 'cohete', nombre: 'Insignia de cohete', req: { ppm: 60 } }
+      { id: 'cohete', nombre: 'Insignia de cohete', req: { ppm: 60 } },
+      { id: 'caracola', nombre: 'Collar de caracola', req: { racha: 1 } },
+      { id: 'ancla', nombre: 'Ancla dorada', req: { racha: 7 } },
+      { id: 'salvavidas', nombre: 'Salvavidas', req: { racha: 21 } }
     ]
   }
 });

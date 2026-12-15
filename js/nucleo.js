@@ -65,6 +65,9 @@ MECA.registrar = function (tipo, id, valor) {
   U.aviso = (msg) => {
     let el = document.getElementById('toast');
     if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.textContent = msg; el.classList.add('on'); clearTimeout(U.aviso.t); U.aviso.t = setTimeout(() => el.classList.remove('on'), 3200);
+    /* si ya hay un aviso a la vista, este espera su turno (cola corta) en vez de taparlo */
+    if (el.classList.contains('on')) { const c = U.aviso.cola = U.aviso.cola || []; if (c.length < 4 && !c.includes(msg) && el.textContent !== msg) c.push(msg); return; }
+    el.textContent = msg; el.classList.add('on'); clearTimeout(U.aviso.t);
+    U.aviso.t = setTimeout(() => { el.classList.remove('on'); const sig = (U.aviso.cola || []).shift(); if (sig) setTimeout(() => U.aviso(sig), 300); }, 3200);
   };
 })(MECA.util);

@@ -583,3 +583,13 @@ Sin O03 (otros teclados), por decisión de Oscar: se mantiene solo el teclado es
 **Claves nuevas por perfil:** `libros`, `biblioteca`, `cursosPropios` (en exportar); progreso: `unaMano`, `micro.tildes`, `cursosPropios`. Las 26 lecciones y sus estrellas no cambian.
 
 **Cómo revertir:** revertir los commits de la fase 3 (uno por incremento).
+
+## 14. Nombre «Octavio» y premios de racha · 15/12/2026
+
+| Cambio | Dónde | Cómo revertir |
+|---|---|---|
+| Nombre visible de la web: **Octavio** (pestaña, cabecera, informe imprimible, autor de citas y del libro propio, nombre del archivo de copia `octavio-….json`) | `index.html`, `js/app.js`, `js/vistas/informe.js`, `js/almacen.js`, `data/citas.js`, `data/libros/faro.js`, README | Revertir el commit «Nombre visible de la web: Octavio». No cambian `meca2.*`, `MECA`, rutas ni el `formato` de las copias (las antiguas se siguen importando). |
+| **Premios de racha**: 8 accesorios originales (SVG) por días seguidos: 1 Collar de caracola, 3 Gorro de marinero, 5 Gafas de aviador, 7 Ancla dorada, 10 Sombrero pirata, 14 Gafas de estrella, 21 Salvavidas, 30 Corona de coral. Fila «🔥 Premios de racha» en Perfil › Tu pulpo (con días, racha actual y mejor), línea de racha y próximo premio en la tarjeta del pulpo (Inicio/Hola) y aviso «¡Premio de racha!» al ganarlo | `data/avatar.js` (req `racha`), `js/avatar.js` (dibujos, `deRacha`, `infoRacha`, armario), `css/app.css` | Revertir el commit «Premios de racha». Usa la mejor racha histórica: si se corta no se pierde nada; lo ganado se guarda en `avatar.desbloq` (sin duplicados). |
+| Los avisos ya no se tapan: si hay uno a la vista, el siguiente espera (cola de 4) | `js/nucleo.js` (`U.aviso`) | Mismo commit. |
+
+**Pruebas:** `NODE_PATH=$(npm root -g) node pruebas/racha.mjs` (9/9). Fases 0-3 siguen en verde (24/24, 17/17, 20/20, 13/13).
