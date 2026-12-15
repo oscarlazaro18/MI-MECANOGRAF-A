@@ -11,7 +11,7 @@ MECA.registrar('config', null, {
     semanasMitadError: 4, // semanas que suele costar reducir el error a la mitad
     maxPpm: 130,          // meta de ppm por encima de esto = poco realista
     sesionesBase: 5,      // sesiones que se promedian para el punto de partida y el nivel actual
-    minSesiones: 3,       // sesiones necesarias para poder crear una meta
+    minSesiones: 2,       // sesiones necesarias para poder crear una meta (las 2 pruebas de nivel bastan)
     diasReajuste: 7       // días por detrás antes de reajustar la curva
   },
   examen: { duraciones: [1, 3, 5] },

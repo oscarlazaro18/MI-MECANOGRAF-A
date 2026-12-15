@@ -72,7 +72,8 @@
   function xpDe(h) {
     const X = Object.assign({ cadaCaracteres: 10, leccion: 25, estrella: 25, ejercicioAprobado: 30, nivelSuperado: 100, final: 60, partida: 8 }, cfg().xp);
     return Math.floor(h.chars / X.cadaCaracteres) + h.lecciones * X.leccion + h.estrellas * X.estrella +
-      h.aprobados * X.ejercicioAprobado + h.niveles * X.nivelSuperado + h.finales * X.final + h.partidas * X.partida + (h.retos || 0) * (MECA.retos ? MECA.retos.XP_RETO : 0);
+      h.aprobados * X.ejercicioAprobado + h.niveles * X.nivelSuperado + h.finales * X.final + h.partidas * X.partida + (h.retos || 0) * (MECA.retos ? MECA.retos.XP_RETO : 0) +
+      (MECA.metas ? MECA.metas.xpGanada() : 0);
   }
   /* XP acumulada para llegar al nivel n (nivel 1 = 0) */
   const umbral = n => cfg().paso * n * (n - 1) / 2;
@@ -165,7 +166,7 @@
         <p class="mp-nivel" style="font-size:20px">Nivel ${nv.n}${nv.titulo ? ' · ' + U.esc(nv.titulo) : ''}</p>
         <div class="xpbar grande"><i style="width:${(nv.pct * 100).toFixed(1)}%"></i></div>
         <p class="mute">${U.num(nv.xp, 0)} XP. Te faltan ${U.num(nv.falta, 0)} XP para el nivel ${nv.n + 1}.</p>
-        <p class="mute peq-txt">Ganas experiencia escribiendo (1 XP cada ${(c.xp || {}).cadaCaracteres || 10} letras correctas), terminando lecciones y estrellas, aprobando ejercicios y niveles, descubriendo finales de historias, jugando minijuegos y superando el reto del día.</p>
+        <p class="mute peq-txt">Ganas experiencia escribiendo (1 XP cada ${(c.xp || {}).cadaCaracteres || 10} letras correctas), terminando lecciones y estrellas, aprobando ejercicios y niveles, descubriendo finales de historias, jugando minijuegos, superando el reto del día y consiguiendo tus objetivos de la semana y del mes.</p>
         <p class="mute peq-txt">Llevas ${h.lecciones} ${h.lecciones === 1 ? "lección" : "lecciones"}, ${h.niveles} ${h.niveles === 1 ? "nivel superado" : "niveles superados"}, ${h.finales} ${h.finales === 1 ? "final" : "finales"}, ${h.partidas} ${h.partidas === 1 ? "partida" : "partidas"}, una racha máxima de ${h.racha} ${h.racha === 1 ? "día" : "días"} y un mejor minuto de ${h.ppm} ppm.</p></div></div>
         ${Object.keys(TIPOS).map(fila).join('')}`;
       cont.querySelectorAll('.obj:not([disabled])').forEach(b => b.onclick = () => { equipar(b.dataset.t, b.dataset.id); pintar(); MECA.refrescarCabecera && MECA.refrescarCabecera(); });

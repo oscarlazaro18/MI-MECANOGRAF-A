@@ -32,10 +32,14 @@
     $('#avatar').style.setProperty('--pc', p?.color || 'var(--acc)');
     $('#pnom').textContent = p ? p.nombre : 'Perfil';
     let objetivoMin = 0, lbl = 'objetivo de hoy';
-    const st = p && MECA.objetivos.get() ? MECA.objetivos.estado(null, ses) : null;
-    if (st && st.minutosDia) { objetivoMin = st.minutosDia; lbl = 'plan de tu meta'; }
+    let mins = MECA.estad.segundosDia(U.hoy(), ses) / 60;
+    if (p && MECA.metas) MECA.metas.comprobar(ses);
+    const sem = p && MECA.metas ? MECA.metas.activa('semana') : null;
+    const st = !sem && p && MECA.objetivos.get() ? MECA.objetivos.estado(null, ses) : null;
+    /* el anillo muestra los minutos del objetivo de la semana; si no hay, el plan con fecha o los minutos diarios */
+    if (sem) { objetivoMin = sem.minutos; lbl = 'esta semana'; mins = MECA.metas.progreso(sem, ses).minutos; }
+    else if (st && st.minutosDia) { objetivoMin = st.minutosDia; lbl = 'plan de tu meta'; }
     else if (S.minutosDia > 0) objetivoMin = S.minutosDia;
-    const mins = MECA.estad.segundosDia(U.hoy(), ses) / 60;
     $('#hoyBox').hidden = !objetivoMin;
     if (objetivoMin) {
       $('#todayMin').textContent = `${Math.floor(mins)} / ${objetivoMin} min`;
@@ -74,6 +78,8 @@
     if (!A.activo() && r !== 'bienvenida') { location.replace('#/bienvenida'); return; }
     /* Con un perfil ya creado, la bienvenida no vuelve a pedir el nombre (salvo «nuevo perfil») */
     if (r === 'bienvenida' && A.activo() && partes[1] !== 'nuevo') { location.replace('#/inicio'); return; }
+    /* perfil nuevo: primero las 2 pruebas de nivel y los objetivos (js/vistas/prueba.js) */
+    if (['inicio', 'hola'].includes(r) && MECA.alta && MECA.alta.pendiente()) { location.replace('#/prueba'); return; }
     const main = $('#app');
     $('#aprMenu').hidden = true; $('#aprBtn').setAttribute('aria-expanded', 'false');
     $('#nav').classList.remove('abierto'); $('#navToggle').setAttribute('aria-expanded', 'false');

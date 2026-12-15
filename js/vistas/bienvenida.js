@@ -43,8 +43,9 @@
         if (!nombre) { const er = U.$('#bErr', main); er.hidden = false; er.textContent = 'Escribe un nombre para tu perfil.'; nom.focus(); return; }
         const sabe = (main.querySelector('input[name=sabe]:checked') || {}).value || null;
         A.crear(nombre, { gustos: MECA.gustosUI.leer(main), ajustes: { sabe } });
+        A.set('alta', { pruebas: 0, metas: false });
         MECA.aplicarAjustes();
-        location.hash = '#/inicio';
+        location.hash = '#/prueba';
       };
       const imp = U.$('#bImp', main);
       if (imp) imp.onchange = async () => {

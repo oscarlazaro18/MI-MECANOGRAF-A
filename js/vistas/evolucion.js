@@ -109,87 +109,187 @@
     U.confirmarDoble(U.$('#oBorrar', cont), () => { O().borrar(); MECA.refrescarCabecera(); panelObjetivo(cont); });
   }
 
+  const PESTANAS = [['', 'Resumen'], ['objetivos', 'Objetivos'], ['uso', 'Uso'], ['graficas', 'Gráficas y datos']];
+  const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const SECC_USO = Object.assign({ juegos: 'Minijuegos' }, SECC);
+  const horas = s => s < 60 ? Math.round(s) + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : `${Math.floor(s / 3600)} h ${U.pad(Math.round(s % 3600 / 60))} min`;
+
+  function cabecera(main, actual) {
+    return `<div class="vista-hd compacta"><div><h1>Tu evolución</h1></div></div>
+      <nav class="pestanas" aria-label="Apartados de Evolución">${PESTANAS.map(([k, t]) => `<a href="#/evolucion${k ? '/' + k : ''}" class="${k === actual ? 'on' : ''}"${k === actual ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  }
+
+  /* ---------- Resumen: lo importante, sin gráficas ---------- */
+  function resumen(cont) {
+    const ses = A.sesiones(), med = E().medibles(ses, 20);
+    const ahora = med.length ? Math.round(U.media(med.slice(-5).map(h => h.ppm))) : null;
+    const antes = med.length >= 4 ? Math.round(U.media(med.slice(0, 2).map(h => h.ppm))) : null;
+    const mejor = med.length ? Math.max(...med.map(h => h.ppm)) : null;
+    const racha = E().racha(ses), uso = MECA.uso ? MECA.uso.total(ses) : ses.reduce((a, h) => a + h.s, 0);
+    const pr = MECA.progreso ? MECA.progreso.get() : { lecciones: {}, historias: {} };
+    const lecs = Object.keys(pr.lecciones || {}).length, finales = Object.values(pr.historias || {}).reduce((a, h) => a + (h.finales || []).length, 0);
+    const partidas = (A.get('juegos', {}) || {}).partidas || 0, metas = MECA.metas ? MECA.metas.leer().logrados.length : 0;
+    let titular = '¡Tu aventura acaba de empezar!', sub = 'Haz una lección, un minijuego o un examen y aquí verás cómo mejoras.';
+    if (ahora !== null && antes !== null && ahora > antes) { titular = `Has pasado de ${antes} a ${ahora} palabras por minuto`; sub = `¡Son ${ahora - antes} más que al principio! Sigue así.`; }
+    else if (ahora !== null) { titular = `Escribes a unas ${ahora} palabras por minuto`; sub = 'Cada día que practicas un poco, este número sube.'; }
+    cont.innerHTML = `<div class="evo-hero">${MECA.avatar ? MECA.avatar.miPulpo({ animo: 'feliz', clase: 'bota' }) : MECA.pulpo({ animo: 'feliz' })}<div><h2>${titular}</h2><p class="mute">${sub}</p></div></div>
+      <div class="logros">
+        <div><span>🔥</span><b>${racha}</b><small>${racha === 1 ? 'día' : 'días'} de racha</small></div>
+        <div><span>⏱️</span><b>${horas(uso)}</b><small>en la web</small></div>
+        <div><span>🏆</span><b>${mejor ?? '–'}</b><small>mejor marca</small></div>
+        <div><span>🎯</span><b>${metas}</b><small>objetivos logrados</small></div>
+        <div><span>🐙</span><b>${lecs}</b><small>lecciones</small></div>
+        <div><span>🎮</span><b>${partidas}</b><small>partidas</small></div>
+        ${finales ? `<div><span>📖</span><b>${finales}</b><small>finales de historias</small></div>` : ''}
+      </div>
+      ${MECA.metas ? `<div class="mt-par">${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}</div>` : ''}
+      <p class="evo-mas"><a href="#/evolucion/uso">Ver cuánto has usado la web cada día →</a> <a href="#/evolucion/graficas">Ver gráficas y datos →</a></p>`;
+  }
+
+  /* ---------- Objetivos: semana y mes, y el plan con fecha de antes (opcional) ---------- */
+  function objetivos(cont, aviso, abrirPlan) {
+    const ses = A.sesiones(), m = MECA.metas.leer();
+    const hay = m.semana || m.mes;
+    cont.innerHTML = `<div class="panel"><h2>Tus objetivos</h2>
+      ${hay ? `<div class="mt-par">${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}</div><div class="acts"><button class="btn alt" id="mtCambiar">Cambiar objetivos</button></div>` : ''}
+      <div id="mtSel"></div>
+      ${m.logrados.length ? `<p class="mute peq-txt">Has conseguido ${m.logrados.length} ${m.logrados.length === 1 ? 'objetivo' : 'objetivos'} 🎉</p>` : ''}</div>
+      <details class="panel plan-fecha"${MECA.objetivos.get() || abrirPlan || aviso ? ' open' : ''}><summary><b>Plan con fecha límite</b> <span class="mute">(opcional, para quien quiera afinar con curvas y semáforo)</span></summary><div id="eObj"></div></details>`;
+    const abrir = () => MECA.metas.selector(U.$('#mtSel', cont), () => objetivos(cont), { cancelar: hay });
+    if (!hay) abrir(); else U.$('#mtCambiar', cont).onclick = () => { U.$('#mtCambiar', cont).hidden = true; MECA.metas.selector(U.$('#mtSel', cont), () => objetivos(cont), { cancelar: true, forzar: false }); };
+    panelObjetivo(U.$('#eObj', cont), aviso);
+    if (abrirPlan) { const b = U.$('#oNueva', cont); if (b) b.click(); }
+  }
+
+  /* ---------- Uso: tiempo en la web por días ---------- */
+  function uso(cont) {
+    const ses = A.sesiones(), dias = MECA.uso ? MECA.uso.dias(ses) : [];
+    const total = dias.reduce((a, d) => a + d.s, 0), hoy = U.hoy(), lun = U.lunes(hoy);
+    const sHoy = (dias.find(d => d.dia === hoy) || { s: 0 }).s;
+    const sSem = dias.filter(d => d.dia >= lun).reduce((a, d) => a + d.s, 0);
+    const sMes = dias.filter(d => d.dia > U.sumarDias(hoy, -30)).reduce((a, d) => a + d.s, 0);
+    const desde = MECA.uso && MECA.uso.desde();
+    /* agrupado por semanas (lunes) */
+    const semanas = {};
+    dias.forEach(d => { const k = U.lunes(d.dia); (semanas[k] = semanas[k] || []).push(d); });
+    const fechaDia = d => { const f = U.deDia(d); return `${DIAS_SEM[f.getDay()]} ${f.getDate()}/${f.getMonth() + 1}`; };
+    cont.innerHTML = `<div class="logros">
+        <div><span>⏱️</span><b>${horas(total)}</b><small>en total</small></div>
+        <div><span>☀️</span><b>${horas(sHoy)}</b><small>hoy</small></div>
+        <div><span>📅</span><b>${horas(sSem)}</b><small>esta semana</small></div>
+        <div><span>🗓️</span><b>${horas(sMes)}</b><small>últimos 30 días</small></div>
+        <div><span>✅</span><b>${dias.length}</b><small>${dias.length === 1 ? 'día' : 'días'} de uso</small></div>
+        <div><span>📊</span><b>${dias.length ? horas(total / dias.length) : '–'}</b><small>de media al día</small></div>
+      </div>
+      <div class="panel"><h3>Últimos 14 días <small>tiempo en la web</small></h3><svg class="g" id="gUso"></svg></div>
+      <div class="panel"><h3>Día a día</h3>
+        ${dias.length ? Object.keys(semanas).sort().reverse().map((k, i) => {
+          const l = semanas[k], st = l.reduce((a, d) => a + d.s, 0);
+          return `<details class="uso-sem"${i === 0 ? ' open' : ''}><summary><b>Semana del ${U.fechaCorta(k)}</b><span>${horas(st)} en ${l.length} ${l.length === 1 ? 'día' : 'días'}</span></summary>
+            <div class="uso-dias">${l.map(d => `<div class="uso-dia"><b>${fechaDia(d.dia)}${d.dia === hoy ? ' (hoy)' : ''}</b><span class="uso-t">${horas(d.s)}${d.estimado ? '*' : ''}</span>
+              <span class="uso-barra">${MECA.metas.barra(d.s / Math.max(...dias.map(x => x.s)))}</span>
+              <span class="uso-det mute">${d.sesiones ? `${horas(d.escribiendo)} escribiendo · ${Object.entries(d.secciones).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${SECC_USO[k] || k} ${horas(v)}`).join(' · ')}` : 'Mirando la web'}</span></div>`).join('')}</div></details>`;
+        }).join('') : '<p class="empty">Aún no hay uso registrado. ¡Ponte a escribir!</p>'}
+        <p class="note">El tiempo en la web cuenta mientras la tienes abierta y la estás usando (si pasas 2 minutos sin tocar nada, deja de contar).${dias.some(d => d.estimado) ? ` *Los días anteriores al ${desde ? U.fechaCorta(desde) : 'inicio de este registro'} se calculan con el tiempo que pasaste escribiendo.` : ''}</p></div>`;
+    const dibujar = () => {
+      const svg = U.$('#gUso', cont); if (!svg) return;
+      const mapa = Object.fromEntries(dias.map(d => [d.dia, d.s]));
+      const datos = []; for (let i = 13; i >= 0; i--) { const d = U.sumarDias(hoy, -i); datos.push({ etiqueta: U.fechaCorta(d), valor: (mapa[d] || 0) / 60, t: `${fechaDia(d)}: ${horas(mapa[d] || 0)}` }); }
+      G().barras(svg, { datos, padL: 58, yFmt: v => Math.round(v) + ' min', vacio: 'Sin uso en los últimos 14 días' });
+    };
+    requestAnimationFrame(dibujar);
+  }
+
+  /* ---------- Gráficas y datos (lo de siempre, para quien quiera el detalle) ---------- */
+  function graficas(main) {
+      const ses = A.sesiones();
+    const tot = ses.reduce((a, h) => a + h.s, 0);
+    const ult10 = ses.slice(-10);
+    const med = E().medibles(ses, 1);
+    main.innerHTML = `<p class="mute">Velocidad, precisión, constancia, filas y teclas. Pasa el ratón por las gráficas para ver los valores. Ppm = palabras por minuto (cada 5 letras bien escritas cuentan como una palabra). Precisión = pulsaciones correctas entre pulsaciones totales.</p>
+      <div class="tiles">
+        <div class="tile hi"><b>${med.length ? Math.max(...med.map(h => h.ppm)) : '–'}</b><span>Mejor marca (ppm)</span></div>
+        <div class="tile"><b>${ult10.length ? Math.round(U.media(ult10.map(h => h.ppm))) : '–'}</b><span>Media últimas 10</span></div>
+        <div class="tile"><b>${ult10.length ? U.num(U.media(ult10.map(h => h.prec)), 1) + '%' : '–'}</b><span>Precisión media</span></div>
+        <div class="tile"><b>${U.minutos(tot)}</b><span>Tiempo practicado</span></div>
+        <div class="tile"><b>${ses.length}</b><span>Sesiones</span></div>
+        <div class="tile"><b>${E().racha(ses)}</b><span>Días de racha</span></div>
+      </div>
+      ${ses.length < 2 ? '<p class="alerta">Las gráficas se llenarán a medida que practiques. Empieza por un texto o un examen.</p>' : ''}
+      <div class="grid2">
+        <div class="panel"><h3>Velocidad en el tiempo <small>ppm por sesión</small></h3><div id="lV"></div><svg class="g" id="gV"></svg></div>
+        <div class="panel"><h3>Precisión en el tiempo <small>% por sesión</small></h3><div id="lA"></div><svg class="g" id="gA"></svg></div>
+        <div class="panel"><h3>Constancia por semana <small>minutos practicados</small></h3><svg class="g" id="gC"></svg><p class="note" id="nC"></p></div>
+        <div class="panel"><h3>Textos largos frente a cortos <small>ppm medios</small></h3><svg class="g" id="gL"></svg><p class="note" id="nL"></p></div>
+        <div class="panel"><h3>Mejora por fila <small>% de error por semana</small></h3><div id="lF"></div><svg class="g" id="gF"></svg></div>
+        <div class="panel"><h3>Mejora por tecla <small>% de error: primeras semanas frente a últimas</small></h3><div id="tT"></div></div>
+      </div>
+      <div class="panel" style="margin-top:20px"><h3>Últimas sesiones</h3><div class="tabla" id="tS"></div></div>`;
+
+    const dibujar = () => {
+      if (!U.$('#gV', main)) return;
+      const ult = ses.slice(-80);
+      const idx = (l) => l.map((h, i) => ({ h, i }));
+      const xFmt = v => { const h = ult[Math.round(v)]; return h ? U.fechaCorta(h.t) : ''; };
+      const sPr = idx(ult).filter(({ h }) => h.seccion !== 'examen'), sEx = idx(ult).filter(({ h }) => h.seccion === 'examen');
+      const mk = (l, campo, f) => l.map(({ h, i }) => ({ x: i, y: h[campo], t: `${U.fechaCorta(h.t)} · ${SECC[h.seccion] || h.seccion}: ${f(h[campo])}` }));
+      const seriesV = [{ nombre: 'Práctica y aprendizaje', color: 'var(--acc)', puntos: mk(sPr, 'ppm', v => v + ' ppm') }, { nombre: 'Examen', color: 'var(--serie2)', puntos: mk(sEx, 'ppm', v => v + ' ppm') }].filter(s => s.puntos.length);
+      U.$('#lV', main).innerHTML = seriesV.length > 1 ? G().leyenda(seriesV) : '';
+      G().lineas(U.$('#gV', main), { series: seriesV.length ? seriesV : [{ puntos: [] }], xFmt, vacio: 'Tu gráfica aparecerá tras dos sesiones' });
+      const seriesA = [{ nombre: 'Práctica y aprendizaje', color: 'var(--acc)', puntos: mk(sPr, 'prec', v => U.num(v, 1) + '%') }, { nombre: 'Examen', color: 'var(--serie2)', puntos: mk(sEx, 'prec', v => U.num(v, 1) + '%') }].filter(s => s.puntos.length);
+      U.$('#lA', main).innerHTML = seriesA.length > 1 ? G().leyenda(seriesA) : '';
+      G().lineas(U.$('#gA', main), { series: seriesA.length ? seriesA : [{ puntos: [] }], xFmt, ymax: 100, yFmt: v => Math.round(v) + '%', vacio: 'Tu gráfica aparecerá tras dos sesiones' });
+
+      /* constancia: últimas 12 semanas, incluidas las vacías */
+      const sem = E().porSemana(ses); const mapa = Object.fromEntries(sem.map(w => [w.semana, w]));
+      const lun = U.lunes(U.hoy()); const datosC = [];
+      for (let i = 11; i >= 0; i--) { const k = U.sumarDias(lun, -7 * i); const w = mapa[k]; datosC.push({ etiqueta: U.fechaCorta(k), valor: w ? w.min : 0, t: `Semana del ${U.fechaCorta(k)}: ${w ? Math.round(w.min) : 0} min en ${w ? w.dias : 0} días` }); }
+      G().barras(U.$('#gC', main), { datos: datosC, vacio: 'Aún no hay semanas con práctica' });
+      const estaSem = mapa[lun]; U.$('#nC', main).textContent = estaSem ? `Esta semana: ${Math.round(estaSem.min)} min en ${estaSem.dias} ${estaSem.dias === 1 ? 'día' : 'días'}.` : 'Esta semana aún no has practicado.';
+
+      /* largos frente a cortos */
+      const L = { corto: [], medio: [], largo: [] };
+      E().medibles(ses, 10).forEach(h => L[h.longitud] && L[h.longitud].push(h));
+      G().barras(U.$('#gL', main), { datos: [['corto', 'Cortos'], ['medio', 'Medios'], ['largo', 'Largos']].map(([k, l], i) => ({ etiqueta: l, valor: L[k].length ? U.media(L[k].map(h => h.ppm)) : 0, color: ['var(--acc)', 'var(--serie2)', 'var(--serie3)'][i], t: L[k].length ? `${l}: ${Math.round(U.media(L[k].map(h => h.ppm)))} ppm y ${U.num(U.media(L[k].map(h => h.prec)), 1)}% en ${L[k].length} sesiones` : `${l}: sin sesiones` })), vacio: 'Practica textos de distinta longitud para comparar' });
+      U.$('#nL', main).textContent = ['corto', 'medio', 'largo'].map(k => L[k].length ? `${k === 'corto' ? 'Cortos' : k === 'medio' ? 'Medios' : 'Largos'}: ${U.num(U.media(L[k].map(h => h.prec)), 1)}% de precisión` : '').filter(Boolean).join(' · ');
+
+      /* filas */
+      const F = E().filasPorSemana();
+      const nombres = ['Fila de números', 'Fila superior', 'Fila central', 'Fila inferior'], cols = ['var(--serie4)', 'var(--serie2)', 'var(--acc)', 'var(--serie3)'];
+      const seriesF = [0, 1, 2, 3].map(f => ({ nombre: nombres[f], color: cols[f], puntos: F.map((w, i) => ({ x: i, y: w.filas[f], t: `${nombres[f]}, semana del ${U.fechaCorta(w.semana)}: ${w.filas[f] === null ? '-' : U.num(w.filas[f], 1) + '%'}` })) })).filter(s => s.puntos.some(p => p.y !== null));
+      U.$('#lF', main).innerHTML = seriesF.length ? G().leyenda(seriesF) : '';
+      G().lineas(U.$('#gF', main), { series: seriesF.length ? seriesF : [{ puntos: [] }], ymin: 0, yFmt: v => U.num(v, 0) + '%', xFmt: v => F[Math.round(v)] ? U.fechaCorta(F[Math.round(v)].semana) : '', vacio: 'Necesitas al menos dos semanas de práctica' });
+
+      /* teclas */
+      const T = E().mejoraTeclas().filter(x => Math.abs(x.antes - x.ahora) >= 0.5);
+      U.$('#tT', main).innerHTML = T.length ? `<div class="tabla"><table><thead><tr><th>Tecla</th><th>Antes</th><th>Ahora</th><th>Cambio</th></tr></thead><tbody>${T.slice(0, 6).concat(T.length > 9 ? T.slice(-3) : []).map(x => `<tr><td class="n"><b>${U.esc(x.c)}</b></td><td class="n">${U.num(x.antes, 1)}%</td><td class="n">${U.num(x.ahora, 1)}%</td><td class="n" style="color:${x.ahora <= x.antes ? 'var(--good)' : 'var(--bad)'}">${x.ahora <= x.antes ? '▼' : '▲'} ${U.num(Math.abs(x.antes - x.ahora), 1)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Cuando lleves al menos dos semanas practicando, verás aquí qué teclas han mejorado.</div>';
+
+      /* tabla de sesiones */
+      const filas = ses.slice(-25).reverse();
+      U.$('#tS', main).innerHTML = filas.length ? `<table><thead><tr><th>Fecha</th><th>Sección</th><th>Qué</th><th>Ppm</th><th>Precisión</th><th>Tiempo</th></tr></thead><tbody>${filas.map(h => `<tr><td>${U.fechaCorta(h.t)} ${U.hora(h.t)}</td><td>${SECC[h.seccion] || U.esc(h.seccion)}</td><td>${U.esc(h.titulo || h.modo || '')}</td><td class="n">${h.ppm}</td><td class="n">${U.num(h.prec, 1)}%</td><td class="n">${h.s < 120 ? h.s + ' s' : U.minutos(h.s)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Sin sesiones todavía.</div>';
+    };
+    requestAnimationFrame(dibujar);
+    let t; const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(dibujar, 150); });
+    ro.observe(U.$('#gV', main));
+    return () => ro.disconnect();
+  }
+
   MECA.vistas.evolucion = {
     titulo: 'Evolución',
     render(main, params) {
-      const ses = A.sesiones();
+      let k = params[0] || '';
+      const abrirPlan = k === 'objetivo';
+      if (abrirPlan) k = 'objetivos';
+      if (!PESTANAS.some(([x]) => x === k)) k = '';
       let aviso = '';
-      const r = O().revisarReajuste(null, ses);
-      if (r) aviso = `<div class="alerta"><p><b>He reajustado tu plan.</b> Llevabas una semana por detrás, así que la curva sale ahora desde tu nivel actual hasta la meta con el tiempo que queda.</p>${r.avisos.map(a => `<p>${U.esc(a.texto)} Puedes cambiar la meta o la fecha si lo prefieres.</p>`).join('')}</div>`;
-      const tot = ses.reduce((a, h) => a + h.s, 0);
-      const ult10 = ses.slice(-10);
-      const med = E().medibles(ses, 1);
-      main.innerHTML = `<section class="band"><div class="wrap">
-        <div class="vista-hd"><div><h1>Evolución</h1><p>Cómo avanzas: velocidad, precisión, constancia, filas y teclas. Pasa el ratón por las gráficas para ver los valores.</p></div></div>
-        <div class="panel" id="eObj"></div>
-        <div class="tiles">
-          <div class="tile hi"><b>${med.length ? Math.max(...med.map(h => h.ppm)) : '–'}</b><span>Mejor marca (ppm)</span></div>
-          <div class="tile"><b>${ult10.length ? Math.round(U.media(ult10.map(h => h.ppm))) : '–'}</b><span>Media últimas 10</span></div>
-          <div class="tile"><b>${ult10.length ? U.num(U.media(ult10.map(h => h.prec)), 1) + '%' : '–'}</b><span>Precisión media</span></div>
-          <div class="tile"><b>${U.minutos(tot)}</b><span>Tiempo practicado</span></div>
-          <div class="tile"><b>${ses.length}</b><span>Sesiones</span></div>
-          <div class="tile"><b>${E().racha(ses)}</b><span>Días de racha</span></div>
-        </div>
-        ${ses.length < 2 ? '<p class="alerta">Las gráficas se llenarán a medida que practiques. Empieza por un texto o un examen.</p>' : ''}
-        <div class="grid2">
-          <div class="panel"><h3>Velocidad en el tiempo <small>ppm por sesión</small></h3><div id="lV"></div><svg class="g" id="gV"></svg></div>
-          <div class="panel"><h3>Precisión en el tiempo <small>% por sesión</small></h3><div id="lA"></div><svg class="g" id="gA"></svg></div>
-          <div class="panel"><h3>Constancia por semana <small>minutos practicados</small></h3><svg class="g" id="gC"></svg><p class="note" id="nC"></p></div>
-          <div class="panel"><h3>Textos largos frente a cortos <small>ppm medios</small></h3><svg class="g" id="gL"></svg><p class="note" id="nL"></p></div>
-          <div class="panel"><h3>Mejora por fila <small>% de error por semana</small></h3><div id="lF"></div><svg class="g" id="gF"></svg></div>
-          <div class="panel"><h3>Mejora por tecla <small>% de error: primeras semanas frente a últimas</small></h3><div id="tT"></div></div>
-        </div>
-        <div class="panel" style="margin-top:20px"><h3>Últimas sesiones</h3><div class="tabla" id="tS"></div></div>
-      </div></section>`;
-      panelObjetivo(U.$('#eObj', main), aviso);
-      if (params[0] === 'objetivo') { const b = U.$('#oNueva', main); U.$('#eObj', main).scrollIntoView(); if (b) b.click(); }
-
-      const dibujar = () => {
-        if (!U.$('#gV', main)) return;
-        const ult = ses.slice(-80);
-        const idx = (l) => l.map((h, i) => ({ h, i }));
-        const xFmt = v => { const h = ult[Math.round(v)]; return h ? U.fechaCorta(h.t) : ''; };
-        const sPr = idx(ult).filter(({ h }) => h.seccion !== 'examen'), sEx = idx(ult).filter(({ h }) => h.seccion === 'examen');
-        const mk = (l, campo, f) => l.map(({ h, i }) => ({ x: i, y: h[campo], t: `${U.fechaCorta(h.t)} · ${SECC[h.seccion] || h.seccion}: ${f(h[campo])}` }));
-        const seriesV = [{ nombre: 'Práctica y aprendizaje', color: 'var(--acc)', puntos: mk(sPr, 'ppm', v => v + ' ppm') }, { nombre: 'Examen', color: 'var(--serie2)', puntos: mk(sEx, 'ppm', v => v + ' ppm') }].filter(s => s.puntos.length);
-        U.$('#lV', main).innerHTML = seriesV.length > 1 ? G().leyenda(seriesV) : '';
-        G().lineas(U.$('#gV', main), { series: seriesV.length ? seriesV : [{ puntos: [] }], xFmt, vacio: 'Tu gráfica aparecerá tras dos sesiones' });
-        const seriesA = [{ nombre: 'Práctica y aprendizaje', color: 'var(--acc)', puntos: mk(sPr, 'prec', v => U.num(v, 1) + '%') }, { nombre: 'Examen', color: 'var(--serie2)', puntos: mk(sEx, 'prec', v => U.num(v, 1) + '%') }].filter(s => s.puntos.length);
-        U.$('#lA', main).innerHTML = seriesA.length > 1 ? G().leyenda(seriesA) : '';
-        G().lineas(U.$('#gA', main), { series: seriesA.length ? seriesA : [{ puntos: [] }], xFmt, ymax: 100, yFmt: v => Math.round(v) + '%', vacio: 'Tu gráfica aparecerá tras dos sesiones' });
-
-        /* constancia: últimas 12 semanas, incluidas las vacías */
-        const sem = E().porSemana(ses); const mapa = Object.fromEntries(sem.map(w => [w.semana, w]));
-        const lun = U.lunes(U.hoy()); const datosC = [];
-        for (let i = 11; i >= 0; i--) { const k = U.sumarDias(lun, -7 * i); const w = mapa[k]; datosC.push({ etiqueta: U.fechaCorta(k), valor: w ? w.min : 0, t: `Semana del ${U.fechaCorta(k)}: ${w ? Math.round(w.min) : 0} min en ${w ? w.dias : 0} días` }); }
-        G().barras(U.$('#gC', main), { datos: datosC, vacio: 'Aún no hay semanas con práctica' });
-        const estaSem = mapa[lun]; U.$('#nC', main).textContent = estaSem ? `Esta semana: ${Math.round(estaSem.min)} min en ${estaSem.dias} ${estaSem.dias === 1 ? 'día' : 'días'}.` : 'Esta semana aún no has practicado.';
-
-        /* largos frente a cortos */
-        const L = { corto: [], medio: [], largo: [] };
-        E().medibles(ses, 10).forEach(h => L[h.longitud] && L[h.longitud].push(h));
-        G().barras(U.$('#gL', main), { datos: [['corto', 'Cortos'], ['medio', 'Medios'], ['largo', 'Largos']].map(([k, l], i) => ({ etiqueta: l, valor: L[k].length ? U.media(L[k].map(h => h.ppm)) : 0, color: ['var(--acc)', 'var(--serie2)', 'var(--serie3)'][i], t: L[k].length ? `${l}: ${Math.round(U.media(L[k].map(h => h.ppm)))} ppm y ${U.num(U.media(L[k].map(h => h.prec)), 1)}% en ${L[k].length} sesiones` : `${l}: sin sesiones` })), vacio: 'Practica textos de distinta longitud para comparar' });
-        U.$('#nL', main).textContent = ['corto', 'medio', 'largo'].map(k => L[k].length ? `${k === 'corto' ? 'Cortos' : k === 'medio' ? 'Medios' : 'Largos'}: ${U.num(U.media(L[k].map(h => h.prec)), 1)}% de precisión` : '').filter(Boolean).join(' · ');
-
-        /* filas */
-        const F = E().filasPorSemana();
-        const nombres = ['Fila de números', 'Fila superior', 'Fila central', 'Fila inferior'], cols = ['var(--serie4)', 'var(--serie2)', 'var(--acc)', 'var(--serie3)'];
-        const seriesF = [0, 1, 2, 3].map(f => ({ nombre: nombres[f], color: cols[f], puntos: F.map((w, i) => ({ x: i, y: w.filas[f], t: `${nombres[f]}, semana del ${U.fechaCorta(w.semana)}: ${w.filas[f] === null ? '-' : U.num(w.filas[f], 1) + '%'}` })) })).filter(s => s.puntos.some(p => p.y !== null));
-        U.$('#lF', main).innerHTML = seriesF.length ? G().leyenda(seriesF) : '';
-        G().lineas(U.$('#gF', main), { series: seriesF.length ? seriesF : [{ puntos: [] }], ymin: 0, yFmt: v => U.num(v, 0) + '%', xFmt: v => F[Math.round(v)] ? U.fechaCorta(F[Math.round(v)].semana) : '', vacio: 'Necesitas al menos dos semanas de práctica' });
-
-        /* teclas */
-        const T = E().mejoraTeclas().filter(x => Math.abs(x.antes - x.ahora) >= 0.5);
-        U.$('#tT', main).innerHTML = T.length ? `<div class="tabla"><table><thead><tr><th>Tecla</th><th>Antes</th><th>Ahora</th><th>Cambio</th></tr></thead><tbody>${T.slice(0, 6).concat(T.length > 9 ? T.slice(-3) : []).map(x => `<tr><td class="n"><b>${U.esc(x.c)}</b></td><td class="n">${U.num(x.antes, 1)}%</td><td class="n">${U.num(x.ahora, 1)}%</td><td class="n" style="color:${x.ahora <= x.antes ? 'var(--good)' : 'var(--bad)'}">${x.ahora <= x.antes ? '▼' : '▲'} ${U.num(Math.abs(x.antes - x.ahora), 1)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Cuando lleves al menos dos semanas practicando, verás aquí qué teclas han mejorado.</div>';
-
-        /* tabla de sesiones */
-        const filas = ses.slice(-25).reverse();
-        U.$('#tS', main).innerHTML = filas.length ? `<table><thead><tr><th>Fecha</th><th>Sección</th><th>Qué</th><th>Ppm</th><th>Precisión</th><th>Tiempo</th></tr></thead><tbody>${filas.map(h => `<tr><td>${U.fechaCorta(h.t)} ${U.hora(h.t)}</td><td>${SECC[h.seccion] || U.esc(h.seccion)}</td><td>${U.esc(h.titulo || h.modo || '')}</td><td class="n">${h.ppm}</td><td class="n">${U.num(h.prec, 1)}%</td><td class="n">${h.s < 120 ? h.s + ' s' : U.minutos(h.s)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Sin sesiones todavía.</div>';
-      };
-      requestAnimationFrame(dibujar);
-      let t; const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(dibujar, 150); });
-      ro.observe(U.$('#gV', main));
-      return () => ro.disconnect();
+      const r = O().revisarReajuste(null, A.sesiones());
+      if (r) { aviso = `<div class="alerta"><p><b>He reajustado tu plan con fecha.</b> Llevabas una semana por detrás, así que la curva sale ahora desde tu nivel actual hasta la meta con el tiempo que queda.</p>${r.avisos.map(a => `<p>${U.esc(a.texto)} Puedes cambiar la meta o la fecha si lo prefieres.</p>`).join('')}</div>`; if (!k) k = 'objetivos'; }
+      main.innerHTML = `<section class="band"><div class="wrap">${cabecera(main, k)}<div id="evoCont"></div></div></section>`;
+      const c = U.$('#evoCont', main);
+      if (k === 'objetivos') objetivos(c, aviso, abrirPlan);
+      else if (k === 'uso') uso(c);
+      else if (k === 'graficas') return graficas(c);
+      else resumen(c);
     }
   };
 })();

@@ -53,7 +53,7 @@
     },
     /* op: {datos:[{etiqueta, valor, color, t}], ymax, yFmt, alto} */
     barras(svg, op) {
-      const W = svg.clientWidth || 600, H = op.alto || 200, pad = { l: 40, r: 10, t: 14, b: 28 };
+      const W = svg.clientWidth || 600, H = op.alto || 200, pad = { l: op.padL || 40, r: 10, t: 14, b: 28 };
       const d = op.datos;
       if (!d.length || d.every(v => !v.valor)) return vacio(svg, W, H, op.vacio || 'Aún no hay datos suficientes');
       const yFmt = op.yFmt || (v => Math.round(v));
