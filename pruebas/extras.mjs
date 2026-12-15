@@ -1,4 +1,4 @@
-/* Pruebas de «Sin cursor», pulpo arrastrable y bocadillo de ppm.
+/* Pruebas de «Sin cursor», pulpo arrastrable (todas las páginas) y bocadillo de ppm.
    Uso: NODE_PATH=$(npm root -g) node pruebas/extras.mjs  (servidor local en el puerto 8775) */
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -82,53 +82,83 @@ await prueba('SC5', 'Con cursor (de serie) todo sigue igual', async () => {
   ok(!r.s && /translateY/.test(r.tr), JSON.stringify(r));
 });
 
-async function aInicio() { await preparar({}, '#/inicio'); await page.evaluate(() => { location.hash = '#/inicio'; }); await page.waitForSelector('.inicio .m-toque.arrastrable', { timeout: 5000 }); }
-await prueba('PA1', 'Pulpo de Inicio: se arrastra con el ratón y al soltar vuelve a su sitio con animación', async () => {
+async function aInicio() { await preparar({}, '#/inicio'); await page.evaluate(() => { location.hash = '#/inicio'; }); await page.waitForSelector('.inicio .m-toque svg.pulpo', { timeout: 5000 }); }
+const enVuelo = p => p.evaluate(() => MECA.pulpoArrastre.enVuelo());
+const copia = p => p.evaluate(() => { const d = document.querySelector('.pa-vuelo'); if (!d) return null; const m = /translate\(([-\d.]+)px, ?([-\d.]+)px\)/.exec(d.style.transform); return { x: +m[1], y: +m[2], para: !!d.querySelector('.pa-paraca'), jets: d.querySelectorAll('.pa-jet').length, ojos: !!d.querySelector('.pa-ojos') }; });
+async function arrastra(p, sel, dx, dy) {
+  const b = await p.locator(sel).first().boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 }); await p.mouse.move(x + dx, y + dy, { steps: 4 });
+  return b;
+}
+await prueba('PA1', 'Pulpo de Inicio: se arrastra (copia flotante, el original invisible en su hueco) y al soltarlo por encima baja en paracaídas con ojos felices', async () => {
   await aInicio();
-  const b = await page.locator('.inicio .m-toque').boundingBox();
-  const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 200, cy + 120, { steps: 6 });
-  const tr = await page.evaluate(() => document.querySelector('.inicio .m-toque').style.transform);
-  ok(/translate\(200px, ?120px\)/.test(tr), 'no se mueve: ' + tr);
-  await page.mouse.up();
-  const r = await page.evaluate(() => { const e = document.querySelector('.inicio .m-toque'); return { tr: e.style.transform, an: e.getAnimations().length, dice: !document.querySelector('.inicio .m-dice').hidden }; });
-  ok(!r.tr && r.an >= 1, 'no vuelve con animación: ' + JSON.stringify(r)); ok(!r.dice, 'soltar contó como mimo');
-  await page.waitForTimeout(2800);
-  const fin = await page.evaluate(() => { const e = document.querySelector('.inicio .m-toque'); return { an: e.getAnimations().length, para: !!e.querySelector('.paraca') }; });
-  ok(!fin.an && !fin.para, 'no termina: ' + JSON.stringify(fin));
+  const b = await arrastra(page, '.inicio .m-toque svg.pulpo', 200, -60);
+  const c = await copia(page); ok(c && Math.abs(c.x - b.x - 200) < 2 && Math.abs(c.y - b.y + 60) < 2, 'no sigue al ratón: ' + JSON.stringify([b, c]));
+  ok(await page.evaluate(() => document.querySelector('.inicio .m-toque svg.pulpo').classList.contains('pa-ausente')), 'el original sigue visible');
+  await page.mouse.up(); await page.waitForTimeout(150);
+  const r = await copia(page); ok(r && r.para && r.ojos && (await enVuelo(page)) === 'paraca', 'sin paracaídas: ' + JSON.stringify(r));
+  ok(await page.evaluate(() => document.querySelector('.inicio .m-dice').hidden), 'soltar contó como mimo');
+  await page.waitForFunction(() => !document.querySelector('.pa-vuelo'), null, { timeout: 6000 });
+  ok(await page.evaluate(() => !document.querySelector('.pa-ausente')), 'el original no reaparece');
 });
-await prueba('PA2', 'Un clic sin arrastrar sigue dando un mimo; el teclado y los botones siguen igual', async () => {
+await prueba('PA2', 'Soltado a su altura vuelve con propulsores y estela de humo; soltado por debajo cae fuera y vuelve volando', async () => {
+  await aInicio();
+  await arrastra(page, '.inicio .m-toque svg.pulpo', 300, 10); await page.mouse.up(); await page.waitForTimeout(200);
+  let c = await copia(page); ok(c && c.jets === 2 && !c.para, 'sin propulsores: ' + JSON.stringify(c));
+  ok(await page.evaluate(() => document.querySelectorAll('.pa-humo').length > 0), 'sin humo');
+  await page.waitForFunction(() => !document.querySelector('.pa-vuelo'), null, { timeout: 5000 });
+  await arrastra(page, '.inicio .m-toque svg.pulpo', 100, 600); await page.mouse.up();
+  await page.waitForTimeout(100); ok(['cae', 'fuera'].includes(await enVuelo(page)), 'no cae');
+  await page.waitForFunction(() => MECA.pulpoArrastre.enVuelo() === 'jet', null, { timeout: 3000 });
+  await page.waitForFunction(() => !document.querySelector('.pa-vuelo'), null, { timeout: 5000 });
+});
+await prueba('PA3', 'Un clic sin arrastrar sigue dando un mimo; el teclado y los botones siguen igual; Esc devuelve el pulpo', async () => {
   await aInicio();
   await page.click('.inicio .m-toque');
   ok(await page.evaluate(() => !document.querySelector('.inicio .m-dice').hidden), 'el clic no da mimo');
+  await arrastra(page, '.inicio .m-toque svg.pulpo', 150, 80); await page.keyboard.press('Escape');
+  ok((await enVuelo(page)) === 'jet', 'Esc no lo devuelve'); await page.mouse.up();
+  await page.waitForFunction(() => !document.querySelector('.pa-vuelo'), null, { timeout: 5000 });
   await page.focus('.inicio .acts .btn'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => location.hash !== '#/inicio'), 'el botón principal no navega');
 });
-await prueba('PA3', 'Con «reducir movimiento» vuelve sin animación', async () => {
+await prueba('PA4', 'Con «reducir movimiento» vuelve a su sitio al instante', async () => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await aInicio();
-  const b = await page.locator('.inicio .m-toque').boundingBox();
-  await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 240, b.y + 140, { steps: 5 }); await page.mouse.up();
-  const r = await page.evaluate(() => { const e = document.querySelector('.inicio .m-toque'); return { tr: e.style.transform, an: e.getAnimations().filter(a => a.playState === 'running').length }; });
+  await arrastra(page, '.inicio .m-toque svg.pulpo', 200, -100); await page.mouse.up();
+  const r = await page.evaluate(() => ({ vuelo: !!document.querySelector('.pa-vuelo'), aus: !!document.querySelector('.pa-ausente') }));
   await page.emulateMedia({ reducedMotion: null });
-  ok(!r.tr && !r.an, JSON.stringify(r));
+  ok(!r.vuelo && !r.aus, JSON.stringify(r));
 });
-await prueba('PA4', 'Móvil: deslizar rápido sobre el pulpo no lo arrastra (scroll normal); mantener el dedo sí', async () => {
+await prueba('PA5', 'Funciona en otras páginas (Minijuegos, Iniciación, Historias, Evolución) y no en la ficha de Salta rocas', async () => {
+  const hechas = [];
+  for (const ruta of ['#/juegos', '#/iniciacion', '#/historias', '#/evolucion']) {
+    await preparar({}, ruta); await page.evaluate(r => { location.hash = r; }, ruta);
+    await page.waitForSelector('main svg.pulpo', { timeout: 5000 });
+    await arrastra(page, 'main svg.pulpo', 120, -120);
+    ok(await copia(page), 'no se arrastra en ' + ruta); await page.mouse.up();
+    await page.waitForFunction(() => !document.querySelector('.pa-vuelo'), null, { timeout: 6000 }); hechas.push(ruta);
+  }
+  await page.evaluate(() => { const d = document.createElement('div'); d.className = 'sr-pulpo'; d.style.cssText = 'position:fixed;left:300px;top:300px;width:80px'; d.innerHTML = MECA.pulpo({}); document.body.appendChild(d); });
+  await arrastra(page, '.sr-pulpo svg.pulpo', 120, -120); ok(!(await copia(page)), 'arrastra la ficha del juego'); await page.mouse.up();
+  return hechas.join(' ');
+});
+await prueba('PA6', 'Móvil: deslizar rápido sobre el pulpo no lo arrastra (scroll normal); mantener el dedo sí', async () => {
   const m = await nav.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true });
   const p = await m.newPage();
   await p.goto(URL); await listo(p);
   await p.evaluate(() => { localStorage.clear(); MECA.alm.crear('Prueba', {}); MECA.alm.set('alta', { saltado: true }); });
-  await p.goto(URL + '#/inicio'); await p.reload(); await listo(p); await p.evaluate(() => { location.hash = '#/inicio'; }); await p.waitForSelector('.inicio .m-toque.arrastrable', { timeout: 5000 });
+  await p.goto(URL + '#/inicio'); await p.reload(); await listo(p); await p.evaluate(() => { location.hash = '#/inicio'; }); await p.waitForSelector('.inicio .m-toque svg.pulpo', { timeout: 5000 });
   const cdp = await m.newCDPSession(p);
-  const b = await p.locator('.inicio .m-toque').boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  const b = await p.locator('.inicio .m-toque svg.pulpo').boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
   const t = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
   await t('touchStart', [{ x, y }]); await p.waitForTimeout(400); await t('touchMove', [{ x: x + 60, y: y + 50 }]);
-  const lento = await p.evaluate(() => document.querySelector('.inicio .m-toque').style.transform); await t('touchEnd', []);
-  await p.waitForTimeout(3000);
+  const lento = await copia(p); await t('touchEnd', []);
+  await p.waitForFunction(() => !document.querySelector('.pa-vuelo'), null, { timeout: 6000 });
   await t('touchStart', [{ x, y }]); await t('touchMove', [{ x, y: y - 40 }]); await p.waitForTimeout(350); await t('touchMove', [{ x: x + 80, y: y - 80 }]);
-  const rapido = await p.evaluate(() => document.querySelector('.inicio .m-toque').style.transform); await t('touchEnd', []);
+  const rapido = await copia(p); await t('touchEnd', []);
   await m.close();
-  ok(!rapido, 'deslizar lo arrastró: ' + rapido); ok(/translate\(60px, ?50px\)/.test(lento), 'mantener no arrastra: ' + lento);
+  ok(!rapido, 'deslizar lo arrastró'); ok(lento && Math.abs(lento.x - b.x - 60) < 2 && Math.abs(lento.y - b.y - 50) < 2, 'mantener no arrastra: ' + JSON.stringify(lento));
 });
 
 await prueba('PP1', 'Bocadillo de ppm al pasar el ratón por la cifra del resultado y al enfocarla con el teclado', async () => {

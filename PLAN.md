@@ -610,3 +610,13 @@ Sin O03 (otros teclados), por decisión de Oscar: se mantiene solo el teclado es
 | **Objetivos personalizados con fecha libre** (Evolución › Objetivos y Resumen): nombre, ppm y/o minutos totales (lo vacío no se mide) y fecha límite (atajos 3, 6, 7 meses y 1 año; hasta 5 años). Progreso, días restantes, editar y borrar; hasta 6 en marcha; al conseguirlo aviso y XP (unos 8 por día, de 80 a 1500) | `js/metas.js` (`metas.libres`, misma clave → entra en exportar/restaurar), `js/vistas/evolucion.js` (`#mtLibres`), bloque CSS | Borrar el bloque «objetivos con fecha libre» de `js/metas.js`, `#mtLibres` y el bloque CSS. Semana, mes, diario y el plan con fecha no cambian. |
 
 **Pruebas:** `NODE_PATH=$(npm root -g) node pruebas/extras.mjs` (14/14, puerto 8775). Fases 0-3 y racha siguen en verde (24/24, 17/17, 20/20, 13/13, 9/9).
+
+## 17. Octavio arrastrable en todas las páginas, como la mascota de Claude Code · 16/12/2026
+
+Hecho a partir de fotogramas del vídeo de Oscar (sin sonido). Sustituye a la animación de §16 (vuelo en arco / paracaídas al azar).
+
+| Cambio | Dónde | Cómo revertir |
+|---|---|---|
+| **Cualquier pulpo de la web se puede arrastrar** (Inicio, Hola, lecciones, Minijuegos, Historias, Evolución, perfil, pruebas…), salvo la ficha de los minijuegos Escalada y Salta rocas (o lo que lleve `data-sin-arrastre`). Se mueve una copia flotante y el original queda invisible en su hueco. Mientras cuelga se inclina con la velocidad del ratón y mueve los tentáculos. **Soltado por encima de su sitio**: paracaídas a rayas, ojos felices, baja meciéndose. **A su altura**: vuelve con dos propulsores y estela de humo, flota encima y se posa. **Por debajo**: cae fuera de la pantalla y al rato vuelve volando desde abajo. Al posarse: polvo y rebote. Se puede volver a coger en pleno vuelo. Esc durante el arrastre lo devuelve. Móvil: mantener el dedo 0,3 s (deslizar sigue siendo scroll). «Reducir movimiento»: vuelve al instante. Clic sin arrastrar = mimo como antes | `js/pulpo-arrastre.js` (reescrito, escucha en `document`), bloque «Pulpo arrastrable» de `css/app.css`, pruebas PA1–PA6 en `pruebas/extras.mjs` | Volver a la versión de §16: `git checkout 6cf6ce1 -- js/pulpo-arrastre.js css/app.css pruebas/extras.mjs`. Quitarlo del todo: como en §16. |
+
+**Pruebas:** `pruebas/extras.mjs` 16/16; fases 0-3 y racha en verde (24/24, 17/17, 20/20, 13/13, 9/9).

@@ -620,13 +620,28 @@ dialog.repeticion .live .reini,dialog.repeticion .live .concentra-btn{display:no
 /* Bocadillo de ppm (js/ayuda-ppm.js). Quitar = borrar este bloque */
 .ayuda-ppm{position:absolute;z-index:60;padding:10px 13px;border-radius:12px;background:#1c1f26;color:#f2f1ed;font:400 14px/1.45 Sora,system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.28);pointer-events:none;border:1px solid #3a3d46}
 [data-ayuda-ppm]{cursor:help}
-/* Pulpo arrastrable en Inicio (js/pulpo-arrastre.js). Quitar = borrar este bloque */
-.m-toque.arrastrable,.pulpo.arrastrable{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.arrastrando,.volviendo{position:relative;z-index:70;will-change:transform}
-.arrastrando{cursor:grabbing!important;filter:drop-shadow(0 12px 14px rgba(0,0,0,.3))}
-.arrastrando .pulpo,.volviendo .pulpo{animation:none}
-.m-toque .paraca{position:absolute;left:50%;bottom:78%;width:150%;transform:translateX(-50%);pointer-events:none}
-.m-toque .paraca svg{display:block;width:100%;height:auto}
+/* Pulpo arrastrable en todas las páginas (js/pulpo-arrastre.js). Quitar = borrar este bloque */
+svg.pulpo:not(.esc-pulpo svg,.sr-pulpo svg,[data-sin-arrastre] svg){cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pa-ausente{opacity:0!important;animation:none!important}
+body.pa-arrastrando{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.pa-vuelo{position:fixed;left:0;top:0;z-index:900;transform-origin:50% 30%;will-change:transform;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.pa-vuelo>.pulpo{width:100%!important;height:100%!important;margin:0!important;animation:none!important;transform:none!important}
+.pa-cuelga{cursor:grabbing;filter:drop-shadow(0 12px 14px rgba(0,0,0,.28))}
+.pa-cuelga .tent{animation:pa-patas .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+.pa-cuelga .tent:nth-child(2n){animation-delay:-.25s}
+@keyframes pa-patas{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.pa-paraca{position:absolute;left:-18%;bottom:68%;width:136%;pointer-events:none;transform-origin:50% 100%;animation:pa-abre .38s cubic-bezier(.3,1.6,.5,1) both}
+.pa-paraca svg{display:block;width:100%;height:auto}
+.pa-paraca.pa-cierra{animation:pa-cierra .4s ease-in forwards}
+@keyframes pa-abre{from{transform:scale(.15,.1);opacity:0}to{transform:none;opacity:1}}
+@keyframes pa-cierra{to{transform:translate(45%,40%) rotate(70deg) scale(.6,.3);opacity:0}}
+.pa-jet{position:absolute;top:44%;width:12%;height:28%;min-width:6px;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#8d9099,#c9ccd3 45%,#7b7e87);box-shadow:0 0 0 1px rgba(0,0,0,.25) inset;animation:pa-sale .2s ease-out both}
+.pa-jet.izq{left:-7%}.pa-jet.der{right:-7%}
+.pa-jet b{position:absolute;left:15%;top:100%;width:70%;height:90%;border-radius:0 0 50% 50%;background:linear-gradient(#fff3b0,#ffb347 40%,#ff6a2b 75%,transparent);transform-origin:50% 0;animation:pa-llama .08s linear infinite alternate}
+.pa-jet.pa-apaga{animation:pa-sale .3s ease-in reverse forwards}
+@keyframes pa-llama{from{transform:scaleY(.7)}to{transform:scaleY(1.15)}}
+@keyframes pa-sale{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.pa-humo{position:fixed;z-index:899;background:#a3a5ab;border-radius:1px;pointer-events:none}
 /* Objetivos con fecha libre (js/metas.js). Quitar = borrar este bloque */
 .mt-libres-box{margin-top:18px;padding-top:14px;border-top:1px solid var(--b-line)}
 .mt-libres-box h3{margin:0 0 10px}
