@@ -1,6 +1,6 @@
 /* Libro original de Mi Mecanografía (texto propio, se puede usar libremente en la web). */
 MECA.registrar('libro', 'faro', {
-  titulo: 'El faro de las gaviotas', autor: 'Mi Mecanografía (texto original)', licencia: 'Texto propio del proyecto',
+  titulo: 'El faro de las gaviotas', autor: 'Octavio (texto original)', licencia: 'Texto propio del proyecto',
   capitulos: [
     { titulo: 'Capítulo 1. La llegada', parrafos: [
       'Lucía llegó al pueblo un martes de niebla, con una mochila azul y un cuaderno lleno de dibujos de barcos. Su tía la esperaba en el muelle, envuelta en una bufanda que parecía no tener fin.',

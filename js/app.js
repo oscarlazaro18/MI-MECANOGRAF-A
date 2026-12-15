@@ -32,8 +32,8 @@
   /* Cabecera: saludo, minutos de hoy (solo si hay meta o minutos elegidos), racha y perfil */
   function refrescarCabecera() {
     const p = A.activo(); const S = A.ajustes(); const ses = A.sesiones();
-    $('#hello').textContent = p ? `Hola, ${p.nombre}` : 'Mi mecanografía';
-    $('#sub').textContent = p ? 'Mi mecanografía · teclado español' : 'Teclado español · tildes, ñ y signos incluidos';
+    $('#hello').textContent = p ? `Hola, ${p.nombre}` : 'Octavio';
+    $('#sub').textContent = p ? 'Octavio · teclado español' : 'Teclado español · tildes, ñ y signos incluidos';
     if (p && MECA.retos) MECA.retos.comprobar();
     if (p && MECA.avatar) { MECA.avatar.comprobar(); const nv = MECA.avatar.estado().nv; $('#sub').textContent = `Nivel ${nv.n}${nv.titulo ? ' · ' + nv.titulo : ''}`; }
     $('#avatar').textContent = p ? p.nombre.charAt(0).toUpperCase() : '?';
@@ -93,7 +93,7 @@
     const v = MECA.vistas[r];
     try {
       if (v) {
-        limpiar = v.render(main, partes.slice(1)) || null; document.title = (v.titulo ? v.titulo + ' · ' : '') + 'Mi mecanografía';
+        limpiar = v.render(main, partes.slice(1)) || null; document.title = (v.titulo ? v.titulo + ' · ' : '') + 'Octavio';
         if (MECA.consejoAprender) MECA.consejoAprender.tras(main, r, partes.slice(1));
       }
       else if (PROXIMAMENTE[r]) {

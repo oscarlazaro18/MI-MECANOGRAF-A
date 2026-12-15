@@ -94,7 +94,7 @@
       const limpio = nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
       const blob = new Blob([JSON.stringify(obj)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = `mi-mecanografia-${limpio}-${U.hoy()}.json`;
+      a.href = URL.createObjectURL(blob); a.download = `octavio-${limpio}-${U.hoy()}.json`;
       document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     },
     /* Convierte cualquier formato aceptado a una lista de {info, datos} */
@@ -102,7 +102,7 @@
       let o; try { o = JSON.parse(txt); } catch (e) { throw new Error('El archivo no es un JSON válido.'); }
       if (o && o.formato === 'mi-mecanografia' && Array.isArray(o.perfiles)) return o.perfiles.filter(p => p && p.datos);
       if (o && (o.hist || o.settings)) return [A.desdeV1(o.settings || {}, o.hist || [], o.keys || {}, o.custom || '')];
-      throw new Error('El archivo no parece una copia de Mi mecanografía.');
+      throw new Error('El archivo no parece una copia de Octavio (o de Mi mecanografía).');
     },
     /* modo: 'nuevo' crea perfiles nuevos; 'reemplazar' sustituye los datos del perfil activo por el primero */
     importar(lista, modo) {

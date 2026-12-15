@@ -9,7 +9,7 @@
       ['Precisión', `${U.num(s.prec, 1)} %`], ['Errores', String(s.err)], ['Modalidad', U.esc(s.titulo || s.seccion)],
       ['Reglas', `${s.borrado === 'no' ? 'sin retroceso' : 'con retroceso'}, ${FALLO[s.fallo] || s.fallo || '–'}, teclado español (ISO)`]];
     return `<div class="informe libro"><h2>Informe de práctica de mecanografía</h2><table><tbody>${filas.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
-      <p class="mute">Palabras/min = caracteres correctos ÷ 5 ÷ minutos. Práctica privada hecha en Mi Mecanografía; no es una acreditación oficial.</p></div>`;
+      <p class="mute">Palabras/min = caracteres correctos ÷ 5 ÷ minutos. Práctica privada hecha en Octavio; no es una acreditación oficial.</p></div>`;
   }
   MECA.informe = { html, vale: s => V().vale(s, 'marca') };
   MECA.vistas.informe = {
