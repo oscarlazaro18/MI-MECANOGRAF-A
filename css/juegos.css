@@ -182,6 +182,11 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .sprint{text-align:center}
 .sp-letra{display:inline-grid;place-items:center;width:130px;height:130px;margin:12px auto 4px;border-radius:24px;background:var(--acc-f);color:#fff;font:700 72px 'JetBrains Mono',monospace}
 .sp-letra.mal{animation:shake .2s;background:var(--bad)}
+.sp-letra.bien{animation:spbien .35s}
+@keyframes spbien{from{background:var(--good);transform:scale(1.06)}}
+.sp-hechas{display:flex;justify-content:center;gap:4px;min-height:30px;font:700 20px 'JetBrains Mono',monospace;color:var(--good)}
+.sp-hechas b{padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--good) 15%,transparent);animation:aparece .2s}
+.sp-hechas b:last-child{outline:2px solid var(--good)}
 .sp-sig{font-family:'JetBrains Mono',monospace}
 /* sala */
 .jg-opciones{display:flex;flex-wrap:wrap;gap:14px 30px;margin:18px 0 8px}

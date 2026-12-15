@@ -28,6 +28,7 @@
     for (const l of lista()) { if (l.id === id) break; s += l.nuevas; }
     return [...new Set([...s])].join('');
   }
+  const MIN_SPRINT = 8; /* letras conocidas (acumuladas) para que salga el Contrarreloj en una lección */
   const minus = s => [...new Set([...s].filter(c => /[a-zñ]/.test(c)))].join('');
   const animo = () => U.pick((D.cursos.iniciacion || {}).animos || ['¡Muy bien!']);
   const nombreTecla = c => c === ' ' ? 'espacio' : c === ',' ? 'coma' : c === '.' ? 'punto' : c === '-' ? 'guion' : c.toUpperCase() === c && /[A-ZÑ]/.test(c) ? c + ' mayúscula' : c.toUpperCase();
@@ -70,7 +71,9 @@
         case 'pesca': return letrasTodo.length >= 6 ? { tipo: t, letras: letrasTodo + ' ', n: 8 } : null;
         case 'rocas': case 'memoria': return { tipo: t, letras: letrasTodo, n: 10 };
         case 'eco': return { tipo: t, letras, n: 6 };
-        case 'sprint': return { tipo: t, letras, segundos: 30 };
+        /* Contrarreloj solo cuando ya conoces bastantes letras (fila central completa): con 2-4 letras
+           es repetir lo mismo deprisa y no se entiende. Si no toca, la rotación pasa al siguiente minijuego. */
+        case 'sprint': return letrasTodo.length >= MIN_SPRINT ? { tipo: t, letras, segundos: 30 } : null;
         default: return { tipo: t, letras, n: 16 };
       }
     };
@@ -276,5 +279,5 @@
     titulo: 'Iniciación',
     render(main, p) { return p[0] ? leccion(main, p[0]) : mapa(main); }
   };
-  MECA.iniciacion = { lista, generar, textoGenerado };
+  MECA.iniciacion = { lista, generar, textoGenerado, MIN_SPRINT };
 })();

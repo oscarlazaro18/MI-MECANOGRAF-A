@@ -136,6 +136,23 @@ await prueba('R01', 'Informe imprimible solo para pruebas válidas, con todos lo
   ok(a && ['Prueba', '60,0 s', 'Español', '42 palabras/min', '210 caracteres/min', '96,5 %', 'Examen de 1 min', 'con retroceso', 'no es una acreditación oficial'].every(x => a.includes(x)) && !b.inf && /1 minuto/.test(b.txt), JSON.stringify({ a: (a || '').slice(0, 300), b }));
 });
 
+/* ================= Ajustes de Oscar: Contrarreloj ================= */
+await prueba('CR1', 'Contrarreloj solo en lecciones con 8 o más letras conocidas', async () => {
+  const r = await page.evaluate(() => { const I = MECA.iniciacion, L = I.lista(); let conoc = '';
+    return L.map(l => { conoc += l.nuevas.toLowerCase(); const n = new Set([...conoc].filter(c => /[a-zñ]/.test(c))).size;
+      const ps = I.generar(l); return { id: l.id, n, sprint: ps.some(p => p.tipo === 'sprint'), ej: ps.filter(p => !['intro', 'presenta', 'cierre'].includes(p.tipo)).length }; }); });
+  const malos = r.filter(x => x.sprint && x.n < 8), conSprint = r.filter(x => x.sprint).length, no6 = r.filter(x => x.ej !== 6 && x.id !== 'ini-20');
+  ok(!malos.length && conSprint > 0 && !no6.length, JSON.stringify({ malos, conSprint, no6 }));
+  return `${conSprint} lecciones con Contrarreloj; la primera con ${r.find(x => x.sprint).n} letras`;
+});
+await prueba('CR2', 'Contrarreloj marca en verde la letra acertada', async () => {
+  await page.evaluate(() => { document.querySelector('main').innerHTML = '<div id="spz"></div>'; MECA.juegos.sprint(document.getElementById('spz'), { letras: 'f', segundos: 30 }, () => {}); });
+  await page.keyboard.press('f'); await page.waitForTimeout(50);
+  const r = await page.evaluate(() => ({ bien: document.querySelector('.sp-letra').classList.contains('bien'), hechas: document.querySelector('.sp-hechas').textContent, color: getComputedStyle(document.querySelector('.sp-hechas b')).color }));
+  await page.evaluate(() => { MECA.teclaJuego = null; });
+  ok(r.bien && r.hechas === 'f', JSON.stringify(r)); return r.color;
+});
+
 await prueba('REG', 'Sin errores de JavaScript', async () => { ok(!errores.length, errores.slice(0, 3).join(' | ')); });
 await nav.close(); srv.kill();
 const mal = resultados.filter(r => !r[1]).length;
