@@ -1,6 +1,6 @@
-/* Sala de minijuegos (Aprender › Minijuegos): todos los juegos sueltos, con el grupo de letras
+/* Sala de minijuegos (pestaña «Minijuegos» de la barra superior): todos los juegos sueltos, con el grupo de letras
    y la velocidad que elijas, récord por juego y experiencia para tu pulpo.
-   Para quitarla: borra este archivo, su línea en js/datos.js y el enlace «Minijuegos» de index.html. */
+   Para quitarla: borra este archivo, su línea en js/datos.js y la pestaña «Minijuegos» de index.html. */
 (function () {
   const U = MECA.util, A = MECA.alm, J = MECA.juegos;
   J.info = J.info || {};
@@ -25,7 +25,7 @@
     const letras = (CONJ[pr.conjunto] || CONJ.aprendidas).letras() || CONJ.aprendidas.letras();
     const base = { letras, velocidad: v.v, bpm: v.bpm };
     return Object.assign(base, {
-      burbujas: { n: 24 }, cangrejos: { n: 24 }, pesca: { letras: letras + ' ', n: 12 }, memoria: { n: 14 }, eco: { n: 10 }, ritmo: { n: 28 }, sprint: { segundos: 30 },
+      rocas: { variado: true, tildes: pr.conjunto === 'todas' }, burbujas: { n: 24 }, cangrejos: { n: 24 }, pesca: { letras: letras + ' ', n: 12 }, memoria: { n: 14 }, eco: { n: 10 }, ritmo: { n: 28 }, sprint: { segundos: 30 },
       carriles: { n: 30 }, escalada: { nuevas: letras, conocidas: '', plataformas: 8 }
     }[id] || {});
   }
