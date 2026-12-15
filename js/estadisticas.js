@@ -20,6 +20,7 @@
       });
       const lista = A.sesiones(); lista.push(ses); A.guardarSesiones(lista);
       E.sumarTeclas(res.teclas);
+      E.sumarTiempos(res.tiempos);
       const F = A.get('fallos', { pares: {}, palabras: {} });
       Object.entries(res.pares || {}).forEach(([p, n]) => F.pares[p] = (F.pares[p] || 0) + n);
       Object.entries(res.palabras || {}).forEach(([w, n]) => F.palabras[w] = (F.palabras[w] || 0) + n);
@@ -37,6 +38,20 @@
         const b = KW[c] || (KW[c] = [0, 0]); b[0] += h; b[1] += m;
       });
       A.set('teclas', K); A.set('semanas', W);
+    },
+    /* Tiempo medio hasta acertar cada tecla (ms), total y por semana. Clave «lentitud»:
+       { total: {c: [ms, n]}, semanas: {lunes: {c: [ms, n]}} } (se guardan 26 semanas) */
+    sumarTiempos(delta) {
+      if (!delta || !Object.keys(delta).length) return;
+      const L = Object.assign({ total: {}, semanas: {} }, A.get('lentitud', {})), sem = U.lunes(U.hoy());
+      const LW = L.semanas[sem] = L.semanas[sem] || {};
+      Object.entries(delta).forEach(([c, [ms, n]]) => {
+        const k = c.toLowerCase();
+        const a = L.total[k] || (L.total[k] = [0, 0]); a[0] += ms; a[1] += n;
+        const b = LW[k] || (LW[k] = [0, 0]); b[0] += ms; b[1] += n;
+      });
+      const sems = Object.keys(L.semanas).sort(); sems.slice(0, -26).forEach(k => delete L.semanas[k]);
+      A.set('lentitud', L);
     },
     debiles(n = 8, K) {
       K = K || A.get('teclas', {});

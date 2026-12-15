@@ -37,7 +37,7 @@
       let words;
       if (op.texto) words = U.limpiarTexto(op.texto).split(' ');
       else { words = []; const n = Math.max(60, op.duracion * 2); for (let i = 0; i < n; i++) words.push(op.generador()); }
-      T = { text: words.join(' '), pos: 0, ok: [], start: 0, acum: 0, corriendo: false, ks: 0, good: 0, err: 0, done: false, secs: [], miss: {}, errPos: new Set(), pares: {}, teclas: {}, lastSec: 0, lastKey: 0 };
+      T = { text: words.join(' '), pos: 0, ok: [], start: 0, acum: 0, corriendo: false, ks: 0, good: 0, err: 0, done: false, secs: [], miss: {}, errPos: new Set(), pares: {}, teclas: {}, tiempos: {}, lastSec: 0, lastKey: 0 };
       txt.innerHTML = wordsHtml(words); txt.style.transform = '';
       T.spans = txt.querySelectorAll('.c');
       box.classList.add('idle'); box.classList.remove('typing', 'pausa');
@@ -101,11 +101,16 @@
       arrancar();
       if (primera && op.teclado && op.teclado.enfocar) op.teclado.enfocar();
       if (primera && op.onEmpezar) op.onEmpezar();
-      T.lastKey = performance.now();
+      const ahora = performance.now(), dt = primera || !T.lastKey ? 0 : ahora - T.lastKey;
+      T.lastKey = ahora;
       box.classList.add('typing'); clearTimeout(teclear.t); teclear.t = setTimeout(() => box.classList.remove('typing'), 600);
       const exp = T.text[T.pos];
       T.ks++; op.teclado && op.teclado.pulsar(ch);
-      if (ch === exp) { T.good++; T.ok[T.pos] = true; stat(exp, 1); MECA.sonido.tecla(false); }
+      if (ch === exp) {
+        T.good++; T.ok[T.pos] = true; stat(exp, 1); MECA.sonido.tecla(false);
+        /* tiempo hasta acertar esta tecla (para «teclas más lentas»); se ignoran pausas de más de 3 s */
+        if (dt > 0 && dt < 3000 && exp !== ' ') { const v = T.tiempos[exp] || (T.tiempos[exp] = [0, 0]); v[0] += Math.round(dt); v[1]++; }
+      }
       else {
         T.err++; stat(exp, 0); T.miss[exp] = (T.miss[exp] || 0) + 1; T.errPos.add(T.pos); MECA.sonido.tecla(true);
         const prev = T.text[T.pos - 1];
@@ -145,7 +150,7 @@
       const res = {
         ppm: Math.round(ok / 5 / (e / 60)), bruto: Math.round(T.pos / 5 / (e / 60)),
         prec: Math.round(prec() * 10) / 10, err: T.err, s: Math.round(e), chars: T.pos, correctas: ok, ks: T.ks,
-        miss: T.miss, secs: T.secs, pares: T.pares, palabras: palabrasFalladas(), teclas: T.teclas,
+        miss: T.miss, secs: T.secs, pares: T.pares, palabras: palabrasFalladas(), teclas: T.teclas, tiempos: T.tiempos,
         completo: T.pos >= T.text.length
       };
       op.teclado && op.teclado.resaltar(null);

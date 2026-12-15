@@ -153,10 +153,12 @@
     cont.innerHTML = `<div class="panel"><h2>Tus objetivos</h2>
       ${hay ? `<div class="mt-par">${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}</div><div class="acts"><button class="btn alt" id="mtCambiar">Cambiar objetivos</button></div>` : ''}
       <div id="mtSel"></div>
+      <div id="mtDia" class="mt-dia-box"></div>
       ${m.logrados.length ? `<p class="mute peq-txt">Has conseguido ${m.logrados.length} ${m.logrados.length === 1 ? 'objetivo' : 'objetivos'} 🎉</p>` : ''}</div>
       <details class="panel plan-fecha"${MECA.objetivos.get() || abrirPlan || aviso ? ' open' : ''}><summary><b>Plan con fecha límite</b> <span class="mute">(opcional, para quien quiera afinar con curvas y semáforo)</span></summary><div id="eObj"></div></details>`;
     const abrir = () => MECA.metas.selector(U.$('#mtSel', cont), () => objetivos(cont), { cancelar: hay });
     if (!hay) abrir(); else U.$('#mtCambiar', cont).onclick = () => { U.$('#mtCambiar', cont).hidden = true; MECA.metas.selector(U.$('#mtSel', cont), () => objetivos(cont), { cancelar: true, forzar: false }); };
+    MECA.metas.selectorDiario(U.$('#mtDia', cont));
     panelObjetivo(U.$('#eObj', cont), aviso);
     if (abrirPlan) { const b = U.$('#oNueva', cont); if (b) b.click(); }
   }
@@ -268,8 +270,10 @@
       const filas = ses.slice(-25).reverse();
       U.$('#tS', main).innerHTML = filas.length ? `<table><thead><tr><th>Fecha</th><th>Sección</th><th>Qué</th><th>Ppm</th><th>Precisión</th><th>Tiempo</th></tr></thead><tbody>${filas.map(h => `<tr><td>${U.fechaCorta(h.t)} ${U.hora(h.t)}</td><td>${SECC[h.seccion] || U.esc(h.seccion)}</td><td>${U.esc(h.titulo || h.modo || '')}</td><td class="n">${h.ppm}</td><td class="n">${U.num(h.prec, 1)}%</td><td class="n">${h.s < 120 ? h.s + ' s' : U.minutos(h.s)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Sin sesiones todavía.</div>';
     };
+    /* carpeta desplegable «Más estadísticas» (js/vistas/estad-mas.js) */
+    const mas = MECA.estadMas ? MECA.estadMas.montar(main, main.querySelector('.tiles')) : null;
     requestAnimationFrame(dibujar);
-    let t; const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(dibujar, 150); });
+    let t; const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { dibujar(); mas && mas.redibujar(); }, 150); });
     ro.observe(U.$('#gV', main));
     return () => ro.disconnect();
   }
