@@ -46,11 +46,11 @@
     /* minijuegos nuevos (js/juegos/): uno distinto por lección, en rotación */
     const nIdx = lista().findIndex(l => l.id === lec.id);
     const hay = t => MECA.juegos && MECA.juegos[t] && MECA.juegos.info && MECA.juegos.info[t];
-    const ROT = ['burbujas', 'cangrejos', 'memoria', 'eco', 'ritmo', 'sprint'].filter(hay);
+    const ROT = ['burbujas', 'rocas', 'cangrejos', 'memoria', 'eco', 'ritmo', 'sprint'].filter(hay);
     const extraJuego = (letras, i = 0) => {
       if (!ROT.length || !letras) return null;
       const t = ROT[(nIdx + i) % ROT.length];
-      return t === 'memoria' ? { tipo: t, letras: letrasTodo, n: 10 } : t === 'eco' ? { tipo: t, letras, n: 6 } : t === 'sprint' ? { tipo: t, letras, segundos: 30 } : t === 'ritmo' ? { tipo: t, letras, n: 16, bpm: 50 } : { tipo: t, letras, n: 16 };
+      return t === 'rocas' ? { tipo: t, letras: letrasTodo, n: 10 } : t === 'memoria' ? { tipo: t, letras: letrasTodo, n: 10 } : t === 'eco' ? { tipo: t, letras, n: 6 } : t === 'sprint' ? { tipo: t, letras, segundos: 30 } : t === 'ritmo' ? { tipo: t, letras, n: 16, bpm: 50 } : { tipo: t, letras, n: 16 };
     };
     const pesca = letrasTodo.length >= 6 && hay('pesca') ? { tipo: 'pesca', letras: letrasTodo + ' ', n: 8 } : null;
     if (lec.repaso) {
@@ -72,6 +72,8 @@
       if (juegos) { const e = extraJuego(mezcla(), 1); e && pant.push(e); }
       if (juegos && letrasPrev) pant.push(pesca && nIdx % 2 ? pesca : (extraJuego(mezcla(), 2) || { tipo: 'carriles', letras: mezcla(), n: 20 }));
     }
+    /* lección de tildes: Salta rocas solo con palabras con tilde */
+    if (lec.especial === 'tildes' && hay('rocas')) pant.push({ tipo: 'rocas', letras: 'abcdefghijklmnñopqrstuvwxyz', tildes: true, soloTilde: true, n: 10 });
     pant.push({ tipo: 'repaso', titulo: 'Repaso de la lección', generar: lec.especial ? lec.especial : 'repaso' });
     pant.push({ tipo: 'cierre' });
     return pant;

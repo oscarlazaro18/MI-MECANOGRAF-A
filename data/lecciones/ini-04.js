@@ -11,6 +11,7 @@ MECA.registrar('leccion', 'ini-04', {
     { tipo: 'cangrejos', letras: 'asdfjklñ', n: 18 },
     { tipo: 'memoria', letras: 'asdfjklñ', n: 10 },
     { tipo: 'pesca', letras: 'asdfjklñ', n: 8, palabras: ['sala', 'falda', 'ala', 'la', 'las', 'salsa', 'sal', 'faja', 'da', 'dad', 'lada', 'fallas'] },
+    { tipo: 'rocas', letras: 'asdfjklñ', n: 10 },
     { tipo: 'practica', titulo: 'Palabras con la fila central', texto: 'sala falda ala da las salsa sal lada' },
     { tipo: 'sprint', letras: 'asdfjklñ', segundos: 30 },
     { tipo: 'repaso', titulo: 'Repaso de la fila central', texto: 'asdf jklñ sala falda las alas da sal dada' },
