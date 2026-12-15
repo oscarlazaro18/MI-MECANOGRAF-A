@@ -50,7 +50,7 @@
         U.$('#xConf', main).hidden = true;
         esc = VU().escenario(U.$('#xEsc', main), {
           modo: 'tiempo', duracion: dur * 60, texto: txt, retroceso: !sinRetroceso, pausable: false, inactividad: 0,
-          stop: false, etiqueta: 'Examen: escribe aquí',
+          fallo: MECA.alm.ajustes().modoFallo === 'parar' ? 'segundo' : MECA.alm.ajustes().modoFallo, etiqueta: 'Examen: escribe aquí',
           onReiniciar: () => { if (MECA.motorActivo) MECA.motorActivo.destruir(); U.$('#xEsc', main).innerHTML = ''; U.$('#xConf', main).hidden = false; U.$('#xGo', main).focus(); },
           onFin: res => {
             const ant = previos().filter(s => s.modo === dur + ' min');

@@ -44,7 +44,7 @@
         const { txt, ids } = textoPrueba();
         U.$('#pIntro', main).hidden = true;
         const esc = VU().escenario(U.$('#pEsc', main), {
-          modo: 'tiempo', duracion: SEG, texto: txt, retroceso: true, pausable: false, inactividad: 0, stop: false,
+          modo: 'tiempo', duracion: SEG, texto: txt, retroceso: true, pausable: false, inactividad: 0, fallo: MECA.alm.ajustes().modoFallo === 'parar' ? 'segundo' : MECA.alm.ajustes().modoFallo,
           etiqueta: `Prueba ${i + 1}: escribe aquí`,
           onReiniciar: () => MECA.ir(),
           onFin: res => {

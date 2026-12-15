@@ -32,7 +32,8 @@
           <div class="f"><label for="sTema">Tema visual</label><select id="sTema"><option value="auto">Automático (como el sistema)</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></div>
           <div class="f"><label>Color de acento</label><div class="dots" id="pAcc">${ACCS.map(c => `<button class="dot" data-c="${c}" style="--c:${c}" aria-label="Acento ${c}" aria-pressed="${S.acc === c}"></button>`).join('')}</div></div>
           <div class="f">
-            <label class="sw"><input type="checkbox" id="sStop"${S.stop ? ' checked' : ''}> Parar en cada error (hay que corregir)</label>
+            <label for="sFallo">Al equivocarte</label><select id="sFallo"><option value="segundo">Frenar al segundo fallo (recomendado)</option><option value="parar">Parar en cada error hasta acertar</option><option value="seguir">Seguir siempre, sin frenar</option></select>
+            <p class="mute" style="font-size:13px;margin:4px 0 8px">Recomendado: el primer error se marca en rojo y sigues; si vuelves a fallar justo después, no avanza hasta que pulses la letra correcta. Así, si te comes un espacio, no se estropea toda la palabra.</p>
             <label class="sw"><input type="checkbox" id="sBlind"${S.blind ? ' checked' : ''}> Modo ciego (no marca los errores)</label>
           </div>
           <div class="f">
@@ -70,7 +71,8 @@
       </div></section>`;
       const $ = s => U.$(s, main);
       const guardar = (k, v) => { const S = A.ajustes(); S[k] = v; A.guardarAjustes(S); MECA.aplicarAjustes(); MECA.refrescarCabecera(); };
-      $('#sTema').value = S.tema; $('#sManos').value = S.manos || 'auto';
+      $('#sTema').value = S.tema; $('#sFallo').value = S.modoFallo;
+      $('#sFallo').onchange = e => { const S = A.ajustes(); S.modoFallo = e.target.value; S.stop = e.target.value === 'parar'; A.guardarAjustes(S); U.aviso('Guardado'); }; $('#sManos').value = S.manos || 'auto';
       if (MECA.avatar) { MECA.avatar.armario($('#armario')); if (params[0] === 'pulpo') setTimeout(() => $('#tuPulpo').scrollIntoView({ block: 'start' }), 30); }
       $('#sVida').onchange = e => guardar('mascotaVida', e.target.checked);
       $('#sGuia').onchange = e => guardar('guia', e.target.checked);
@@ -93,7 +95,7 @@
       main.querySelectorAll('[data-probar]').forEach(b => b.onclick = () => MECA.sonido.probar(b.dataset.probar));
       if (params[0] === 'sonido') setTimeout(() => $('#sonido').scrollIntoView({ block: 'start' }), 30);
       if (params[0] === 'aspecto') setTimeout(() => $('#aspecto').scrollIntoView({ block: 'start' }), 30);
-      ['Stop', 'Blind', 'Kb', 'Caps', 'Punct'].forEach(k => $('#s' + k).onchange = e => guardar(k.toLowerCase(), e.target.checked));
+      ['Blind', 'Kb', 'Caps', 'Punct'].forEach(k => $('#s' + k).onchange = e => guardar(k.toLowerCase(), e.target.checked));
       $('#dExp').onclick = () => { A.exportar(false); A.set('ultimaExportacion', Date.now()); U.aviso('Copia descargada'); };
       if ($('#dExpT')) $('#dExpT').onclick = () => { A.exportar(true); U.aviso('Copia de todos los perfiles descargada'); };
       $('#dImp').onchange = async e => {

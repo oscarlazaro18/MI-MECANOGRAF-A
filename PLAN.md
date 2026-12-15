@@ -34,6 +34,14 @@ Decisiones tomadas (lo más simple):
 - Manos: el vídeo de referencia no se pudo reproducir con sonido; solo se vieron fotogramas sueltos (manos translúcidas sobre el teclado que estiran el dedo hacia la tecla). Se hizo con dibujo propio. Estilo automático por el nombre (lista de nombres + terminación en -a); se puede fijar a mano en Perfil.
 - Los minijuegos de la sala registran sesión (cuentan para la racha y la evolución) si hay al menos 10 pulsaciones.
 
+### Modo de fallo «frenar al segundo fallo», de serie (15/12/2026, 15:45)
+Pedido por Oscar a partir de un vídeo de otra web: si te comes un espacio y sigues escribiendo, antes salía mal toda la palabra.
+- **Cómo funciona** (`js/motor.js`, `FALLO`): el primer error se marca en rojo y el cursor avanza. Si la tecla siguiente también es incorrecta, no avanza hasta pulsar la correcta; la letra pulsada aparece un instante en rojo bajo el cursor (`.c.mal::after` en `css/app.css`). Esas pulsaciones bloqueadas no suman errores: la precisión cuenta solo el primero. El retroceso sigue funcionando para corregir.
+- **Ajuste**: Perfil y ajustes › Más ajustes de escritura › «Al equivocarte» (clave `modoFallo` en ajustes: `segundo` de serie, `parar` = el antiguo «Parar en cada error», `seguir` = avanzar siempre). Sustituye a la casilla «Parar en cada error».
+- **Datos guardados**: perfiles sin `modoFallo` pasan a `segundo`, salvo los que tenían marcada «Parar en cada error», que quedan en `parar` (`MECA.alm.ajustes()`).
+- **Dónde aplica**: Práctica, Historias, Fallos, Intermedio, Avanzado, Examen y pruebas de nivel (en Examen y pruebas, `parar` se convierte en `segundo` para no frenar el examen). Las lecciones de Iniciación siguen parando en cada error, como antes. Los minijuegos tienen su propia lógica y no cambian.
+- **Cómo quitarlo**: en `js/almacen.js` poner `modoFallo: 'seguir'` por defecto y quitar la línea de migración.
+
 ### Lecciones más cortas, sin «Al compás» y avance guardado (15/12/2026, 15:00)
 Pedido por Oscar: la lección de F y J se le hacía larga (10 ejercicios), «Al compás» le marea y al cerrar a mitad de lección perdía lo hecho. Los datos guardados se conservan: el progreso de lecciones (`progreso`) no cambia de formato y solo se añade la clave por perfil `enCurso` (se exporta, se importa y se borra con el resto).
 

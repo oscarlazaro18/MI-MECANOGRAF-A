@@ -12,6 +12,8 @@
   const COLORES = ['#f0532d', '#2d6cf0', '#d6246e', '#d99a00', '#0aa5a0', '#8a5cf6'];
   const AJUSTES_DEF = {
     size: 28, caret: 'l', acc: '#f0532d', caps: false, punct: false, stop: false, blind: false,
+    /* modo de fallo (js/motor.js): 'segundo' (de serie), 'parar' o 'seguir' */
+    modoFallo: 'segundo',
     sound: false, kb: true, fing: true, heat: false, tema: 'auto', minutosDia: 0,
     rapMode: 'palabras', rapLen: 't60', sabe: null, manos: 'auto', manosKb: false,
     /* objetivo diario: minutosDia > 0 = propio; 0 = automático (semanal ÷ 7); diaNo = sin objetivo diario */
@@ -36,7 +38,12 @@
     clave(k, id) { return PRE + 'p.' + (id || A.activoId()) + '.' + k; },
     get(k, d, id) { return raw.get(A.clave(k, id), d); },
     set(k, v, id) { return raw.set(A.clave(k, id), v); },
-    ajustes() { return Object.assign({}, AJUSTES_DEF, A.get('ajustes', {})); },
+    ajustes() {
+      const g = A.get('ajustes', {}), S = Object.assign({}, AJUSTES_DEF, g);
+      /* perfiles de antes del modo de fallo: quien marcó «parar en cada error» lo conserva; el resto pasa al nuevo de serie */
+      if (!g.modoFallo) S.modoFallo = g.stop ? 'parar' : 'segundo';
+      return S;
+    },
     guardarAjustes(S) { A.set('ajustes', S); },
 
     crear(nombre, extra = {}) {

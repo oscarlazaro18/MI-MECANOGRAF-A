@@ -7,10 +7,14 @@
     const S = MECA.alm.ajustes();
     op = Object.assign({
       modo: 'tiempo', duracion: 60, texto: null, generador: null, teclado: null,
-      retroceso: true, pausable: true, stop: S.stop, blind: S.blind, caret: S.caret,
+      retroceso: true, pausable: true, blind: S.blind, caret: S.caret,
       inactividad: 10, mostrarProgreso: true, etiqueta: 'Escribe aquí',
       onFin: null, onEmpezar: null, onReiniciar: null, onProgreso: null
     }, op);
+    /* Modo de fallo: 'segundo' (de serie) = el primer error se marca en rojo y avanza, pero si la
+       siguiente tecla también es incorrecta no deja avanzar hasta acertarla (solo cuenta el primer
+       error); 'parar' = para en cada error; 'seguir' = avanza siempre. stop: true/false fuerza parar/seguir. */
+    const FALLO = op.fallo || (op.stop === true ? 'parar' : op.stop === false ? 'seguir' : (S.modoFallo || 'segundo'));
     cont.innerHTML = `
       <div class="live" aria-live="off">
         <div><b class="lt">0</b><span class="ltl">s</span></div>
@@ -51,7 +55,7 @@
       T.spans = txt.querySelectorAll('.c');
     }
     function setCur() {
-      const prev = txt.querySelector('.cur'); prev && prev.classList.remove('cur');
+      const prev = txt.querySelector('.cur'); prev && prev.classList.remove('cur', 'mal');
       const s = T.spans[T.pos];
       if (s) { s.classList.add('cur'); const lh = parseFloat(getComputedStyle(txt).lineHeight); const top = s.offsetTop; txt.style.transform = top > lh ? `translateY(${-(top - lh)}px)` : ''; }
       if (op.teclado) op.teclado.resaltar(T.text[T.pos]);
@@ -95,6 +99,13 @@
       if (c === undefined) return;
       const v = T.teclas[c] || (T.teclas[c] = [0, 0]); ok ? v[0]++ : v[1]++;
     }
+    /* la letra pulsada por error aparece un instante en rojo bajo la letra que toca */
+    function fantasma(ch) {
+      const s = T.spans[T.pos]; if (!s) return;
+      s.dataset.mal = ch === ' ' ? '␣' : ch;
+      s.classList.remove('mal'); void s.offsetWidth; s.classList.add('mal');
+      clearTimeout(fantasma.t); fantasma.t = setTimeout(() => s.classList.remove('mal'), 800);
+    }
     function teclear(ch) {
       if (!T || T.done) return;
       const primera = !T.start && !T.acum;
@@ -105,7 +116,12 @@
       T.lastKey = ahora;
       box.classList.add('typing'); clearTimeout(teclear.t); teclear.t = setTimeout(() => box.classList.remove('typing'), 600);
       const exp = T.text[T.pos];
-      T.ks++; op.teclado && op.teclado.pulsar(ch);
+      op.teclado && op.teclado.pulsar(ch);
+      /* segundo error seguido: no avanza ni cuenta otro error, hasta pulsar la tecla correcta */
+      if (ch !== exp && FALLO === 'segundo' && T.pos > 0 && T.ok[T.pos - 1] === false) {
+        MECA.sonido.tecla(true); fantasma(ch); return;
+      }
+      T.ks++;
       if (ch === exp) {
         T.good++; T.ok[T.pos] = true; stat(exp, 1); MECA.sonido.tecla(false);
         /* tiempo hasta acertar esta tecla (para «teclas más lentas»); se ignoran pausas de más de 3 s */
@@ -115,7 +131,7 @@
         T.err++; stat(exp, 0); T.miss[exp] = (T.miss[exp] || 0) + 1; T.errPos.add(T.pos); MECA.sonido.tecla(true);
         const prev = T.text[T.pos - 1];
         if (prev && prev !== ' ' && exp !== ' ') { const par = (prev + exp).toLowerCase(); T.pares[par] = (T.pares[par] || 0) + 1; }
-        if (op.stop) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); live(); return; }
+        if (FALLO === 'parar') { fantasma(ch); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); live(); return; }
         T.ok[T.pos] = false;
       }
       T.spans[T.pos].classList.add(T.ok[T.pos] ? 'ok' : 'no');
@@ -177,6 +193,7 @@
       reiniciar() { if (op.onReiniciar) op.onReiniciar(); else { nuevo(); M.foco(); } },
       terminar: () => T && !T.done && (T.start || T.acum) && fin(),
       estado: () => T,
+      modoFallo: FALLO,
       activo: () => T && !T.done,
       destruir() { clearInterval(timer); if (MECA.motorActivo === M) MECA.motorActivo = null; },
       pausar: () => T && T.corriendo && pausar(false)

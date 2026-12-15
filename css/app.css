@@ -131,6 +131,10 @@ details.tablavista summary{cursor:pointer;color:var(--mute);min-height:32px;disp
 .blind .c.no,.blind .c.ok{color:var(--b-ink);background:none;text-decoration:none;box-shadow:none}
 @keyframes blink{50%{opacity:0}}
 .box.shake{animation:shake .18s}
+/* modo de fallo: letra pulsada por error, un instante bajo la letra que toca (js/motor.js) */
+.c.mal::after{content:attr(data-mal);position:absolute;left:50%;top:80%;transform:translateX(-50%);font-size:.65em;line-height:1;font-weight:700;color:var(--t-no-base);pointer-events:none;animation:fantasma .8s ease-out forwards}
+@keyframes fantasma{0%,55%{opacity:1}100%{opacity:0}}
+.blind .c.mal::after{display:none}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .hid{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;border:0;padding:0}
 /* Aviso para empezar: franja bajo el texto, sin tapar ni emborronar la primera letra */
