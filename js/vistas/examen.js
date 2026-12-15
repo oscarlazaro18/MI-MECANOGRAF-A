@@ -1,9 +1,17 @@
 /* Modo examen: pruebas cronometradas con textos de tus temas, sin pausa. */
 (function () {
   const U = MECA.util, A = MECA.alm, D = MECA.datos, VU = () => MECA.vistaUtil;
-  let dur = 1, sinRetroceso = false, temas = null;
+  let dur = 1, sinRetroceso = false, temas = null, idioma = 'es';
 
+  /* R02: examen en inglés con textos propios (data/textos-en.js); marcas separadas por idioma del texto.
+     El teclado sigue siendo el español y el curso no cambia. */
+  function textoIngles(minutos) {
+    const l = U.barajar(D.textosEn.slice()), necesario = minutos * 700; let txt = '';
+    while (txt.length < necesario && l.length) txt += (txt ? ' ' : '') + l.map(t => U.limpiarTexto(t.texto)).join(' ');
+    return { txt, ids: l.map(t => t.id) };
+  }
   function textoExamen(minutos, ts) {
+    if (idioma === 'en') return textoIngles(minutos);
     const usados = A.sesiones().filter(s => s.seccion === 'examen').slice(-10).flatMap(s => s.textos || []);
     let lista = U.barajar(MECA.gen.textos(ts.length ? ts : null));
     lista = lista.filter(t => !usados.includes(t.id)).concat(lista.filter(t => usados.includes(t.id)));
@@ -13,7 +21,7 @@
     return { txt, ids };
   }
 
-  const grupo = s => s.modo + (s.borrado === 'no' ? ' sin retroceso' : '') + (s.v ? '' : ' (antiguo)');
+  const grupo = s => s.modo + (s.borrado === 'no' ? ' sin retroceso' : '') + (s.idioma === 'en' ? ' · inglés' : '') + (s.v ? '' : ' (antiguo)');
 
   MECA.vistas.examen = {
     titulo: 'Modo examen',
@@ -26,6 +34,7 @@
         <div id="xConf">
           <div class="controles"><span class="lbl">Duración:</span><div class="chips" id="xDur">${durs.map(d => `<button class="chip" data-d="${d}" aria-pressed="${dur === d}">${d} min</button>`).join('')}</div>
           <span class="sep"></span><label class="sw" style="color:var(--b-mute)"><input type="checkbox" id="xBack"${sinRetroceso ? ' checked' : ''}> Sin retroceso (no se puede borrar)</label></div>
+          <div class="controles"><span class="lbl">Idioma del texto:</span><div class="chips" id="xIdi">${[['es', 'Español'], ['en', 'Inglés']].map(([k, t]) => `<button class="chip" data-i="${k}" aria-pressed="${idioma === k}">${t}</button>`).join('')}</div></div>
           <div class="controles"><span class="lbl">Temas:</span><div class="chips" id="xTemas">${VU().chipsTemas(temas)}</div></div>
           <div class="acts" style="margin:4px 0 20px"><button class="btn" id="xGo">Empezar examen</button></div>
         </div>
@@ -42,6 +51,7 @@
       pintarHist();
       main.querySelectorAll('#xDur .chip').forEach(b => b.onclick = () => { dur = +b.dataset.d; main.querySelectorAll('#xDur .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); });
       U.$('#xBack', main).onchange = e => sinRetroceso = e.target.checked;
+      main.querySelectorAll('#xIdi .chip').forEach(b => b.onclick = () => { idioma = b.dataset.i; main.querySelectorAll('#xIdi .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); });
       main.querySelectorAll('#xTemas .chip').forEach(b => b.onclick = () => {
         const id = b.dataset.tema;
         temas = id === '*' ? [] : temas.includes(id) ? temas.filter(x => x !== id) : [...temas, id];
@@ -56,7 +66,7 @@
           fallo: MECA.alm.ajustes().modoFallo === 'parar' ? 'segundo' : MECA.alm.ajustes().modoFallo, etiqueta: 'Examen: escribe aquí',
           onReiniciar: () => { if (MECA.motorActivo) MECA.motorActivo.destruir(); U.$('#xEsc', main).innerHTML = ''; U.$('#xConf', main).hidden = false; U.$('#xGo', main).focus(); },
           onFin: res => {
-            const ses = MECA.estad.registrar({ seccion: 'examen', modo: dur + ' min', titulo: 'Examen de ' + dur + ' min', textos: ids, longitud: dur >= 3 ? 'largo' : 'medio' }, res);
+            const ses = MECA.estad.registrar({ seccion: 'examen', modo: dur + ' min', titulo: 'Examen de ' + dur + ' min', textos: ids, longitud: dur >= 3 ? 'largo' : 'medio', idioma }, res);
             const V = MECA.validez, ant = ses ? previos().filter(s => s.id !== ses.id && V.clave(s) === V.clave(ses)) : [];
             const mejor = ant.length ? Math.max(...ant.map(s => s.ppm)) : 0, g = ses ? grupo(ses) : dur + ' min';
             const nota = !ses ? 'Demasiado corto: no se guarda.' : !ant.length ? `Es tu primer examen de este tipo (${g}): ya tienes una referencia.` : res.ppm > mejor ? `¡Superas tu mejor examen de ${g} (${mejor} ppm)!` : `Tu mejor examen de ${g} es de ${mejor} ppm; la media, ${Math.round(U.media(ant.map(s => s.ppm)))} ppm.`;

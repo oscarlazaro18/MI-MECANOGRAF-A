@@ -39,9 +39,10 @@
     /* {ppm, cpm} sin redondear; null si no hay tiempo */
     metricas(correctas, s) { return s > 0 ? { ppm: correctas / 5 / (s / 60), cpm: correctas / (s / 60) } : { ppm: null, cpm: null }; },
     /* Marca principal: {ppm, ses} (ppm null si no hay ninguna válida) */
-    mejor(ses) { const m = maximo(filtrar(ses, 'marca')); return { ppm: m ? m.ppm : null, ses: m }; },
+    /* R02: las marcas van por idioma del texto (de serie, español) */
+    mejor(ses, idioma = 'es') { const m = maximo(filtrar(ses, 'marca').filter(h => (h.idioma || 'es') === idioma)); return { ppm: m ? m.ppm : null, ses: m }; },
     /* Marca de pruebas cortas: válidas para entrenamiento pero no para la marca principal */
-    mejorCorta(ses) { const m = maximo(filtrar(ses, 'entrenamiento').filter(h => !vale(h, 'marca'))); return { ppm: m ? m.ppm : null, ses: m }; },
+    mejorCorta(ses, idioma = 'es') { const m = maximo(filtrar(ses, 'entrenamiento').filter(h => !vale(h, 'marca') && (h.idioma || 'es') === idioma)); return { ppm: m ? m.ppm : null, ses: m }; },
     /* Clave de comparación: dos sesiones solo compiten en un récord específico si tienen la misma */
     clave(h) {
       if (!h.v) return 'antigua|' + h.seccion + '|' + (h.modo || '');
@@ -54,7 +55,7 @@
       const contenido = meta.seccion === 'examen' ? 'textos' : meta.textoId ? 'texto' : RAPIDOS[meta.modo] || meta.modo || meta.seccion;
       return {
         v: VERSION, tipo: c.modo || 'texto', durConf: c.modo === 'tiempo' ? c.duracion : null, sReal: res.sReal != null ? res.sReal : res.s,
-        idioma: 'es', distribucion: 'es-ISO', ayudas: { teclado: !!S.kb, manos: S.manos !== 'no' && !!S.manosKb, ciego: !!c.ciego },
+        idioma: meta.idioma || 'es', distribucion: 'es-ISO', ayudas: { teclado: !!S.kb, manos: S.manos !== 'no' && !!S.manosKb, ciego: !!c.ciego },
         borrado: c.retroceso === false ? 'no' : 'si', fallo: c.fallo || S.modoFallo, contenido,
         rep: meta.textoId ? ses.filter(h => h.textoId === meta.textoId).length + 1 : 1,
         cpm: res.cpm != null ? Math.round(res.cpm) : null, corregidos: res.corregidos, pendientes: res.pendientes, correcciones: res.correcciones

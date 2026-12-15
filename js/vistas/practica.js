@@ -21,7 +21,9 @@
       <div class="pestanas" role="tablist">
         <button role="tab" aria-selected="${tab === 'textos'}" data-tab="">Textos por tema</button>
         <button role="tab" aria-selected="${tab === 'rapidos'}" data-tab="rapidos">Ejercicios rápidos</button>
-        <button role="tab" aria-selected="${tab === 'mistextos'}" data-tab="mistextos">Mis textos</button></div>`;
+        <button role="tab" aria-selected="${tab === 'mistextos'}" data-tab="mistextos">Mis textos</button>
+        <button role="tab" aria-selected="${tab === 'libros'}" data-tab="libros">Libros</button>
+        <button role="tab" aria-selected="${tab === 'citas'}" data-tab="citas">Citas</button></div>`;
   }
   function enlazarPestanas(main) { main.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => location.hash = '#/practica' + (b.dataset.tab ? '/' + b.dataset.tab : '')); }
   /* Mejor marca por texto */
@@ -35,11 +37,12 @@
         modo: 'texto', texto: op.texto, onReiniciar: empezar,
         onFin: res => {
           const ses = MECA.estad.registrar(op.meta, res);
+          if (op.alTerminar) op.alTerminar(res, ses);
           const best = ses && marcasPrevias !== null && res.ppm > marcasPrevias && marcasPrevias > 0;
           VU().mostrarResultado(esc, res, {
             titulo: best ? '¡Nueva mejor marca en este texto!' : 'palabras por minuto',
             facts: [['Texto', res.completo ? 'completo' : Math.round(res.chars / U.limpiarTexto(op.texto).length * 100) + '%']],
-            nota: res.ks < 10 ? 'Sesión demasiado corta: no se guarda en tu historial.' : '',
+            nota: (op.notaFin ? op.notaFin + ' ' : '') + (res.ks < 10 ? 'Sesión demasiado corta: no se guarda en tu historial.' : ''),
             botones: (op.siguiente ? '<button class="btn" data-a="sig">Siguiente texto</button>' : '') + '<button class="btn alt" data-a="rep">Repetir</button>' + (op.volver ? `<a class="btn alt" href="${op.volver}">Elegir otro</a>` : '') + '<a class="btn alt" href="#/fallos">Practicar mis fallos</a>'
           });
           esc.res.querySelector('[data-a=rep]').onclick = empezar;
@@ -171,7 +174,7 @@
     main.innerHTML = `<section class="band oscuro"><div class="wrap">${cabecera('mistextos')}
       <div class="grid2"><div><h3>Tus textos</h3><div class="lista-textos" id="mLista" style="grid-template-columns:1fr"></div></div>
       <div class="f"><label for="mTa" style="color:var(--b-mute)">Pega aquí apuntes, definiciones o lo que quieras practicar. Separa cada texto con una línea en blanco.</label><textarea id="mTa" style="min-height:260px;background:var(--b-card);border-color:var(--b-line);color:var(--b-ink)"></textarea><p class="note" style="color:#a9abb2">Se guarda solo, en tu perfil. Practicar con tus apuntes es una forma de repasar mientras ganas velocidad.</p></div></div>
-      </div></section><section class="band stage pegado" id="mSesWrap" hidden><div class="wrap" id="mSes"></div></section>`;
+      <div id="mBib" style="margin-top:20px"></div></div></section><section class="band stage pegado" id="mSesWrap" hidden><div class="wrap" id="mSes"></div></section>`;
     enlazarPestanas(main);
     const ta = U.$('#mTa', main); ta.value = A.get('mistextos', '');
     let quitar = null;
@@ -188,6 +191,11 @@
       U.$('#mSesWrap', main).scrollIntoView({ behavior: 'smooth' });
     };
     ta.addEventListener('input', () => { A.set('mistextos', ta.value); pintar(); });
+    MECA.biblio.panel(U.$('#mBib', main), x => {
+      quitar && quitar(); U.$('#mSesWrap', main).hidden = false;
+      quitar = sesionTexto(U.$('#mSes', main), { texto: x.texto, titulo: x.titulo, meta: { seccion: 'practica', modo: 'mistextos', titulo: 'Biblioteca: ' + x.titulo } });
+      U.$('#mSesWrap', main).scrollIntoView({ behavior: 'smooth' });
+    });
     pintar();
     return () => quitar && quitar();
   }
@@ -204,6 +212,8 @@
       }
       if (p[0] === 'rapidos') return vistaRapidos(main);
       if (p[0] === 'mistextos') return vistaMisTextos(main);
+      if (p[0] === 'libros') return MECA.libros.vista(main, p.slice(1), cabecera, enlazarPestanas);
+      if (p[0] === 'citas') return MECA.citas.vista(main, cabecera, enlazarPestanas);
       return vistaTextos(main);
     }
   };

@@ -6,6 +6,9 @@ window.MECA_INDICE = [
   'data/temas.js',
   'data/palabras.js',
   'data/codigo.js',
+  'data/citas.js',
+  'data/textos-en.js',
+  'data/libros/faro.js',
   'data/avatar.js',
 
   /* Textos por tema */
