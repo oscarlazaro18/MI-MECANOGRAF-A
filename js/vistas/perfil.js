@@ -16,6 +16,18 @@
         <div class="panel seccion-perfil"><h2>Tus temas</h2><p class="mute">Práctica, Examen, Historias y Avanzado eligen textos de estos temas. Sin ninguno marcado, se mezclan todos.</p><div id="pGus">${MECA.gustosUI.html(A.get('gustos', []))}</div></div>
         ${MECA.aspecto ? '<div class="panel seccion-perfil" id="aspecto"><h2>Aspecto del texto al escribir</h2><p class="mute">Elige cómo se ven las letras que aciertas, las que fallas, la letra actual y las que faltan. La vista previa cambia al momento.</p><div id="pAsp"></div></div>' : ''}
         <div class="panel seccion-perfil"><h2>Objetivo diario</h2><p class="mute">Lo verás en Inicio y arriba, junto a tu racha: lo que llevas hoy frente a tu objetivo.</p><div id="sDia"></div></div>
+        <div class="panel seccion-perfil" id="sonido"><h2>Sonido</h2><p class="mute">Apagado de serie. Los sonidos se crean en el propio navegador, son cortos y suaves, y nunca sustituyen a lo que ves en pantalla.</p>
+          <label class="sw snd-main"><input type="checkbox" id="sSound"${S.sound ? ' checked' : ''}> Activar sonidos</label>
+          <fieldset class="snd-det" id="sndDet"${S.sound ? '' : ' disabled'}><legend class="sr">Opciones de sonido</legend><div class="form">
+            <div class="f"><label for="sVol">Volumen: <output id="sVolN" for="sVol">${S.sVol}</output> %</label><input type="range" id="sVol" min="0" max="100" step="5" value="${S.sVol}" aria-valuetext="${S.sVol} por ciento">
+              <label for="sTipo">Sonido de las teclas</label><select id="sTipo"><option value="suave">Clic suave</option><option value="maquina">Máquina de escribir</option><option value="gota">Gota de agua</option></select></div>
+            <div class="f snd-grupos">
+              <div class="snd-g"><label class="sw"><input type="checkbox" id="sTeclas"${S.sTeclas !== false ? ' checked' : ''}> Al teclear (clic al acertar, golpecito al fallar)</label><button class="btn alt peq" data-probar="teclas" aria-label="Probar sonido al teclear">▶ Probar</button></div>
+              <div class="snd-g"><label class="sw"><input type="checkbox" id="sJuegos"${S.sJuegos !== false ? ' checked' : ''}> Minijuegos y logros</label><button class="btn alt peq" data-probar="juegos" aria-label="Probar sonidos de minijuegos">▶ Probar</button></div>
+              <div class="snd-g"><label class="sw"><input type="checkbox" id="sPulpo"${S.sPulpo !== false ? ' checked' : ''}> Voz de Octavio (mimos, reacciones, subir de nivel)</label><button class="btn alt peq" data-probar="pulpo" aria-label="Probar la voz de Octavio">▶ Probar</button></div>
+            </div>
+          </div></fieldset>
+        </div>
         <div class="panel seccion-perfil"><h2>Más ajustes de escritura</h2><div class="form">
           <div class="f"><label for="sTema">Tema visual</label><select id="sTema"><option value="auto">Automático (como el sistema)</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></div>
           <div class="f"><label>Color de acento</label><div class="dots" id="pAcc">${ACCS.map(c => `<button class="dot" data-c="${c}" style="--c:${c}" aria-label="Acento ${c}" aria-pressed="${S.acc === c}"></button>`).join('')}</div></div>
@@ -24,7 +36,6 @@
             <label class="sw"><input type="checkbox" id="sBlind"${S.blind ? ' checked' : ''}> Modo ciego (no marca los errores)</label>
           </div>
           <div class="f">
-            <label class="sw"><input type="checkbox" id="sSound"${S.sound ? ' checked' : ''}> Sonido de teclas</label>
             <label class="sw"><input type="checkbox" id="sKb"${S.kb ? ' checked' : ''}> Mostrar teclado en pantalla</label>
           </div>
           <div class="f">
@@ -72,8 +83,17 @@
       $('#sTema').onchange = e => guardar('tema', e.target.value);
       if (MECA.aspecto) MECA.aspecto.panel($('#pAsp'));
       if (MECA.metas) MECA.metas.selectorDiario($('#sDia'));
+      /* Sonido (js/sonido.js) */
+      $('#sTipo').value = S.sTipo || 'suave';
+      $('#sSound').onchange = e => { guardar('sound', e.target.checked); $('#sndDet').disabled = !e.target.checked; if (e.target.checked) MECA.sonido.probar('pulpo'); };
+      $('#sVol').oninput = e => { $('#sVolN').textContent = e.target.value; e.target.setAttribute('aria-valuetext', e.target.value + ' por ciento'); };
+      $('#sVol').onchange = e => { guardar('sVol', +e.target.value); MECA.sonido.probar('teclas'); };
+      $('#sTipo').onchange = e => { guardar('sTipo', e.target.value); MECA.sonido.probar('teclas'); };
+      ['Teclas', 'Juegos', 'Pulpo'].forEach(k => $('#s' + k).onchange = e => guardar('s' + k, e.target.checked));
+      main.querySelectorAll('[data-probar]').forEach(b => b.onclick = () => MECA.sonido.probar(b.dataset.probar));
+      if (params[0] === 'sonido') setTimeout(() => $('#sonido').scrollIntoView({ block: 'start' }), 30);
       if (params[0] === 'aspecto') setTimeout(() => $('#aspecto').scrollIntoView({ block: 'start' }), 30);
-      ['Stop', 'Blind', 'Sound', 'Kb', 'Caps', 'Punct'].forEach(k => $('#s' + k).onchange = e => guardar(k.toLowerCase(), e.target.checked));
+      ['Stop', 'Blind', 'Kb', 'Caps', 'Punct'].forEach(k => $('#s' + k).onchange = e => guardar(k.toLowerCase(), e.target.checked));
       $('#dExp').onclick = () => { A.exportar(false); A.set('ultimaExportacion', Date.now()); U.aviso('Copia descargada'); };
       if ($('#dExpT')) $('#dExpT').onclick = () => { A.exportar(true); U.aviso('Copia de todos los perfiles descargada'); };
       $('#dImp').onchange = async e => {

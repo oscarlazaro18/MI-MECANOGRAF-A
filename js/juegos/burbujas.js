@@ -48,7 +48,7 @@
       const now = performance.now();
       const cand = vivas.filter(b => b.ch === ch).sort((a, b) => (now - b.t) / b.d - (now - a.t) / a.d)[0];
       if (!cand) { const obj = vivas.slice().sort((a, b) => (now - b.t) / b.d - (now - a.t) / a.d)[0]; C.pulsa(obj ? obj.ch : ch, false); combo = 0; MECA.sonido.tecla(true); mar.classList.remove('mal'); void mar.offsetWidth; mar.classList.add('mal'); return; }
-      C.pulsa(ch, true); combo++; puntos += 10 + Math.min(combo, 10) * 2; $p.textContent = puntos; MECA.sonido.tecla(false);
+      C.pulsa(ch, true); combo++; puntos += 10 + Math.min(combo, 10) * 2; $p.textContent = puntos; MECA.sonido.pop ? MECA.sonido.pop() : MECA.sonido.tecla(false);
       vivas = vivas.filter(b => b !== cand); cand.el.classList.add('pop'); setTimeout(() => cand.el.remove(), 250);
       hechas++; $c.textContent = `${hechas} / ${n}`; marcar();
     }

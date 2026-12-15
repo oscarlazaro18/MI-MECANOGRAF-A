@@ -106,6 +106,17 @@ Al escribir solo se veía el teclado y no entero. Ahora:
 - Probado con Chromium a 1920×1080, 1366×768, 1280×720, 1024×768, 768×1024 y 390×844, en Práctica, ejercicios rápidos, lecciones y minijuegos.
 - Archivos: `js/teclado.js` (bloque «Encaje en pantalla»), `css/teclado.css`, `js/manos.js`, `js/app.js` (escenario), `js/motor.js` (una línea), `js/vistas/iniciacion.js`, `js/vistas/juegos.js`. Para quitarlo: revertir su commit, o pasar `encajar: false` a `MECA.Teclado`.
 
+### Sonidos opcionales (15/12/2026)
+Antes había un único interruptor «Sonido de teclas» con pitidos sencillos. Ahora hay un panel **Perfil y ajustes › Sonido** (enlace directo `#/perfil/sonido`):
+- **Apagado de serie** (también en perfiles nuevos). Quien ya lo tenía encendido lo conserva. No se tocan ni migran otros datos guardados.
+- Volumen de 0 a 100 % (40 % por defecto, con curva suave: suena bajito), botón «Probar» en cada grupo y tres grupos que se pueden callar por separado: **al teclear** (clic al acertar, golpecito grave al fallar), **minijuegos y logros** (acierto, fallo, salto, burbuja que explota, golpe de tambor en Al compás, fanfarria al terminar) y **voz de Octavio** (blub al hacerle mimos, burbujas al limpiarlo, bostezo al despertarlo, melodía al terminar un texto según cómo haya ido, al subir de nivel y con los regalos).
+- Tres estilos de clic: suave, máquina de escribir y gota de agua.
+- Todo se genera con Web Audio API en el navegador: sin archivos de audio ni derechos de autor.
+- Navegador: no suena nada hasta el primer clic o tecla (regla de autoplay); se calla si la pestaña está oculta. Accesibilidad: el sonido nunca es la única señal (todo sigue viéndose), controles con etiqueta y el volumen anuncia el porcentaje.
+- Latencia: un único `AudioContext` en modo `interactive`, ajustes en caché (no se lee el almacenamiento en cada tecla), ruido precalculado; cada sonido de tecla cuesta unos 0,1 ms.
+- Probado con Chromium a 1366×768 y Pixel 7: apagado por defecto, activar, probar, escribir en Práctica (20 sonidos para 10 teclas: clic + cuerpo), grupo de teclas callado y volumen 0 sin sonido, todas las melodías sin errores y las sesiones guardadas intactas.
+- Archivos: `js/sonido.js` (reescrito), `js/vistas/perfil.js` (panel), `js/almacen.js` (valores por defecto `sVol`, `sTeclas`, `sJuegos`, `sPulpo`, `sTipo`), `css/app.css` (bloque «Sonido»), y una línea en `js/mascota.js`, `js/avatar.js`, `js/juegos/burbujas.js`, `js/juegos/ritmo.js`, `js/vistas/iniciacion.js`. **Para quitarlo**: revertir su commit (vuelve el interruptor antiguo), o para silenciarlo del todo sin tocar nada más, dejar `puede()` en `js/sonido.js` devolviendo siempre `false`.
+
 ### Modo claro y oscuro con un botón (15/12/2026)
 Antes solo se cambiaba en Perfil y ajustes, y en modo claro casi todo seguía oscuro (cabecera, menú, zona de escribir, teclado, Iniciación, Historias, minijuegos…). Ahora:
 - Botón sol/luna en la cabecera, en todas las pantallas (en móvil solo el icono). Un clic alterna claro ↔ oscuro y se recuerda en el navegador y en el perfil.

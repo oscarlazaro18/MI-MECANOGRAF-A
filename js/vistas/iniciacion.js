@@ -121,7 +121,7 @@
   MECA.enlazarSonido = cont => cont.querySelectorAll('[data-sonido]').forEach(b => b.onclick = () => {
     const S = A.ajustes(); S.sound = !S.sound; A.guardarAjustes(S);
     cont.querySelectorAll('[data-sonido]').forEach(x => { x.setAttribute('aria-pressed', S.sound); x.textContent = S.sound ? '🔊 Sonido activado' : '🔇 Sonido apagado'; });
-    if (S.sound) MECA.sonido.acierto();
+    if (S.sound) MECA.sonido.probar('teclas');
   });
 
   /* ---------- lección ---------- */

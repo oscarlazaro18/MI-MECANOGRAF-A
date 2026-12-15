@@ -548,3 +548,9 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 .g-et.hecha{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}
 .g-et.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 @media(max-width:860px){.guia-b::before{display:none}}
+/* Sonido (Perfil › Sonido, js/sonido.js) */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.snd-det{border:0;padding:0;margin:8px 0 0;min-width:0}
+.snd-det[disabled]{opacity:.45}
+.snd-g{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.snd-g .sw{flex:1 1 220px;display:flex;margin:0;color:inherit;font-size:inherit}

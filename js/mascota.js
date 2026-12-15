@@ -107,7 +107,7 @@
       fx.innerHTML = Array.from({ length: 7 }, (_, i) => `<span style="--i:${i}">${efecto === 'burbujas' ? '🫧' : '💕'}</span>`).join('');
       cont.appendChild(fx); setTimeout(() => { if (fx.parentNode) fx.parentNode.removeChild(fx); }, 1600);
     }
-    MECA.sonido && MECA.sonido.acierto && MECA.sonido.acierto();
+    MECA.sonido && MECA.sonido.pulpo && MECA.sonido.pulpo(est.clave === 'sucio' ? 'limpio' : est.clave === 'dormido' ? 'despierto' : 'mimo');
     return frase;
   }
 
@@ -119,6 +119,7 @@
     if (!nuevo) return;
     REGALOS.filter(([n]) => racha >= n).forEach(([n]) => { if (!m.regalos.includes(n)) m.regalos.push(n); });
     guardar(m);
+    MECA.sonido && MECA.sonido.pulpo && MECA.sonido.pulpo('regalo');
     U.aviso(`🎁 Octavio te trae un regalo por ${nuevo[0]} días seguidos: +${nuevo[1]} XP para tu pulpo.`);
   }
   const xpGanada = () => leer().regalos.reduce((a, n) => a + ((REGALOS.find(r => r[0] === n) || [0, 0])[1]), 0);
@@ -130,6 +131,7 @@
     if (res.prec >= 97) { animo = 'animo'; frase = U.pick(['¡Casi sin fallos! Estoy orgullosísimo.', '¡Qué precisión! Ocho tentáculos aplaudiendo.', '¡Impecable!']); }
     else if (res.prec < 85) { animo = 'sorpresa'; frase = U.pick(['¡Uy, cuántos baches! Prueba un poco más despacio: la velocidad llega sola.', 'Despacito y con buena letra: primero acertar, luego correr.']); }
     else frase = U.pick(['¡Bien hecho! Otro texto y estás on fire.', '¡Sigue así!', 'Cada texto cuenta. ¡Vamos!']);
+    MECA.sonido && MECA.sonido.pulpo && MECA.sonido.pulpo(animo === 'animo' ? 'orgullo' : animo === 'sorpresa' ? 'animo' : 'bien');
     return `<div class="m-reac">${dibujo({ animo, clase: 'mini' }, Object.assign(estado(), { animo, capas: '', clave: 'reac' }))}<p>${U.esc(frase)}</p></div>`;
   }
 

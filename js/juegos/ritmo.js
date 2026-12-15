@@ -55,7 +55,7 @@
       el.classList.add('tocada', tipo);
       aviso(tipo === 'perfecta' ? '¡Perfecta!' : tipo === 'bien' ? 'Bien' : 'Justo', tipo);
       cont.querySelector('.rt-p').textContent = puntos; cont.querySelector('.rt-c').textContent = combo;
-      MECA.sonido.tecla(false);
+      MECA.sonido.golpe ? MECA.sonido.golpe(tipo === 'perfecta') : MECA.sonido.tecla(false);
     }
     MECA.teclaJuego = tecla;
     raf = requestAnimationFrame(paso);

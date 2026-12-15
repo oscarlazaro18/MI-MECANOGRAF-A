@@ -21,7 +21,9 @@
     /* aviso «aprende primero la técnica» en Historias y Práctica: { ultimo: 'AAAA-MM-DD', no: bool } */
     avisoAprender: null,
     /* Octavio con vida (js/mascota.js) y consejos de Octavio en Inicio (js/guia.js) */
-    mascotaVida: true, guia: true
+    mascotaVida: true, guia: true,
+    /* sonidos opcionales (js/sonido.js): volumen 0-100, grupos y estilo del clic */
+    sVol: 40, sTeclas: true, sJuegos: true, sPulpo: true, sTipo: 'suave'
   };
   const MAX_SES = 3000;
 

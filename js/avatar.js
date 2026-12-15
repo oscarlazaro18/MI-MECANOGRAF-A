@@ -119,7 +119,7 @@
     const msgs = [];
     if (subio) msgs.push(`¡Subes al nivel ${nv.n}! ${nv.titulo ? '(' + nv.titulo + ')' : ''}`);
     if (nuevos.length) msgs.push(`Nuevo para tu pulpo: ${nuevos.map(o => o.nombre).join(', ')}. Pruébalo en Perfil › Tu pulpo.`);
-    if (msgs.length) { U.aviso(msgs.join(' ')); MECA.sonido && MECA.sonido.acierto && MECA.sonido.acierto(); }
+    if (msgs.length) { U.aviso(msgs.join(' ')); MECA.sonido && MECA.sonido.pulpo && MECA.sonido.pulpo(subio ? 'nivel' : 'regalo'); }
   }
 
   /* Opciones de dibujo del pulpo del perfil activo (para MECA.pulpo) */
