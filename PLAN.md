@@ -593,3 +593,9 @@ Sin O03 (otros teclados), por decisión de Oscar: se mantiene solo el teclado es
 | Los avisos ya no se tapan: si hay uno a la vista, el siguiente espera (cola de 4) | `js/nucleo.js` (`U.aviso`) | Mismo commit. |
 
 **Pruebas:** `NODE_PATH=$(npm root -g) node pruebas/racha.mjs` (9/9). Fases 0-3 siguen en verde (24/24, 17/17, 20/20, 13/13).
+
+## 15. Icono de la web: Octavio en vez de la «Ñ» · 15/12/2026
+- Favicon (`img/favicon.svg`), logotipo de la cabecera (`.logo::before` en `css/app.css`) e icono de pantalla de inicio en iPhone/iPad (`img/apple-touch-icon.png`, 180 px, enlazado en `index.html`) muestran la silueta blanca de Octavio sobre el mismo naranja (#f0532d / `--acc`). No había manifest.
+- Silueta original simplificada de `js/pulpo.js` (cabeza, dos ojos y 5 tentáculos gruesos para que se lea a 16 px). Fuente: `img/octavio.svg`. En el CSS va copiada en línea (data:) porque las máscaras CSS no cargan archivos con `file://`.
+- Probado a 16, 32 y 180 px, tema claro y oscuro, abriendo `index.html` en local y servido en una subcarpeta. Pruebas fase0–3 y racha en verde.
+- **Revertir**: `git revert <commit>` o, a mano: en `css/app.css` devolver `.logo::before{content:'Ñ';font:700 20px 'JetBrains Mono',monospace;color:#fff}`; en `img/favicon.svg` volver al `<text>Ñ</text>`; borrar la línea `apple-touch-icon` de `index.html` y los archivos `img/apple-touch-icon.png` y `img/octavio.svg`.

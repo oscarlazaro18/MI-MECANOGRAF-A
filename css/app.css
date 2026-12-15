@@ -5,7 +5,7 @@
 .marca b{display:block;font-size:clamp(20px,2.6vw,26px);line-height:1.1}
 .marca small{display:block;color:var(--b-mute);font-size:13px}
 .logo{width:40px;height:40px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}
-.logo::before{content:'Ñ';font:700 20px 'JetBrains Mono',monospace;color:#fff}
+.logo::before{content:'';width:30px;height:30px;background:#fff;-webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23fff' stroke='%23fff' stroke-width='5.2' stroke-linecap='round' fill-rule='evenodd'><path stroke='none' d='M32 7C21.5 7 14 14.5 14 24c0 6 2.6 10.4 6.6 13h22.8c4-2.6 6.6-7 6.6-13 0-9.5-7.5-17-18-17zM25.5 21.5a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2zM38.5 21.5a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2z'/><path fill='none' d='M21 35c-2 5-6 7-9 7M26 36c-1 7-5 11-8 13M32 37v14M38 36c1 7 5 11 8 13M43 35c2 5 6 7 9 7'/></g></svg>") center/contain no-repeat;mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23fff' stroke='%23fff' stroke-width='5.2' stroke-linecap='round' fill-rule='evenodd'><path stroke='none' d='M32 7C21.5 7 14 14.5 14 24c0 6 2.6 10.4 6.6 13h22.8c4-2.6 6.6-7 6.6-13 0-9.5-7.5-17-18-17zM25.5 21.5a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2zM38.5 21.5a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2z'/><path fill='none' d='M21 35c-2 5-6 7-9 7M26 36c-1 7-5 11-8 13M32 37v14M38 36c1 7 5 11 8 13M43 35c2 5 6 7 9 7'/></g></svg>") center/contain no-repeat} /* silueta de Octavio (copia de img/octavio.svg; en línea para que funcione también con file://) */
 .today{display:flex;gap:18px;align-items:center}
 .hoy{display:flex;gap:10px;align-items:center}
 .ring{width:48px;height:48px}
