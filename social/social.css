@@ -1,0 +1,86 @@
+/* Mi mecanografía · apartado social · estilos (solo se cargan si lo social está activado).
+   Usa las mismas variables de color que la web, así que funciona en claro y en oscuro. */
+
+.so .so-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.so-tabs a{padding:8px 14px;border-radius:20px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}
+.so-tabs a.on,.so-tabs a:hover{border-color:var(--acc);color:var(--acc)}
+.so-tabs a.on{background:color-mix(in srgb,var(--acc) 10%,transparent);font-weight:600}
+.so-subtabs{margin-bottom:14px}
+.so-subtabs .chip{text-decoration:none}
+
+.so-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.so-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.so-fila input{flex:1;min-width:160px}
+.so input[type=text],.so input:not([type]),.so input[type=email],.so textarea,.so-dialogo input:not([type=checkbox]):not([type=radio]),.so-dialogo textarea{
+  min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;width:100%;box-sizing:border-box}
+.so textarea{min-height:80px;resize:vertical}
+.so-codigo{font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em}
+.so-codigo-inp{font-family:'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
+.so-campo{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-weight:600}
+.so-check{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
+.so-check input{margin-top:4px;width:18px;height:18px;flex:none}
+.so-opciones{border:0;padding:0;margin:12px 0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.so-opciones.col{flex-direction:column}
+.so-opciones legend{font-weight:600;margin-bottom:6px}
+.so-error{color:var(--bad);font-weight:600}
+.btn.peq{min-height:36px;padding:0 12px;font-size:14px}
+.btn.peligro{border-color:var(--bad);color:var(--bad)}
+button.enlace{border:0;background:none;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit}
+
+.so-cita{margin:14px 0;padding:14px 18px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 12px 12px 0;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:15px;line-height:1.6;max-height:220px;overflow:auto}
+.so-lista{list-style:none;margin:0;padding:0}
+.so-lista li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.so-lista li:last-child{border-bottom:0}
+.so-lista li .acts{margin:0 0 0 auto}
+
+.so-tabla{width:100%;border-collapse:collapse;margin:8px 0}
+.so-tabla td,.so-tabla th{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+.so-tabla th{font-size:13px;color:var(--mute);font-weight:600}
+.so-tabla tr.yo td{background:color-mix(in srgb,var(--acc) 12%,transparent);font-weight:600}
+.so-con-pulpo{display:flex;align-items:center;gap:8px}
+
+.so-mini{width:34px;height:auto;flex:none}
+.saludo .pulpo.so-mini{width:40px}
+.so-novedad{gap:10px;margin:10px 0}
+.so-novedad p{margin:0}
+.so-linea{margin:10px 0 0;font-size:15px}
+.so-linea a{color:inherit}
+
+.so-amigos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.so-amigo{position:relative;display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.so-amigo-pulpo{width:70px;height:auto;flex:none}
+.so-amigo h3{margin:0 0 4px;font-size:18px}
+.so-amigo .mute{margin:0 0 6px}
+.so-datos{display:flex;flex-wrap:wrap;gap:6px 14px}
+.so-datos div{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
+.so-datos b{font-size:16px;color:var(--ink)}
+.so-mas{position:absolute;top:8px;right:10px}
+.so-mas summary{list-style:none;cursor:pointer;padding:2px 8px;border-radius:8px;font-weight:700}
+.so-mas summary::-webkit-details-marker{display:none}
+.so-mas>div{position:absolute;right:0;top:100%;z-index:5;display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:190px;box-shadow:0 10px 30px -12px rgba(0,0,0,.4)}
+.so-previa .so-amigo{max-width:360px}
+
+.so-aviso{display:flex;gap:14px;align-items:center;padding:12px 16px;margin:10px 0;border-radius:14px;border:1px dashed var(--line);background:var(--card)}
+.so-aviso p{margin:0}
+.so-aviso-pulpo{width:56px;height:auto;flex:none}
+
+.so-duelo>div{display:flex;flex-direction:column;gap:2px}
+.so-res.ganado{color:var(--good);font-weight:700}
+.so-res.empate{font-weight:700}
+.so-desglose li{margin:4px 0}
+
+.so-dialogo{max-width:560px;width:calc(100% - 32px);border:0;border-radius:20px;padding:22px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+.so-dialogo::backdrop{background:rgba(10,12,16,.55)}
+.so-dialogo h2{margin:0 0 8px}
+.so-dlg-hd{display:flex;align-items:center;gap:12px}
+.so-dlg-pulpo{width:64px;height:auto}
+.so-enlace input{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px}
+
+.so-texto{max-width:760px}
+.so-texto h2{font-size:20px;margin-top:22px}
+
+@media (max-width:600px){
+  .so-amigo-pulpo{width:52px}
+  .so-tabla td,.so-tabla th{padding:6px}
+  .so-lista li .acts{margin-left:0}
+}
