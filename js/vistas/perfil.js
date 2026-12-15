@@ -14,12 +14,11 @@
         </div></div>
         ${MECA.avatar ? '<div class="panel seccion-perfil" id="tuPulpo"><h2>Tu pulpo</h2><div id="armario"></div></div>' : ''}
         <div class="panel seccion-perfil"><h2>Tus temas</h2><p class="mute">Práctica, Examen, Historias y Avanzado eligen textos de estos temas. Sin ninguno marcado, se mezclan todos.</p><div id="pGus">${MECA.gustosUI.html(A.get('gustos', []))}</div></div>
-        <div class="panel seccion-perfil"><h2>Escritura y aspecto</h2><div class="form">
+        ${MECA.aspecto ? '<div class="panel seccion-perfil" id="aspecto"><h2>Aspecto del texto al escribir</h2><p class="mute">Elige cómo se ven las letras que aciertas, las que fallas, la letra actual y las que faltan. La vista previa cambia al momento.</p><div id="pAsp"></div></div>' : ''}
+        <div class="panel seccion-perfil"><h2>Objetivo diario</h2><p class="mute">Lo verás en Inicio y arriba, junto a tu racha: lo que llevas hoy frente a tu objetivo.</p><div id="sDia"></div></div>
+        <div class="panel seccion-perfil"><h2>Más ajustes de escritura</h2><div class="form">
           <div class="f"><label for="sTema">Tema visual</label><select id="sTema"><option value="auto">Automático (como el sistema)</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></div>
-          <div class="f"><label for="sSize">Tamaño del texto: <span id="sSizeV">${S.size}</span> px</label><input type="range" id="sSize" min="18" max="44" step="1" value="${S.size}"></div>
-          <div class="f"><label for="sCaret">Cursor</label><select id="sCaret"><option value="l">Línea</option><option value="b">Bloque</option><option value="u">Subrayado</option></select></div>
           <div class="f"><label>Color de acento</label><div class="dots" id="pAcc">${ACCS.map(c => `<button class="dot" data-c="${c}" style="--c:${c}" aria-label="Acento ${c}" aria-pressed="${S.acc === c}"></button>`).join('')}</div></div>
-          <div class="f"><label for="sMin">Minutos de práctica al día (opcional)</label><input type="number" id="sMin" min="0" max="240" value="${S.minutosDia || ''}" placeholder="Sin objetivo diario"><p class="note">Si tienes una meta en Evolución, el plan calcula los minutos por ti.</p></div>
           <div class="f">
             <label class="sw"><input type="checkbox" id="sStop"${S.stop ? ' checked' : ''}> Parar en cada error (hay que corregir)</label>
             <label class="sw"><input type="checkbox" id="sBlind"${S.blind ? ' checked' : ''}> Modo ciego (no marca los errores)</label>
@@ -56,7 +55,7 @@
       </div></section>`;
       const $ = s => U.$(s, main);
       const guardar = (k, v) => { const S = A.ajustes(); S[k] = v; A.guardarAjustes(S); MECA.aplicarAjustes(); MECA.refrescarCabecera(); };
-      $('#sTema').value = S.tema; $('#sCaret').value = S.caret; $('#sManos').value = S.manos || 'auto';
+      $('#sTema').value = S.tema; $('#sManos').value = S.manos || 'auto';
       if (MECA.avatar) { MECA.avatar.armario($('#armario')); if (params[0] === 'pulpo') setTimeout(() => $('#tuPulpo').scrollIntoView({ block: 'start' }), 30); }
       $('#sManos').onchange = e => guardar('manos', e.target.value);
       $('#sManosKb').onchange = e => guardar('manosKb', e.target.checked);
@@ -65,9 +64,9 @@
       main.querySelectorAll('#pAcc .dot').forEach(b => b.onclick = () => { guardar('acc', b.dataset.c); main.querySelectorAll('#pAcc .dot').forEach(d => d.setAttribute('aria-pressed', d === b)); });
       MECA.gustosUI.enlazar($('#pGus'), () => { A.set('gustos', MECA.gustosUI.leer($('#pGus'))); U.aviso('Temas guardados'); });
       $('#sTema').onchange = e => guardar('tema', e.target.value);
-      $('#sCaret').onchange = e => guardar('caret', e.target.value);
-      $('#sSize').oninput = e => { $('#sSizeV').textContent = e.target.value; guardar('size', +e.target.value); };
-      $('#sMin').onchange = e => guardar('minutosDia', Math.max(0, Math.min(240, +e.target.value || 0)));
+      if (MECA.aspecto) MECA.aspecto.panel($('#pAsp'));
+      if (MECA.metas) MECA.metas.selectorDiario($('#sDia'));
+      if (params[0] === 'aspecto') setTimeout(() => $('#aspecto').scrollIntoView({ block: 'start' }), 30);
       ['Stop', 'Blind', 'Sound', 'Kb', 'Caps', 'Punct'].forEach(k => $('#s' + k).onchange = e => guardar(k.toLowerCase(), e.target.checked));
       $('#dExp').onclick = () => { A.exportar(false); A.set('ultimaExportacion', Date.now()); U.aviso('Copia descargada'); };
       if ($('#dExpT')) $('#dExpT').onclick = () => { A.exportar(true); U.aviso('Copia de todos los perfiles descargada'); };

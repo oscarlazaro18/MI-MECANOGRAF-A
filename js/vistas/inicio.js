@@ -29,6 +29,7 @@
             <div class="acts"><a class="btn grande" href="${sug.href}">▶ ${U.esc(sug.txt)}</a></div></div>
         </div>
         <div class="ini-medio">
+          ${MECA.metas ? MECA.metas.tarjetaHoy(ses) : ''}
           ${m ? (sinMetas ? `<div class="mt-tarjeta vacia ancha"><b>🎯 Ponte un objetivo para esta semana y otro para el mes</b><p class="mute">Empieza por uno fácil: al conseguirlo tu pulpo gana experiencia.</p><a class="btn peq" href="#/evolucion/objetivos">Elegir objetivos</a></div>` : `${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}`) : ''}
           ${MECA.retos ? MECA.retos.panel() : ''}
         </div>

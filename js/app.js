@@ -10,6 +10,7 @@
   function aplicarAjustes() {
     const S = A.ajustes(), r = document.documentElement;
     r.style.setProperty('--acc', S.acc); r.style.setProperty('--size', S.size + 'px');
+    if (MECA.aspecto) MECA.aspecto.aplicar(S);
     /* Modo claro/oscuro (js/tema.js): manda el ajuste del perfil activo; sin perfil, el del navegador */
     if (window.MecaTema) { if (A.activo()) MecaTema.guardar(S.tema); else MecaTema.aplicar(); }
   }
@@ -31,20 +32,15 @@
     $('#avatar').textContent = p ? p.nombre.charAt(0).toUpperCase() : '?';
     $('#avatar').style.setProperty('--pc', p?.color || 'var(--acc)');
     $('#pnom').textContent = p ? p.nombre : 'Perfil';
-    let objetivoMin = 0, lbl = 'objetivo de hoy';
-    let mins = MECA.estad.segundosDia(U.hoy(), ses) / 60;
+    /* el anillo muestra lo hecho hoy frente al objetivo diario (js/metas.js: semanal ÷ 7 o el que elijas) */
     if (p && MECA.metas) MECA.metas.comprobar(ses);
-    const sem = p && MECA.metas ? MECA.metas.activa('semana') : null;
-    const st = !sem && p && MECA.objetivos.get() ? MECA.objetivos.estado(null, ses) : null;
-    /* el anillo muestra los minutos del objetivo de la semana; si no hay, el plan con fecha o los minutos diarios */
-    if (sem) { objetivoMin = sem.minutos; lbl = 'esta semana'; mins = MECA.metas.progreso(sem, ses).minutos; }
-    else if (st && st.minutosDia) { objetivoMin = st.minutosDia; lbl = 'plan de tu meta'; }
-    else if (S.minutosDia > 0) objetivoMin = S.minutosDia;
-    $('#hoyBox').hidden = !objetivoMin;
-    if (objetivoMin) {
-      $('#todayMin').textContent = `${Math.floor(mins)} / ${objetivoMin} min`;
-      $('#todayLbl').textContent = lbl;
-      $('#ringv').setAttribute('stroke-dasharray', `${(Math.min(1, mins / objetivoMin) * 169.6).toFixed(1)} 170`);
+    const d = p && MECA.metas ? MECA.metas.diario(ses) : null;
+    $('#hoyBox').hidden = !d;
+    if (d) {
+      $('#todayMin').textContent = `${Math.floor(d.hecho)} / ${d.min} min`;
+      $('#todayLbl').textContent = d.hecho >= d.min ? '¡hoy cumplido!' : 'objetivo de hoy';
+      $('#ringv').setAttribute('stroke-dasharray', `${(d.pct * 169.6).toFixed(1)} 170`);
+      $('#ringv').setAttribute('stroke', d.hecho >= d.min ? 'var(--good)' : 'var(--acc)');
     }
     const st2 = MECA.estad.racha(ses);
     $('#streak').textContent = st2 + (st2 === 1 ? ' día' : ' días');
@@ -86,7 +82,10 @@
     marcarMenu(r);
     const v = MECA.vistas[r];
     try {
-      if (v) { limpiar = v.render(main, partes.slice(1)) || null; document.title = (v.titulo ? v.titulo + ' · ' : '') + 'Mi mecanografía'; }
+      if (v) {
+        limpiar = v.render(main, partes.slice(1)) || null; document.title = (v.titulo ? v.titulo + ' · ' : '') + 'Mi mecanografía';
+        if (MECA.consejoAprender) MECA.consejoAprender.tras(main, r, partes.slice(1));
+      }
       else if (PROXIMAMENTE[r]) {
         main.innerHTML = `<section class="band"><div class="wrap"><div class="prox">${MECA.pulpo({ animo: 'animo' })}<div><h1>${PROXIMAMENTE[r]}</h1><p class="mute">Esta sección llega en la próxima fase. Mientras tanto, puedes practicar con textos de tus temas o hacer un examen.</p><div class="acts"><a class="btn" href="#/practica">Ir a Práctica</a><a class="btn alt" href="#/inicio">Volver al inicio</a></div></div></div></div></section>`;
       } else { location.replace('#/inicio'); return; }
