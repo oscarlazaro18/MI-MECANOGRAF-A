@@ -77,7 +77,67 @@ await prueba('M02', 'Cursor de ritmo a 40 ppm: 100 caracteres en 30 s y se detie
   ok(Math.abs(i1 - 100) <= 1 && i2 === i1 && real === 1, `a los 30 s: ${i1}; tras pausa: ${i2}; cursor real: ${real}`);
 });
 
-/* ===== (aquí siguen los incrementos 2 y 3) ===== */
+/* ================= Incremento 2: ejercicios ================= */
+const generar = (modo, aj, n = 200, extra = {}) => page.evaluate(([modo, aj, n, extra]) => { const g = MECA.gen.flujo(modo, Object.assign({}, MECA.alm.AJUSTES_DEF, aj), extra); return Array.from({ length: n }, g); }, [modo, aj, n, extra]);
+await prueba('K07', 'Palabras inventadas pronunciables, que no están en el diccionario', async () => {
+  const w = await generar('inventadas', {}, 60);
+  const r = await page.evaluate(w => { const D = new Set(MECA.gen.diccionario()); return { reales: w.filter(x => D.has(x)), raras: w.filter(x => !/^([bcdfglmnprstvñz]|br|pl|tr|cr|gr|bl|pr|dr)?([aeiou]([bcdfglmnprstvñz]|br|pl|tr|cr|gr|bl|pr|dr))*[aeiou][nsrl]?$/.test(x)) }; }, w);
+  ok(!r.reales.length && !r.raras.length, JSON.stringify(r).slice(0, 200));
+});
+await prueba('K07', 'Con pocas letras no entra en bucle', async () => {
+  const r = await page.evaluate(() => [MECA.gen.pseudo('a'), MECA.gen.pseudo('sa')]); ok(r.every(Boolean), JSON.stringify(r));
+});
+await prueba('K08', 'Repetir ×2 duplica cada palabra; 0 % no añade mayúsculas ni signos', async () => {
+  const w = await generar('palabras', { repPalabra: 2, capsPct: 0, punctPct: 0, caps: true, punct: true }, 100);
+  const pares = w.every((x, i) => i % 2 || x === w[i + 1]);
+  ok(pares && !w.some(x => /[A-ZÁÉÍÓÚÑ,.;:¿?¡!]/.test(x)), w.slice(0, 8).join(' '));
+});
+await prueba('K10', 'Cambiar de lenguaje cambia los ejercicios y los signos', async () => {
+  const h = (await generar('codigo', { lenguaje: 'html' }, 80)).join(' '), p = (await generar('codigo', { lenguaje: 'py' }, 80)).join(' ');
+  ok(/</.test(h) && !/def /.test(h) && /def|import|for/.test(p) && !/<\w/.test(p), h.slice(0, 60) + ' | ' + p.slice(0, 60));
+});
+await prueba('K11', 'Serie de cifras: solo dígitos, con la longitud elegida', async () => {
+  const w = await generar('cifras', { cifrasLong: 6 }, 50); ok(w.every(x => /^\d{6}$/.test(x)), w.slice(0, 5).join(' '));
+});
+await prueba('M05', '«Sin fallos» termina en el primer error; «Palabra perfecta» al confirmar una palabra errónea', async () => {
+  await motor({ texto: 'casa mesa silla', fallo: 'seguir', reto: { tipo: 'sinfallos' } });
+  await page.keyboard.type('cx'); await page.waitForFunction(() => window.__res);
+  const a = await page.evaluate(() => ({ pos: __res.chars, m: __res.motivoFin }));
+  await motor({ texto: 'casa mesa silla', fallo: 'seguir', reto: { tipo: 'perfecta' } });
+  await page.keyboard.type('caxa'); const sigue = await page.evaluate(() => !window.__res);
+  await page.keyboard.type(' '); await page.waitForFunction(() => window.__res);
+  const b = await page.evaluate(() => __res.motivoFin);
+  ok(a.pos === 2 && /fallo/i.test(a.m) && sigue && /palabra/i.test(b), JSON.stringify({ a, sigue, b }));
+});
+await prueba('M06', 'Mínimos con periodo de gracia: la primera pulsación no suspende; después muestra umbral y motivo', async () => {
+  const c2 = await nav.newContext(); const p2 = await c2.newPage();
+  await p2.clock.install({ time: new Date('2026-12-15T10:00:00') }); await p2.goto(URL); await listo(p2); await p2.clock.runFor(1000);
+  await p2.evaluate(() => { localStorage.clear(); MECA.alm.crear('R', {}); });
+  await motor({ texto: 'palabra '.repeat(50).trim(), inactividad: 0, reto: { tipo: 'minimos', ppm: 30 } }, p2);
+  await p2.keyboard.press('p'); await p2.clock.runFor(5000);
+  const antes = await p2.evaluate(() => !window.__res && /mínimo 30 ppm/.test(document.querySelector('#pz .hint').textContent));
+  await p2.clock.runFor(6000); const m = await p2.evaluate(() => window.__res && __res.motivoFin); await c2.close();
+  ok(antes && /30 ppm/.test(m), JSON.stringify({ antes, m }));
+});
+await prueba('M07', 'Mayús contraria: A con Mayús derecha pasa; con la izquierda es error (y se puede desactivar)', async () => {
+  await motor({ texto: 'AA', fallo: 'seguir', mayusOpuesta: true });
+  await page.keyboard.down('ShiftRight'); await page.keyboard.press('KeyA'); await page.keyboard.up('ShiftRight');
+  await page.keyboard.down('ShiftLeft'); await page.keyboard.press('KeyA'); await page.keyboard.up('ShiftLeft');
+  await page.waitForFunction(() => window.__res); const r = await page.evaluate(() => [__res.correctas, __res.err]);
+  await motor({ texto: 'A', mayusOpuesta: false }); await page.keyboard.down('ShiftLeft'); await page.keyboard.press('KeyA'); await page.keyboard.up('ShiftLeft');
+  await page.waitForFunction(() => window.__res); const off = await page.evaluate(() => __res.correctas);
+  ok(r[0] === 1 && r[1] === 1 && off === 1, JSON.stringify({ r, off }));
+});
+await prueba('O02', 'Alfabeto: 27 letras con la Ñ entre N y O, récord por variante y fuera de las marcas generales', async () => {
+  await preparar({ rapMode: 'alfabeto', alfabeto: 'es' });
+  await page.goto(URL + '#/practica/rapidos'); await page.waitForTimeout(300);
+  const t = await page.evaluate(() => MECA.motorActivo.estado().text);
+  await page.keyboard.type(t, { delay: 15 }); await page.waitForTimeout(300);
+  const r = await page.evaluate(() => { const s = MECA.alm.sesiones(); return { n: s.filter(h => h.seccion === 'alfabeto' && h.modo === 'es').length, mejor: MECA.validez.mejor(s).ppm, corta: MECA.validez.mejorCorta(s).ppm, rec: /Récord con Ñ/.test(document.querySelector('.res').textContent) }; });
+  ok(t === 'abcdefghijklmnñopqrstuvwxyz' && t.length === 27 && r.n === 1 && r.mejor === null && r.corta === null && r.rec, JSON.stringify({ t, r }));
+});
+
+/* ===== (aquí sigue el incremento 3) ===== */
 
 await prueba('REG', 'Sin errores de JavaScript', async () => { ok(!errores.length, errores.slice(0, 3).join(' | ')); });
 await nav.close(); srv.kill();

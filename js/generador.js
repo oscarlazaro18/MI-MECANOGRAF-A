@@ -42,22 +42,50 @@
       const P = D.palabras; let i = 0, seq = null;
       const W = P.comunes || [], WA = P.tildes || [];
       const decorar = w => {
-        if (S.caps && Math.random() < .2) w = U.cap(w);
-        if (S.punct) { const r = Math.random(); if (r < .08) w += ','; else if (r < .12) w += '.'; else if (r < .14) w = '¿' + w + '?'; else if (r < .16) w = '¡' + w + '!'; else if (r < .18) w += ';'; else if (r < .2) w += ':'; }
+        /* K08: porcentajes de mayúsculas y signos (0 = ninguno); sin porcentaje, 20 % si la casilla antigua está marcada */
+        const pc = S.capsPct != null ? S.capsPct : S.caps ? 20 : 0, ps = S.punctPct != null ? S.punctPct : S.punct ? 20 : 0;
+        if (pc && Math.random() < pc / 100) w = U.cap(w);
+        if (ps && Math.random() < ps / 100) { const r = Math.random(); if (r < .4) w += ','; else if (r < .6) w += '.'; else if (r < .7) w = '¿' + w + '?'; else if (r < .8) w = '¡' + w + '!'; else if (r < .9) w += ';'; else w += ':'; }
         return w;
       };
       if (modo === 'frases') seq = U.barajar(P.frases || []).join(' ').split(' ');
-      if (modo === 'codigo') seq = U.barajar(P.codigo || []).join(' ').split(/\s+/);
+      /* K10: código por lenguaje (js, html, py); sin lenguaje, la lista mezclada de siempre */
+      if (modo === 'codigo') seq = U.barajar(P['codigo_' + S.lenguaje] || P.codigo || []).join(' ').split(/\s+/);
       if (modo === 'lista') seq = extra.lista;
       let pool = W;
       if (modo === 'pool') pool = extra.pool;
-      return () => {
+      const rep = Math.max(1, Math.min(5, +S.repPalabra || 1)), REP = ['palabras', 'acentos', 'pool', 'inventadas'].includes(modo) && rep > 1;
+      let ultima = null, quedan = 0;
+      const base = () => {
+        /* K11: solo cifras, en grupos de longitud fija */
+        if (modo === 'cifras') { const n = Math.max(1, +S.cifrasLong || 4); let x = ''; for (let k = 0; k < n; k++) x += Math.floor(Math.random() * 10); return x; }
+        if (modo === 'inventadas') return decorar(Gen.pseudo(extra.letras));
         if (seq) { if (i && i % seq.length === 0 && modo !== 'lista') seq = U.barajar(seq); return seq[i++ % seq.length]; }
         if (modo === 'acentos') return decorar(Math.random() < .7 ? U.pick(WA) : U.pick(W));
         if (modo === 'numeros') return Math.random() < .5 ? Gen.numero() : U.pick(W);
         return decorar(U.pick(pool));
       };
+      /* K08: cada palabra se repite «repPalabra» veces seguidas */
+      return () => { if (REP && quedan > 0) { quedan--; return ultima; } ultima = base(); quedan = REP ? rep - 1 : 0; return ultima; };
     },
+    /* K07: pseudopalabra pronunciable (sílabas consonante + vocal con combinaciones frecuentes del español).
+       Con «letras» solo usa esas letras; si no hay vocal o consonante disponible, devuelve una palabra real. */
+    pseudo(letras) {
+      const L = (letras || 'abcdefghijlmnopqrstuvz').toLowerCase();
+      const V = [...'aeiou'].filter(v => L.includes(v)), C = [...'bcdfglmnprstvñz'].filter(c => L.includes(c));
+      const GR = ['br', 'pl', 'tr', 'cr', 'gr', 'bl', 'pr', 'dr'].filter(g => [...g].every(c => L.includes(c)));
+      const FIN = ['n', 's', 'r', 'l'].filter(c => L.includes(c));
+      if (!V.length || !C.length) { const w = Gen.palabrasCon(L, 2); return w.length ? U.pick(w) : U.pick(D.palabras.comunes || ['casa']); }
+      for (let k = 0; k < 20; k++) {
+        const n = 2 + Math.floor(Math.random() * 2); let w = '';
+        for (let i = 0; i < n; i++) w += (GR.length && Math.random() < .15 ? U.pick(GR) : U.pick(C)) + U.pick(V);
+        if (FIN.length && Math.random() < .3) w += U.pick(FIN);
+        if (!Gen.diccionario().includes(w)) return w;
+      }
+      return 'tapelo';
+    },
+    /* O02: alfabeto A–Z (26) o con Ñ entre la N y la O (27) */
+    alfabeto: es => es ? 'abcdefghijklmnñopqrstuvwxyz' : 'abcdefghijklmnopqrstuvwxyz',
     /* Textos del banco para unos temas; longitud: '' | 'corto' | 'medio' | 'largo' */
     textos(temas, longitud) {
       const ids = temas && temas.length ? temas : Object.keys(D.textos);

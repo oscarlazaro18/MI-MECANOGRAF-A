@@ -2,7 +2,17 @@
 (function () {
   const U = MECA.util, A = MECA.alm, D = MECA.datos, VU = () => MECA.vistaUtil;
   const LONG = { corto: 'Corto', medio: 'Medio', largo: 'Largo' };
-  const RAPIDOS = [['palabras', 'Palabras'], ['frases', 'Frases'], ['acentos', 'Tildes y ñ'], ['numeros', 'Números y signos'], ['codigo', 'Código']];
+  const RAPIDOS = [['palabras', 'Palabras'], ['inventadas', 'Inventadas'], ['frases', 'Frases'], ['acentos', 'Tildes y ñ'], ['numeros', 'Números y signos'], ['cifras', 'Solo cifras'], ['codigo', 'Código'], ['alfabeto', 'Alfabeto']];
+  const LENGUAJES = [['js', 'JavaScript'], ['html', 'HTML'], ['py', 'Python']];
+  const PCTS = [0, 10, 20, 50];
+  /* Fase 2: K08 (porcentajes y repeticiones), K10 (lenguaje), K11 (cifras), O02 (alfabeto), M05/M06 (retos) */
+  const sel = (id, l, v, et) => `<label class="sw" style="color:var(--b-mute);font-size:14px">${et} <select id="${id}">${l.map(([k, t]) => `<option value="${k}"${String(v) === String(k) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  function retoDe(S) {
+    if (S.reto === 'perfecta' || S.reto === 'sinfallos') return { tipo: S.reto };
+    if (S.reto === 'min-prec') return { tipo: 'minimos', prec: 95 };
+    if (S.reto === 'min-ppm') return { tipo: 'minimos', ppm: MECA.ritmo ? MECA.ritmo.metaPpm() : 30 };
+    return null;
+  }
   const LENS = [['t15', '15 s'], ['t30', '30 s'], ['t60', '1 min'], ['t120', '2 min'], ['t300', '5 min'], ['w10', '10 palabras'], ['w25', '25 palabras'], ['w50', '50 palabras'], ['w100', '100 palabras']];
   let filtroTemas = null, filtroLong = '';
 
@@ -93,23 +103,29 @@
     main.innerHTML = `<section class="band stage pegado"><div class="wrap">${cabecera('rapidos')}
       <div class="controles"><div class="chips" id="rModos">${RAPIDOS.map(([k, l]) => `<button class="chip" data-m="${k}" aria-pressed="${S.rapMode === k}">${l}</button>`).join('')}</div>
       <span class="sep"></span><select id="rLen" aria-label="Duración">${LENS.map(([k, l]) => `<option value="${k}"${S.rapLen === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <label class="sw" style="color:var(--b-mute);font-size:14px"><input type="checkbox" id="rCaps"${S.caps ? ' checked' : ''}> Mayúsculas</label>
-      <label class="sw" style="color:var(--b-mute);font-size:14px"><input type="checkbox" id="rPunct"${S.punct ? ' checked' : ''}> Signos</label></div>
+      ${sel('rCaps', PCTS.map(p => [p, p + ' %']), S.capsPct != null ? S.capsPct : S.caps ? 20 : 0, 'Mayúsculas')}
+      ${sel('rPunct', PCTS.map(p => [p, p + ' %']), S.punctPct != null ? S.punctPct : S.punct ? 20 : 0, 'Signos')}
+      ${sel('rRep', [[1, '×1'], [2, '×2'], [3, '×3']], S.repPalabra || 1, 'Repetir cada palabra')}
+      <span id="rLenguaje"${S.rapMode === 'codigo' ? '' : ' hidden'}>${sel('rLeng', LENGUAJES, S.lenguaje || 'js', 'Lenguaje')}</span>
+      <span id="rCifras"${S.rapMode === 'cifras' ? '' : ' hidden'}>${sel('rCifL', [[3, '3 cifras'], [4, '4 cifras'], [6, '6 cifras'], [8, '8 cifras']], S.cifrasLong || 4, 'Grupos de')}</span>
+      <span id="rAlfa"${S.rapMode === 'alfabeto' ? '' : ' hidden'}>${sel('rAlfV', [['es', 'Español, con Ñ (27)'], ['az', 'A–Z (26)']], S.alfabeto || 'es', 'Variante')}</span>
+      ${sel('rReto', [['', 'Ninguno'], ['perfecta', 'Palabra perfecta'], ['sinfallos', 'Sin fallos'], ['min-prec', 'Mínimo 95 % de precisión'], ['min-ppm', 'Mínimo: mi velocidad objetivo']], S.reto || '', 'Reto')}</div>
       <div id="rEsc"></div></div></section>`;
     enlazarPestanas(main);
     let esc, ultimas = null;
     const empezar = (repetir) => {
       const S = A.ajustes(); if (!RAPIDOS.some(r => r[0] === S.rapMode)) S.rapMode = 'palabras';
       const isT = S.rapLen[0] === 't', n = +S.rapLen.slice(1);
+      if (S.rapMode === 'alfabeto') return alfabeto(S);
       const gen = MECA.gen.flujo(S.rapMode, S);
       let texto = null;
       if (!isT) { texto = repetir && ultimas ? ultimas : Array.from({ length: n }, gen).join(' '); }
       ultimas = texto;
       esc = VU().escenario(U.$('#rEsc', main), {
         modo: isT ? 'tiempo' : 'texto', duracion: n, generador: isT ? gen : null, texto, pausable: false, inactividad: 0,
-        mostrarProgreso: !isT, onReiniciar: () => empezar(),
+        mostrarProgreso: !isT, onReiniciar: () => empezar(), reto: retoDe(S),
         onFin: res => {
-          MECA.estad.registrar({ seccion: 'practica', modo: S.rapMode, titulo: RAPIDOS.find(r => r[0] === S.rapMode)[1] }, res);
+          MECA.estad.registrar({ seccion: 'practica', modo: S.rapMode === 'codigo' ? 'codigo-' + (S.lenguaje || 'js') : S.rapMode, titulo: RAPIDOS.find(r => r[0] === S.rapMode)[1] }, res);
           VU().mostrarResultado(esc, res, { botones: '<button class="btn" data-a="sig">Siguiente</button>' + (texto ? '<button class="btn alt" data-a="rep">Repetir este texto</button>' : '') + '<a class="btn alt" href="#/fallos">Practicar mis fallos</a>' });
           esc.res.querySelector('[data-a=sig]').onclick = () => empezar();
           const r = esc.res.querySelector('[data-a=rep]'); if (r) r.onclick = () => empezar(true);
@@ -117,10 +133,33 @@
       });
       esc.motor.foco();
     };
-    main.querySelectorAll('#rModos .chip').forEach(b => b.onclick = () => { const S = A.ajustes(); S.rapMode = b.dataset.m; A.guardarAjustes(S); main.querySelectorAll('#rModos .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); empezar(); });
+    /* O02: reto del alfabeto, con récord (menor tiempo) por variante; no cuenta para las marcas generales */
+    const alfabeto = S => {
+      const v = S.alfabeto === 'az' ? 'az' : 'es', nombre = v === 'es' ? 'Alfabeto con Ñ' : 'Alfabeto A–Z';
+      esc = VU().escenario(U.$('#rEsc', main), {
+        modo: 'texto', texto: MECA.gen.alfabeto(v === 'es'), pausable: false, inactividad: 0, onReiniciar: () => empezar(),
+        onFin: res => {
+          const ant = A.sesiones().filter(h => h.seccion === 'alfabeto' && h.modo === v && h.completo !== false);
+          const rec = ant.length ? Math.min(...ant.map(h => h.sReal != null ? h.sReal : h.s)) : null;
+          MECA.estad.registrar({ seccion: 'alfabeto', modo: v, titulo: nombre, completo: res.completo }, res);
+          const t = res.sReal, nuevo = res.completo && res.err === 0 && (rec === null || t < rec);
+          VU().mostrarResultado(esc, res, { titulo: 'ppm', facts: [['Tiempo exacto', U.num(t, 1) + ' s'], ['Récord ' + (v === 'es' ? 'con Ñ' : 'A–Z'), rec === null ? '–' : U.num(rec, 1) + ' s']],
+            nota: nuevo ? `¡Nuevo récord en «${nombre}»! (solo cuenta sin errores)` : 'El récord del alfabeto va aparte y no cuenta para tu marca general.', botones: '<button class="btn" data-a="sig">Otra vez</button>' });
+          esc.res.querySelector('[data-a=sig]').onclick = () => empezar();
+        }
+      });
+      esc.motor.foco();
+    };
+    const guarda = (k, f) => e => { const S = A.ajustes(); S[k] = f(e.target.value); A.guardarAjustes(S); empezar(); };
+    U.$('#rRep', main).onchange = guarda('repPalabra', Number);
+    U.$('#rLeng', main).onchange = guarda('lenguaje', String);
+    U.$('#rCifL', main).onchange = guarda('cifrasLong', Number);
+    U.$('#rAlfV', main).onchange = guarda('alfabeto', String);
+    U.$('#rReto', main).onchange = guarda('reto', String);
+    main.querySelectorAll('#rModos .chip').forEach(b => b.onclick = () => { const S = A.ajustes(); S.rapMode = b.dataset.m; A.guardarAjustes(S); main.querySelectorAll('#rModos .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); ['codigo:rLenguaje', 'cifras:rCifras', 'alfabeto:rAlfa'].forEach(x => { const [m, id] = x.split(':'); U.$('#' + id, main).hidden = S.rapMode !== m; }); empezar(); });
     U.$('#rLen', main).onchange = e => { const S = A.ajustes(); S.rapLen = e.target.value; A.guardarAjustes(S); empezar(); };
-    U.$('#rCaps', main).onchange = e => { const S = A.ajustes(); S.caps = e.target.checked; A.guardarAjustes(S); empezar(); };
-    U.$('#rPunct', main).onchange = e => { const S = A.ajustes(); S.punct = e.target.checked; A.guardarAjustes(S); empezar(); };
+    U.$('#rCaps', main).onchange = guarda('capsPct', Number);
+    U.$('#rPunct', main).onchange = guarda('punctPct', Number);
     empezar();
     const tecla = e => { if (MECA.atajo.es(e) && esc && esc.res.innerHTML && !e.target.matches('input,textarea,select')) { e.preventDefault(); empezar(); } };
     document.addEventListener('keydown', tecla);

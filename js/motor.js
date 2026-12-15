@@ -36,7 +36,7 @@
     /* Tab y Mayús+Tab mueven el foco con normalidad (B03); reiniciar = botón o atajo configurable */
     const AT = MECA.atajo.actual();
     const pausaEsc = op.modo === 'texto' && op.pausable && AT !== 'esc';
-    const HINT = [pausaEsc ? 'Esc pausa' : '', AT !== 'no' ? MECA.atajo.nombre(AT) + ' reinicia' : ''].filter(Boolean).join(' · ');
+    const HINT = [pausaEsc ? 'Esc pausa' : '', AT !== 'no' ? MECA.atajo.nombre(AT) + ' reinicia' : '', op.reto && op.reto.tipo ? 'Reto: ' + MECA.motorUI.textoReto(op.reto) : ''].filter(Boolean).join(' · ');
     $l('.hint').textContent = HINT;
     $l('.reini').title = 'Reiniciar' + (AT !== 'no' ? ' (' + MECA.atajo.nombre(AT) + ')' : '');
     function avisar(msg, ms) {
@@ -50,6 +50,7 @@
     /* T01: grabación temporal de la sesión (solo este ejercicio y solo en memoria) */
     const GRABA = !op.replay && MECA.alm.ajustes().repeticion !== false;
     /* M02: cursor de ritmo (ajuste ritmoCursor u op.ritmoPpm) */
+    const MAYUS = op.mayusOpuesta != null ? op.mayusOpuesta : !!MECA.alm.ajustes().mayusOpuesta;
     const RITMO = op.ritmoPpm != null ? op.ritmoPpm : MECA.motorUI.ritmoDe(MECA.alm.ajustes().ritmoCursor);
     const wordsHtml = (ws, lead) => (lead ? '<span class="c sp"> </span>' : '') + ws.map(w => '<span class="w">' + [...w].map(c => `<span class="c">${U.esc(c)}</span>`).join('') + '</span>').join('<span class="c sp"> </span>');
 
@@ -58,7 +59,7 @@
       let words;
       if (op.texto) words = U.limpiarTexto(op.texto).split(' ');
       else { words = []; const n = Math.max(60, op.duracion * 2); for (let i = 0; i < n; i++) words.push(op.generador()); }
-      T = { text: words.join(' '), pos: 0, ok: [], start: 0, acum: 0, corriendo: false, ks: 0, good: 0, err: 0, corr: 0, rOk: false, ritmo: {}, ev: [], t0: null, okT: [], errT: [], subs: [], rIdx: -1, done: false, secs: [], miss: {}, errPos: new Set(), pares: {}, teclas: {}, tiempos: {}, lastSec: 0, lastKey: 0 };
+      T = { text: words.join(' '), pos: 0, ok: [], start: 0, acum: 0, corriendo: false, ks: 0, good: 0, err: 0, corr: 0, rOk: false, ritmo: {}, shift: null, motivoFin: '', ev: [], t0: null, okT: [], errT: [], subs: [], rIdx: -1, done: false, secs: [], miss: {}, errPos: new Set(), pares: {}, teclas: {}, tiempos: {}, lastSec: 0, lastKey: 0 };
       txt.innerHTML = wordsHtml(words); txt.style.transform = '';
       T.spans = txt.querySelectorAll('.c');
       box.classList.add('idle'); box.classList.remove('typing', 'pausa');
@@ -89,9 +90,17 @@
       else { const m = Math.floor(e / 60), s = Math.floor(e % 60); $l('.lt').textContent = m ? `${m}:${U.pad(s)}` : s; $l('.ltl').textContent = m ? '' : 's'; }
       $l('.lw').textContent = e > 2 ? (UNI() === 'cpm' ? ppm() * 5 : ppm()) : '–'; $l('.unidad').textContent = UNI() === 'cpm' ? 'cpm' : 'ppm'; $l('.la').textContent = Math.floor(prec());
     }
+    /* M05/M06: retos que terminan la prueba. op.reto = {tipo: 'perfecta' | 'sinfallos' | 'minimos', ppm, prec}.
+       Los mínimos se comprueban tras un periodo de gracia de 10 s para que la primera pulsación no suspenda. */
+    const RETO = op.reto && op.reto.tipo ? op.reto : null, GRACIA = 10;
+    function terminarPor(motivo) { T.motivoFin = motivo; fin(); }
     function tick() {
       if (!T.corriendo) return;
       const e = elapsed(), s = Math.floor(e);
+      if (RETO && RETO.tipo === 'minimos' && e >= GRACIA && !op.replay) {
+        if (RETO.ppm && ppm() < RETO.ppm) { terminarPor(`Bajaste de ${RETO.ppm} ppm (ibas a ${ppm()}).`); return; }
+        if (RETO.prec && prec() < RETO.prec) { terminarPor(`Bajaste del ${RETO.prec} % de precisión (${Math.floor(prec())} %).`); return; }
+      }
       if (s > T.lastSec) { T.lastSec = s; T.secs.push(ppm()); }
       live();
       ritmoCur(e);
@@ -145,6 +154,11 @@
       T.lastKey = ahora;
       box.classList.add('typing'); clearTimeout(teclear.t); teclear.t = setTimeout(() => box.classList.remove('typing'), 600);
       const exp = T.text[T.pos];
+      /* M07: Mayús de la mano contraria (ajuste mayusOpuesta). Solo si el teclado dice qué Mayús se pulsó */
+      if (MAYUS && ch === exp && ch !== ch.toLowerCase() && T.shift) {
+        const inf = MECA.tecla.info(ch.toLowerCase());
+        if (inf && inf.dedo < 8 && (inf.dedo < 4) === (T.shift === 'L')) { ch = '⇧'; avisar('Usa la Mayús de la otra mano', 2500); }
+      }
       grabar('k', ch, ch !== exp);
       op.teclado && op.teclado.pulsar(ch);
       /* segundo error seguido: no avanza ni cuenta otro error, hasta pulsar la tecla correcta */
@@ -164,8 +178,13 @@
         T.err++; T.errT.push(elapsed()); T.subs.push([T.pos, exp, ch]); stat(exp, 0); T.miss[exp] = (T.miss[exp] || 0) + 1; T.errPos.add(T.pos); MECA.sonido.tecla(true);
         const prev = T.text[T.pos - 1];
         if (prev && prev !== ' ' && exp !== ' ') { const par = (prev + exp).toLowerCase(); T.pares[par] = (T.pares[par] || 0) + 1; }
+        if (RETO && RETO.tipo === 'sinfallos') { T.ok[T.pos] = false; T.spans[T.pos].classList.add('no'); T.pos++; terminarPor(`Primer fallo: tocaba «${exp === ' ' ? 'espacio' : exp}» y pulsaste «${ch === ' ' ? 'espacio' : ch}».`); return; }
         if (FALLO === 'parar') { fantasma(ch); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); live(); return; }
         T.ok[T.pos] = false;
+      }
+      /* M05 «Palabra perfecta»: al confirmar (espacio) una palabra con algún error, termina */
+      if (RETO && RETO.tipo === 'perfecta' && exp === ' ') {
+        let i = T.pos - 1; while (i >= 0 && T.text[i] !== ' ') { if (T.ok[i] === false || T.errPos.has(i)) { T.spans[T.pos].classList.add(T.ok[T.pos] ? 'ok' : 'no'); T.pos++; terminarPor('Confirmaste una palabra con un error.'); return; } i--; }
       }
       T.spans[T.pos].classList.add(T.ok[T.pos] ? 'ok' : 'no');
       T.pos++;
@@ -208,7 +227,7 @@
         corregidos, pendientes: pend, correcciones: T.corr, ritmo: T.ritmo,
         cfg: { modo: op.modo, duracion: op.duracion, retroceso: op.retroceso, fallo: FALLO, ciego: !!op.blind },
         miss: T.miss, secs: T.secs, pares: T.pares, palabras: palabrasFalladas(), teclas: T.teclas, tiempos: T.tiempos,
-        completo: T.pos >= T.text.length
+        completo: T.pos >= T.text.length, motivoFin: T.motivoFin
       };
       /* M03: velocidad por tramos completos de 5 s y regularidad; M08: desglose de la entrada */
       Object.assign(res, MECA.analisis.tramos(T.okT, T.errT, e), { desglose: MECA.analisis.desglose(T.text, T.pos, T.subs, T.ks) });
@@ -233,7 +252,9 @@
       const v = hid.value; hid.value = ''; for (const ch of v) teclear(ch);
     });
     hid.addEventListener('compositionend', () => { const v = hid.value; hid.value = ''; for (const ch of v) teclear(ch); });
+    hid.addEventListener('keyup', e => { if (T && /^Shift/.test(e.code || '')) T.shift = null; });
     hid.addEventListener('keydown', e => {
+      if (T && (e.code === 'ShiftLeft' || e.code === 'ShiftRight')) T.shift = e.code === 'ShiftLeft' ? 'L' : 'R';
       if (e.key === 'Backspace') { e.preventDefault(); atras(e.ctrlKey || e.altKey); }
       else if (MECA.atajo.es(e)) { e.preventDefault(); M.reiniciar(); }
       else if (e.key === 'Escape') { if (pausaEsc && T.corriendo) { e.preventDefault(); pausar(false); } }
@@ -282,6 +303,7 @@
       <div><div class="facts">${facts.map(([l, v]) => `<div>${U.esc(l)}<b>${U.esc(v)}</b></div>`).join('')}</div>
       <svg class="spark" aria-label="Velocidad segundo a segundo"></svg>
       <div class="miss">${ms.length ? 'Fallaste: ' + ms.map(([c, n]) => `<span class="k1">${c === ' ' ? 'espacio' : U.esc(c)} ×${n}</span>`).join('') : 'Sin fallos. Impecable.'}</div></div></div>
+      ${res.motivoFin ? `<p class="rnota"><b>Fin del reto:</b> ${U.esc(res.motivoFin)}</p>` : ''}
       ${MECA.analisis.htmlExtra(res)}
       ${extra.nota ? `<p class="rnota">${extra.nota}</p>` : ''}
       <div class="acts">${extra.botones || ''}${res.rep ? '<button class="btn alt" data-a="repeticion">▶ Ver repetición</button>' : ''}${res.desglose && res.desglose.lista.length ? '<button class="btn alt" data-a="intento">Practicar estas palabras</button>' : ''}</div></div>`;
@@ -327,5 +349,6 @@
     const p = cont.querySelector('[data-a=intento]');
     if (p) p.onclick = () => { MECA.palabrasIntento = res.desglose.lista.map(x => x.palabra); location.hash = '#/practica/intento/' + Date.now(); };
   }
-  MECA.motorUI = { htmlResultado, dibujarSpark, ritmoDe, enlazarResultado };
+  const textoReto = r => r.tipo === 'perfecta' ? 'Palabra perfecta (termina si confirmas una palabra con error)' : r.tipo === 'sinfallos' ? 'Sin fallos (termina en el primer error)' : `mínimo ${[r.ppm ? r.ppm + ' ppm' : '', r.prec ? r.prec + ' % de precisión' : ''].filter(Boolean).join(' y ')} (desde el segundo 10)`;
+  MECA.motorUI = { htmlResultado, dibujarSpark, ritmoDe, enlazarResultado, textoReto };
 })();

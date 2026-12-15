@@ -11,7 +11,7 @@
   const VERSION = 2;
   const SECCIONES = ['practica', 'examen', 'fallos', 'avanzado', 'historia'];
   const REGLAS = { historial: { ks: 10 }, entrenamiento: { ks: 10, s: 20 }, marca: { ks: 10, s: 60, prec: 90 } };
-  const RAPIDOS = { palabras: 'palabras', frases: 'frases', acentos: 'tildes', numeros: 'numeros', codigo: 'codigo' };
+  const RAPIDOS = { palabras: 'palabras', frases: 'frases', acentos: 'tildes', numeros: 'numeros', codigo: 'codigo', inventadas: 'inventadas', cifras: 'cifras' };
 
   /* segundos reales; en registros antiguos (sin sReal) el valor está redondeado: un texto de 59,6 s
      figura como 60, así que solo se aceptan si son exámenes de duración fija o superan los 60 s */
