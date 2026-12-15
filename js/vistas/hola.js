@@ -36,11 +36,12 @@
       const otros = P.lista.filter(x => x.id !== p.id);
       main.innerHTML = `<section class="band oscuro mar hola"><div class="wrap">
         <h1 class="hola-tit">${saludo()}, ${U.esc(p.nombre)}</h1>
-        <p class="hola-sub">${U.esc(frase(ses))}</p>
+        <p class="hola-sub">${U.esc((() => { const e = MECA.mascota ? MECA.mascota.estado(ses) : null; return e && ['sucio', 'dormido', 'fiesta', 'triste', 'contento'].includes(e.clave) ? e.frase : frase(ses); })())}</p>
         ${MECA.avatar ? MECA.avatar.tarjeta(p.nombre) : MECA.pulpo({ animo: 'feliz', clase: 'bota' })}
         <div class="acts hola-acts"><a class="btn" href="#/inicio" id="holaEntrar">Entrar (Intro)</a><a class="btn alt" href="${sug.href}">${U.esc(sug.txt)}</a></div>
         ${otros.length ? `<p class="mute hola-otros">¿No eres ${U.esc(p.nombre)}? ${otros.map(x => `<button class="btn alt peq" data-cambiar="${x.id}">Soy ${U.esc(x.nombre)}</button>`).join(' ')} <a class="btn alt peq" href="#/bienvenida/nuevo">＋ Nuevo perfil</a></p>` : `<p class="mute hola-otros">¿Eres otra persona? <a href="#/bienvenida/nuevo">Crea tu propio perfil</a>.</p>`}
       </div></section>`;
+      if (MECA.mascota) MECA.mascota.enlazar(main);
       U.$('#holaEntrar', main).focus({ preventScroll: true });
       main.querySelectorAll('[data-cambiar]').forEach(b => b.onclick = () => { A.cambiar(b.dataset.cambiar); MECA.aplicarAjustes(); MECA.ir(); });
     }

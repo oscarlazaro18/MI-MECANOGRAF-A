@@ -21,6 +21,7 @@
     const S = A.ajustes(), { hechas, total } = leccionesHechas();
     if (total && hechas >= total) return false;
     if (S.sabe === 'si') return false;
+    if (S.sabe !== 'no' && MECA.estad.medibles(null, 20).slice(-5).some(h => h.ppm >= 25)) return false;
     return S.sabe === 'no' || (Date.now() - (p.creado || 0)) < 14 * 864e5;
   }
   function tocaAviso() {

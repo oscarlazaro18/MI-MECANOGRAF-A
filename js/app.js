@@ -34,6 +34,7 @@
     $('#pnom').textContent = p ? p.nombre : 'Perfil';
     /* el anillo muestra lo hecho hoy frente al objetivo diario (js/metas.js: semanal ÷ 7 o el que elijas) */
     if (p && MECA.metas) MECA.metas.comprobar(ses);
+    if (p && MECA.mascota) MECA.mascota.comprobar(ses);
     const d = p && MECA.metas ? MECA.metas.diario(ses) : null;
     $('#hoyBox').hidden = !d;
     if (d) {
@@ -146,6 +147,9 @@
     mostrarResultado(esc, res, extra) {
       esc.zona.hidden = true;
       esc.res.innerHTML = MECA.motorUI.htmlResultado(res, extra);
+      /* reacción del pulpo (js/mascota.js) */
+      const reac = MECA.mascota ? MECA.mascota.reaccion(res) : '';
+      if (reac) { const r = esc.res.querySelector('.res'); if (r) r.insertAdjacentHTML('afterbegin', reac); }
       MECA.motorUI.dibujarSpark(esc.res.querySelector('.spark'), res.secs);
       esc.teclado.calor();
       const b = esc.res.querySelector('.acts .btn'); b && b.focus();

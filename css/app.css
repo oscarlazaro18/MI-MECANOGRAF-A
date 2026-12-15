@@ -489,3 +489,44 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 .cal-ley{margin-top:6px}
 .cal-ley span{margin-left:6px}
 @media(max-width:640px){.em-cont{padding:0 12px 14px}.estad-mas>summary{padding:14px}}
+
+/* ---------- Octavio con vida (js/mascota.js) ---------- */
+.mi-pulpo{position:relative}
+.m-toque{position:relative;background:none;border:0;padding:0;cursor:pointer;flex:none;border-radius:50%}
+.m-toque:hover .pulpo{transform:scale(1.04)}
+.m-toque .pulpo{transition:transform .15s}
+.m-dice{position:absolute;left:0;top:-6px;z-index:5;max-width:260px;background:var(--b-card,#fff);color:var(--b-ink);border:1px solid var(--b-line2);border-radius:14px;padding:6px 10px;font-size:14px;box-shadow:0 8px 20px -10px var(--sombra);transform:translateY(-100%)}
+.m-necs{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.m-nec{display:inline-flex;align-items:center;gap:4px;font-size:14px}
+.m-nb{display:inline-block;width:42px;height:7px;border-radius:4px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden}
+.m-nb i{display:block;height:100%;background:var(--good);border-radius:4px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pulpo.m-triste.bota,.pulpo.m-sucio.bota{animation:none}
+.pulpo.m-dormido.bota{animation:respira 3.4s ease-in-out infinite}
+@keyframes respira{50%{transform:scale(1.03,.97) translateY(2px)}}
+.pulpo.m-fiesta.bota{animation:salta .9s ease-in-out infinite}
+@keyframes salta{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-3deg)}70%{transform:translateY(-4px) rotate(2deg)}}
+.m-zzz text{animation:zzz 2.4s ease-in-out infinite}
+.m-zzz text:nth-child(2){animation-delay:.4s}.m-zzz text:nth-child(3){animation-delay:.8s}
+@keyframes zzz{0%,100%{opacity:.25}50%{opacity:1}}
+.m-confeti{animation:confeti 1.6s ease-in-out infinite alternate}
+@keyframes confeti{to{transform:translateY(6px)}}
+.m-fx{position:absolute;inset:0;pointer-events:none}
+.m-fx span{position:absolute;left:calc(20% + var(--i)*9%);bottom:40%;font-size:20px;animation:sube 1.5s ease-out forwards;animation-delay:calc(var(--i)*60ms);opacity:0}
+@keyframes sube{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.2)}}
+.m-reac{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.m-reac .pulpo{width:60px;height:auto;flex:none}
+.m-reac p{margin:0;font-weight:600}
+@media (prefers-reduced-motion:reduce){.pulpo.bota,.pulpo.m-fiesta.bota,.pulpo.m-dormido.bota,.m-zzz text,.m-confeti,.m-fx span{animation:none}.m-fx span{opacity:1}}
+
+/* ---------- Bocadillo de Octavio con la guía (js/guia.js) ---------- */
+.guia-b{position:relative;background:var(--b-card);border:1px solid var(--b-line2);border-radius:18px;padding:12px 16px;margin:8px 0 14px;max-width:620px}
+.guia-b::before{content:'';position:absolute;left:-9px;top:22px;width:16px;height:16px;background:var(--b-card);border-left:1px solid var(--b-line2);border-bottom:1px solid var(--b-line2);transform:rotate(45deg)}
+.guia-b p{margin:0 0 8px}
+.b-animo{font-weight:600}
+.b-txt{font-size:15px}
+.g-ruta{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px}
+.g-et{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--b-line2);color:var(--b-mute)}
+.g-et.hecha{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}
+.g-et.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+@media(max-width:860px){.guia-b::before{display:none}}

@@ -73,7 +73,7 @@
     const X = Object.assign({ cadaCaracteres: 10, leccion: 25, estrella: 25, ejercicioAprobado: 30, nivelSuperado: 100, final: 60, partida: 8 }, cfg().xp);
     return Math.floor(h.chars / X.cadaCaracteres) + h.lecciones * X.leccion + h.estrellas * X.estrella +
       h.aprobados * X.ejercicioAprobado + h.niveles * X.nivelSuperado + h.finales * X.final + h.partidas * X.partida + (h.retos || 0) * (MECA.retos ? MECA.retos.XP_RETO : 0) +
-      (MECA.metas ? MECA.metas.xpGanada() : 0);
+      (MECA.metas ? MECA.metas.xpGanada() : 0) + (MECA.mascota ? MECA.mascota.xpGanada() : 0);
   }
   /* XP acumulada para llegar al nivel n (nivel 1 = 0) */
   const umbral = n => cfg().paso * n * (n - 1) / 2;
@@ -144,10 +144,12 @@
   /* Tarjeta para Inicio y Bienvenida: pulpo, nombre, nivel y barra de XP */
   function tarjeta(nombre) {
     const { nv } = estado();
-    return `<div class="mi-pulpo">${miPulpo({ animo: 'feliz', clase: 'bota' })}<div class="mp-info"><b class="mp-nombre">${U.esc(nombre)}</b>
+    const M = MECA.mascota, est = M ? M.estado() : null;
+    const dib = M ? `<button type="button" class="m-toque" aria-label="Tu pulpo: púlsalo para darle un mimo">${M.dibujo({ clase: 'bota' }, est)}</button><div class="m-dice" role="status" hidden></div>` : miPulpo({ animo: 'feliz', clase: 'bota' });
+    return `<div class="mi-pulpo">${dib}<div class="mp-info"><b class="mp-nombre">${U.esc(nombre)}</b>
       <span class="mp-nivel">Nivel ${nv.n}${nv.titulo ? ' · ' + U.esc(nv.titulo) : ''}</span>
       <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(nv.pct * 100)}" aria-label="Experiencia hacia el siguiente nivel"><i style="width:${(nv.pct * 100).toFixed(1)}%"></i></div>
-      <small class="mute">${U.num(nv.xp, 0)} XP · faltan ${U.num(nv.falta, 0)} para el nivel ${nv.n + 1}</small></div></div>`;
+      <small class="mute">${U.num(nv.xp, 0)} XP · faltan ${U.num(nv.falta, 0)} para el nivel ${nv.n + 1}</small>${M && M.activa() ? M.necesidadesHtml(est) : ''}</div></div>`;
   }
 
   /* Sección «Tu pulpo» del perfil: vista previa, experiencia y armario */

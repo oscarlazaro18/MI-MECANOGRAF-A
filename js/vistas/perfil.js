@@ -32,6 +32,10 @@
             <label for="sManos">Estilo de las manos</label><select id="sManos"><option value="auto">Automático según el nombre</option><option value="fem">Finas con uñas pintadas</option><option value="neutras">Neutras</option></select>
           </div>
           <div class="f">
+            <label class="sw"><input type="checkbox" id="sVida"${S.mascotaVida !== false ? ' checked' : ''}> Pulpo con vida (se alegra, se entristece, se ensucia si no vienes…)</label>
+            <label class="sw"><input type="checkbox" id="sGuia"${S.guia !== false ? ' checked' : ''}> Consejos de Octavio en Inicio (qué hacer para mejorar)</label>
+          </div>
+          <div class="f">
             <label class="sw"><input type="checkbox" id="sCaps"${S.caps ? ' checked' : ''}> Mayúsculas en palabras sueltas</label>
             <label class="sw"><input type="checkbox" id="sPunct"${S.punct ? ' checked' : ''}> Signos en palabras sueltas</label>
           </div>
@@ -57,6 +61,8 @@
       const guardar = (k, v) => { const S = A.ajustes(); S[k] = v; A.guardarAjustes(S); MECA.aplicarAjustes(); MECA.refrescarCabecera(); };
       $('#sTema').value = S.tema; $('#sManos').value = S.manos || 'auto';
       if (MECA.avatar) { MECA.avatar.armario($('#armario')); if (params[0] === 'pulpo') setTimeout(() => $('#tuPulpo').scrollIntoView({ block: 'start' }), 30); }
+      $('#sVida').onchange = e => guardar('mascotaVida', e.target.checked);
+      $('#sGuia').onchange = e => guardar('guia', e.target.checked);
       $('#sManos').onchange = e => guardar('manos', e.target.value);
       $('#sManosKb').onchange = e => guardar('manosKb', e.target.checked);
       $('#sName').addEventListener('change', e => { const v = e.target.value.trim(); if (v) { A.renombrar(p.id, v); MECA.refrescarCabecera(); U.aviso('Nombre guardado'); } });

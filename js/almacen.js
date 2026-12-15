@@ -8,7 +8,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { U.aviso('No se ha podido guardar: el almacenamiento del navegador está lleno o bloqueado.'); return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { } }
   };
-  const CLAVES = ['ajustes', 'gustos', 'sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'mistextos', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'alta', 'lentitud'];
+  const CLAVES = ['ajustes', 'gustos', 'sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'mistextos', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'alta', 'lentitud', 'mascota'];
   const COLORES = ['#f0532d', '#2d6cf0', '#d6246e', '#d99a00', '#0aa5a0', '#8a5cf6'];
   const AJUSTES_DEF = {
     size: 28, caret: 'l', acc: '#f0532d', caps: false, punct: false, stop: false, blind: false,
@@ -19,7 +19,9 @@
     /* aspecto del texto al escribir (js/aspecto.js); null = valores por defecto del modo claro/oscuro */
     vista: null,
     /* aviso «aprende primero la técnica» en Historias y Práctica: { ultimo: 'AAAA-MM-DD', no: bool } */
-    avisoAprender: null
+    avisoAprender: null,
+    /* Octavio con vida (js/mascota.js) y consejos de Octavio en Inicio (js/guia.js) */
+    mascotaVida: true, guia: true
   };
   const MAX_SES = 3000;
 
@@ -55,7 +57,7 @@
       if (p.activo === id) p.activo = p.lista[0]?.id || null;
       A.guardarPerfiles(p);
     },
-    borrarHistorial() { ['sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'lentitud'].forEach(k => raw.del(A.clave(k))); },
+    borrarHistorial() { ['sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'lentitud', 'mascota'].forEach(k => raw.del(A.clave(k))); },
 
     /* Sesiones: se recortan a MAX_SES conservando las más recientes. */
     sesiones() { return A.get('sesiones', []); },

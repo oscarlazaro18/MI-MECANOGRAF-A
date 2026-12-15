@@ -25,7 +25,7 @@
       main.innerHTML = `<section class="band oscuro compacta inicio"><div class="wrap">
         <div class="ini-top">
           ${MECA.avatar ? MECA.avatar.tarjeta(p.nombre) : MECA.pulpo({ animo: 'feliz' })}
-          <div class="ini-sig"><h1>¡Hola, ${U.esc(p.nombre)}!</h1><p class="mute">${U.esc(animo)}</p>
+          <div class="ini-sig"><h1>¡Hola, ${U.esc(p.nombre)}!</h1>${MECA.guia ? MECA.guia.bocadillo((MECA.mascota && MECA.mascota.estado(ses).frase) || animo) : `<p class="mute">${U.esc(animo)}</p>`}
             <div class="acts"><a class="btn grande" href="${sug.href}">▶ ${U.esc(sug.txt)}</a></div></div>
         </div>
         <div class="ini-medio">
@@ -35,6 +35,8 @@
         </div>
         <div class="ini-accesos">${ACCESOS.map(([h, i, t, d]) => `<a class="acc-mini" href="${h}"><span class="ico" aria-hidden="true">${i}</span><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
       </div></section>`;
+      if (MECA.mascota) MECA.mascota.enlazar(main);
+      if (MECA.guia) MECA.guia.enlazar(main);
     }
   };
 })();
