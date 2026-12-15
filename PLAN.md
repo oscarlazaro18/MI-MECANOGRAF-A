@@ -5,7 +5,7 @@ Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.htm
 Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y banco de textos ampliado. Ampliación nocturna del 14-15/12 (ver tabla más abajo).
 
 ### Resumen de lo hecho
-- 9 minijuegos (Burbujas, Cangrejos, Pesca, ¿Qué tecla es?, Eco, Al compás, Contrarreloj, Carriles, Escalada).
+- 10 minijuegos (Salta rocas, Burbujas, Cangrejos, Pesca, ¿Qué tecla es?, Eco, Al compás, Contrarreloj, Carriles, Escalada).
 - 20 temas con 126 textos originales (6 por tema y 9 en Real Zaragoza y Perros), añadidos por tandas en orden de prioridad (archivos `data/textos/<tema>.js`, `<tema>-2.js` y `<tema>-3.js`).
 - 5 historias ramificadas (fútbol, perros, montaña, relojería, pádel), cada una con 2 decisiones por camino y 4 finales.
 - Iniciación: 26 lecciones (4 escritas a mano y 22 generadas), Intermedio: 6 niveles, Avanzado: 6 niveles.
@@ -33,6 +33,34 @@ Decisiones tomadas (lo más simple):
 - La experiencia se calcula con lo ya guardado (cuenta lo practicado antes). Nivel N+1 cuesta 150 × N XP. Lo desbloqueado no se pierde aunque baje la racha.
 - Manos: el vídeo de referencia no se pudo reproducir con sonido; solo se vieron fotogramas sueltos (manos translúcidas sobre el teclado que estiran el dedo hacia la tecla). Se hizo con dibujo propio. Estilo automático por el nombre (lista de nombres + terminación en -a); se puede fijar a mano en Perfil.
 - Los minijuegos de la sala registran sesión (cuentan para la racha y la evolución) si hay al menos 10 pulsaciones.
+
+### Estadísticas, aciertos en verde, aprendizaje guiado, Octavio con vida y Salta rocas (15/12/2026, mediodía)
+Pedido por Oscar. Cada bloque va en su commit; para quitar uno basta con `git revert <commit>` o seguir su línea. Los datos guardados se conservan: solo se añaden claves nuevas (`lentitud`, `mascota`) y ajustes nuevos con valor por defecto; nada se borra ni se renombra.
+
+| Cambio | Archivos | Commit | Cómo quitarlo a mano |
+|---|---|---|---|
+| **Más estadísticas** en Evolución › Gráficas y datos, en una carpeta desplegable (recuerda si la dejaste abierta): mejor racha y calendario de 20 semanas, esta semana frente a la anterior, récords de velocidad y precisión por tema, teclas más lentas y dedos que más fallan con su evolución semanal, récords y partidas de cada minijuego, tiempo medio por sesión, sesiones por día, mejor hora y hora más usada | `js/vistas/estad-mas.js`, `js/motor.js` y `js/estadisticas.js` (tiempo por tecla, clave `lentitud`), `css/app.css` (bloque «Más estadísticas») | 804ffdd | Borrar `estad-mas.js`, su línea en `js/datos.js` y las dos líneas de `MECA.estadMas` en `js/vistas/evolucion.js` |
+| **Letras acertadas en verde con fondo verde claro** y erróneas en rojo con fondo rojo (como la captura), con marca extra en los errores (subrayado) para no depender solo del color; en modo ciego no se marca nada | `css/base.css` (variables `--t-*`), `css/app.css` (zona de escritura) | 5da08aa | En Perfil › Aspecto: estilo «Clásico» o revertir |
+| **Aspecto del texto totalmente personalizable** en Perfil y ajustes, con vista previa y «Restablecer»: color y fondo (con intensidad) de acertadas y erróneas, marca extra (subrayado, ondulado, tachado o ninguna), cursor y su color, color de la letra actual y de las pendientes, tipografía (5, entre ellas una muy legible), tamaño, espacio entre letras y fondos separados; 3 estilos rápidos (con fondos, clásico, alto contraste). Colores en «auto» siguen el modo claro/oscuro | `js/aspecto.js`, `js/vistas/perfil.js`, `css/app.css` (bloque «Aspecto del texto») | 5da08aa | Borrar `aspecto.js`, su línea en `js/datos.js`, la llamada en `aplicarAjustes` y el panel en `perfil.js` |
+| **Quien empieza de cero va directo a Aprender** (sin pruebas de nivel) y, si va a Historias o Práctica antes de terminar Iniciación, como mucho cada 3 días sale un aviso amable con «Ahora no» y «No volver a mostrar». **Aprender destacado** en el menú (color de acento, enlace directo, etiqueta «Empieza aquí» para perfiles nuevos y botón visible en móvil) | `js/consejo-aprender.js`, `js/vistas/bienvenida.js`, `index.html` (menú), `css/app.css` (bloque «Aprender destacado») | 5da08aa | Borrar `consejo-aprender.js`, su línea en `js/datos.js` y la llamada en `js/app.js`; el menú vuelve a ser el desplegable de antes con el `index.html` anterior |
+| **Objetivo diario de tiempo**: por defecto es el objetivo semanal ÷ 7 (redondeado hacia arriba); se puede poner a mano o quitar en Evolución › Objetivos y en Perfil. En Inicio, tarjeta «Hoy» con anillo y barra; el anillo de la cabecera muestra lo de hoy; aviso al cumplirlo | `js/metas.js` (`diario`, `tarjetaHoy`, `selectorDiario`), `js/app.js`, `js/vistas/inicio.js` | 5da08aa | Revertir su commit |
+| Minijuego **Salta rocas**: el pulpo nada por el mar; cada roca lleva una palabra y al escribirla entera la salta. 3 vidas, empieza lento y acelera con cada roca, puntos y récord. Usa las letras elegidas en la sala | `js/juegos/rocas.js`, `css/juegos.css` (bloque final), `js/vistas/juegos.js` | f3e7034 | Borrar el archivo, su línea en `js/datos.js` y `'rocas'` de la lista `ORDEN` |
+| **Guía de Octavio en Inicio**: bocadillo con la ruta por etapas (técnica → 95 % precisión → 25 → 35 → 45 → 60 → 75 ppm) y el consejo que toca según tus datos (minutos que faltan hoy, teclas débiles o lentas, examen pendiente, meseta, historia a medias, Avanzado…), con «Otro consejo». Principiantes: la siguiente lección | `js/guia.js`, `js/vistas/inicio.js`, `css/app.css` (bloque «Bocadillo») | 9b3aa6b | Desactivar en Perfil, o borrar `guia.js` y su línea en `js/datos.js` |
+| **Octavio con vida** (estilo mascota virtual): contento con el objetivo diario cumplido, un poco triste desde las 19:00 si no, fiesta con confeti 3 días tras lograr el objetivo semanal o mensual, polvo a los 3 días sin entrar y telarañas a los 7 (se limpia al pulsarlo o al practicar), dormido con gorro de 23:00 a 7:00 (se despierta al pulsarlo) | `js/mascota.js`, `js/pulpo.js` (caras triste y dormido), `js/avatar.js`, `css/app.css` (bloque «Octavio con vida») | 9b3aa6b | Desactivar en Perfil («Pulpo con vida»), o borrar `mascota.js` y su línea en `js/datos.js` |
+
+Ideas tipo mascota virtual añadidas por mi cuenta (todas en `js/mascota.js`, se apagan con «Pulpo con vida»):
+- Mimos: al pulsar el pulpo salen corazones y dice una frase.
+- Necesidades a la vista bajo el pulpo: energía (minutos de hoy), limpieza y alegría (racha y objetivos).
+- Regalos por racha a los 3, 7, 14, 30, 60 y 100 días: +30 a +400 XP para el pulpo.
+- Gorro de fiesta el día que el perfil cumple años.
+- Reacción del pulpo al terminar un texto o examen (orgulloso con mucha precisión, consejo amable si hubo muchos fallos).
+- La bienvenida de vuelta usa la frase del pulpo (telarañas, sueño, fiesta…).
+
+Decisiones tomadas (lo más simple):
+- El minuto de hoy cuenta el tiempo escribiendo (sesiones), igual que el objetivo semanal.
+- «Teclas más lentas» se mide desde hoy (antes no se guardaba el tiempo por tecla); hasta tener datos sale un aviso.
+- El tono nunca castiga: no se pierde nada por no entrar, la tristeza solo aparece a última hora y siempre con una propuesta.
+- La etiqueta «Empieza aquí» aparece en perfiles que empiezan de cero o tienen menos de 14 días y aún no escriben a 25 ppm, hasta terminar Iniciación.
 
 ### Más juego, objetivos de semana y mes, y uso (15/12/2026)
 Cambios pedidos por Oscar tras probar la primera lección. Cada bloque va en su commit.
