@@ -157,6 +157,43 @@ await prueba('PP2', 'También en la cifra en vivo, en cpm y en cuadros de datos 
   ok(await page.evaluate(() => document.getElementById('ayuda-ppm').hidden), 'sale donde no toca');
 });
 
+await prueba('OL1', 'Objetivo personalizado a 7 meses: se crea desde Evolución › Objetivos, con progreso y días restantes', async () => {
+  await preparar({}, '#/evolucion/objetivos');
+  await page.evaluate(() => { const h = MECA.alm.sesiones(); h.push({ dia: MECA.util.hoy(), s: 600, ppm: 31, prec: 96, ks: 900, seccion: 'practica' }); MECA.alm.set('sesiones', h); });
+  await page.reload(); await listo(page); await page.evaluate(() => { location.hash = '#/evolucion/objetivos'; }); await page.waitForSelector('[data-lib-nuevo]', { timeout: 5000 });
+  await page.click('[data-lib-nuevo]');
+  await page.fill('.mt-libre-form [data-k=nombre]', 'Verano');
+  await page.fill('.mt-libre-form [data-k=ppm]', '40'); await page.fill('.mt-libre-form [data-k=minutos]', '');
+  await page.click('.mt-libre-form [data-plazo="7"]');
+  await page.click('.mt-libre-form button[type=submit]');
+  const r = await page.evaluate(() => { const m = MECA.metas.leer(); const M = m.libres[0]; const c = document.querySelector('.mt-tarjeta.libre'); return { n: m.libres.length, M, txt: c && c.textContent, esperado: MECA.metas.enMeses(7), pct: MECA.metas.progreso(M).pct }; });
+  ok(r.n === 1 && r.M.ppm === 40 && r.M.minutos === null && r.M.fin === r.esperado, JSON.stringify(r.M));
+  ok(/Verano/.test(r.txt) && /Quedan \d+ días/.test(r.txt) && /palabras por minuto/.test(r.txt) && !/Practicar/.test(r.txt), r.txt);
+  ok(Math.abs(r.pct - 31 / 40) < 0.01, 'progreso mal: ' + r.pct);
+});
+await prueba('OL2', 'Editar, validar y borrar; se guarda en «metas» (entra en exportar) y no toca semana/mes', async () => {
+  await page.click('[data-lib-ed]');
+  await page.fill('.mt-libre-form [data-k=ppm]', ''); await page.fill('.mt-libre-form [data-k=minutos]', '');
+  await page.click('.mt-libre-form button[type=submit]');
+  ok(await page.isVisible('.mt-error'), 'no avisa si no se mide nada');
+  await page.fill('.mt-libre-form [data-k=minutos]', '3000'); await page.click('.mt-libre-form [data-plazo="12"]');
+  await page.click('.mt-libre-form button[type=submit]');
+  let r = await page.evaluate(() => { const m = MECA.metas.leer(); return { M: m.libres[0], semana: m.semana, mes: m.mes, exp: JSON.stringify(MECA.alm.exportar ? MECA.alm.exportar() : '') }; });
+  ok(r.M.minutos === 3000 && r.M.ppm === null && r.M.fin === await page.evaluate(() => MECA.metas.enMeses(12)), JSON.stringify(r.M));
+  ok(r.semana === null && r.mes === null, 'tocó semana/mes');
+  ok(!r.exp || r.exp.includes(r.M.id), 'no entra en la copia');
+  await page.click('[data-lib-bo]'); await page.click('[data-lib-bo]');
+  ok(await page.evaluate(() => MECA.metas.leer().libres.length === 0), 'no se borra');
+});
+await prueba('OL3', 'Al conseguirlo avisa y da XP según la duración', async () => {
+  const r = await page.evaluate(() => {
+    MECA.metas.guardarLibre({ nombre: 'Uno', ppm: 30, fin: MECA.metas.enMeses(7) });
+    MECA.metas.comprobar();
+    const m = MECA.metas.leer(); return { log: m.libres[0].logrado, xp: m.logrados.at(-1).xp, tot: MECA.metas.xpGanada() };
+  });
+  ok(r.log && r.xp > 1000 && r.tot === r.xp, JSON.stringify(r));
+});
+
 console.log(errores.length ? 'Errores JS: ' + errores.join(' | ') : 'Sin errores de JavaScript');
 const bien = resultados.filter(x => x[1]).length;
 console.log(`\n${bien} de ${resultados.length} pruebas superadas`);

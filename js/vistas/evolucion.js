@@ -142,7 +142,7 @@
         <div><span>🎮</span><b>${partidas}</b><small>partidas</small></div>
         ${finales ? `<div><span>📖</span><b>${finales}</b><small>finales de historias</small></div>` : ''}
       </div>
-      ${MECA.metas ? `<div class="mt-par">${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}</div>` : ''}
+      ${MECA.metas ? `<div class="mt-par">${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}${MECA.metas.libresActivos ? MECA.metas.libresActivos().map(M => MECA.metas.tarjetaLibre(M, ses, true)).join('') : ''}</div>` : ''}
       <p class="evo-mas"><a href="#/evolucion/uso">Ver cuánto has usado la web cada día →</a> <a href="#/evolucion/graficas">Ver gráficas y datos →</a></p>`;
   }
 
@@ -153,11 +153,13 @@
     cont.innerHTML = `<div class="panel"><h2>Tus objetivos</h2>
       ${hay ? `<div class="mt-par">${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}</div><div class="acts"><button class="btn alt" id="mtCambiar">Cambiar objetivos</button></div>` : ''}
       <div id="mtSel"></div>
+      <div id="mtLibres" class="mt-libres-box"></div>
       <div id="mtDia" class="mt-dia-box"></div>
       ${m.logrados.length ? `<p class="mute peq-txt">Has conseguido ${m.logrados.length} ${m.logrados.length === 1 ? 'objetivo' : 'objetivos'} 🎉</p>` : ''}</div>
       <details class="panel plan-fecha"${MECA.objetivos.get() || abrirPlan || aviso ? ' open' : ''}><summary><b>Plan con fecha límite</b> <span class="mute">(opcional, para quien quiera afinar con curvas y semáforo)</span></summary><div id="eObj"></div></details>`;
     const abrir = () => MECA.metas.selector(U.$('#mtSel', cont), () => objetivos(cont), { cancelar: hay });
     if (!hay) abrir(); else U.$('#mtCambiar', cont).onclick = () => { U.$('#mtCambiar', cont).hidden = true; MECA.metas.selector(U.$('#mtSel', cont), () => objetivos(cont), { cancelar: true, forzar: false }); };
+    if (MECA.metas.panelLibres) MECA.metas.panelLibres(U.$('#mtLibres', cont));
     MECA.metas.selectorDiario(U.$('#mtDia', cont));
     panelObjetivo(U.$('#eObj', cont), aviso);
     if (abrirPlan) { const b = U.$('#oNueva', cont); if (b) b.click(); }

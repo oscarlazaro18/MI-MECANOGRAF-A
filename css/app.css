@@ -627,3 +627,12 @@ dialog.repeticion .live .reini,dialog.repeticion .live .concentra-btn{display:no
 .arrastrando .pulpo,.volviendo .pulpo{animation:none}
 .m-toque .paraca{position:absolute;left:50%;bottom:78%;width:150%;transform:translateX(-50%);pointer-events:none}
 .m-toque .paraca svg{display:block;width:100%;height:auto}
+/* Objetivos con fecha libre (js/metas.js). Quitar = borrar este bloque */
+.mt-libres-box{margin-top:18px;padding-top:14px;border-top:1px solid var(--b-line)}
+.mt-libres-box h3{margin:0 0 10px}
+.mt-libre-form label{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.mt-libre-form input[type=text],.mt-libre-form input[type=date]{max-width:340px}
+.mt-libre-form .chips{margin:4px 0 8px}
+.mt-acc{display:inline-flex;gap:6px;margin-left:auto}
+.mt-tarjeta.libre .mt-pie{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mt-error{color:var(--bad);font-weight:600}
