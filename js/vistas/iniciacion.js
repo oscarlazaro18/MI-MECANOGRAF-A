@@ -1,5 +1,7 @@
-/* Aprender › Iniciación: mapa de lecciones y lecciones de 10-12 pantallas con Octavio
-   (intro, presentación de teclas, minijuegos, práctica, repaso y cierre). */
+/* Aprender › Iniciación: mapa de lecciones y lecciones con Octavio (intro, presentación de
+   teclas, 6 ejercicios entre minijuegos, práctica y repaso, y cierre).
+   El avance de una lección a medias se guarda tras cada pantalla en la clave «enCurso»
+   ({ [id]: { n, pantallas, stats, fecha } }): al volver, sigue donde se quedó. */
 (function () {
   const U = MECA.util, A = MECA.alm, D = MECA.datos, G = () => MECA.gen;
   const PLANAS = /^[a-zñA-ZÑ0-9,.\-()\/=*¿?¡!' ]$/; /* teclas que no necesitan tecla muerta: válidas en los minijuegos */
@@ -10,6 +12,15 @@
     guardar(p) { A.set('progreso', p); },
     leccion(id) { return P.get().lecciones[id] || null; }
   };
+  /* lecciones a medias */
+  const EC = MECA.enCurso = {
+    todas() { return A.get('enCurso', {}) || {}; },
+    de(id) { return EC.todas()[id] || null; },
+    guardar(id, v) { const E = EC.todas(); if (v) E[id] = v; else delete E[id]; A.set('enCurso', E); }
+  };
+  const NO_EJ = ['intro', 'presenta', 'cierre'];
+  const ejercicios = ps => ps.filter(p => !NO_EJ.includes(p.tipo)).length;
+  const hechos = (ps, n) => ejercicios(ps.slice(0, n));
 
   function lista() { const c = D.cursos.iniciacion; return c ? c.bloques.flatMap((b, bi) => b.lecciones.map(l => Object.assign({ bloque: b.titulo, bi }, l))) : []; }
   function conocidasHasta(id) {
@@ -42,35 +53,37 @@
     }[lec.especial];
     pant.push({ tipo: 'intro', titulo: lec.titulo, texto: intro || (lec.repaso ? ['Hoy no hay teclas nuevas: repasamos todo lo aprendido para que tus dedos lo hagan solos.', 'Recuerda: vista en la pantalla y los dedos vuelven siempre a su casa.'] : [`Hoy aprendes ${[...nuevas].map(nombreTecla).join(' y ')}. Coloca los dedos en las teclas guía antes de empezar.`, 'Fíjate en qué dedo se ilumina en las manos y en el tentáculo de Octavio.']), marcar: nuevas || 'asdfjklñ' });
     [...nuevas].slice(0, 6).forEach(c => pant.push({ tipo: 'presenta', tecla: c }));
-    const juegos = planas.length >= 1 && !['tildes'].includes(lec.especial);
-    /* minijuegos nuevos (js/juegos/): uno distinto por lección, en rotación */
+    const juegos = (lec.repaso || planas.length >= 1) && lec.especial !== 'tildes';
+    /* 6 ejercicios por lección: Carriles con las teclas de la lección, 3 minijuegos en rotación,
+       una práctica de palabras y el repaso final. La rotación avanza 3 puestos por lección
+       (3 y 8 no tienen divisores comunes), así cada minijuego sale el mismo número de veces.
+       «Al compás» (ritmo) no entra en las lecciones porque puede marear; sigue en la sala de Minijuegos. */
     const nIdx = lista().findIndex(l => l.id === lec.id);
-    const hay = t => MECA.juegos && MECA.juegos[t] && MECA.juegos.info && MECA.juegos.info[t];
-    const ROT = ['burbujas', 'rocas', 'cangrejos', 'memoria', 'eco', 'ritmo', 'sprint'].filter(hay);
-    const extraJuego = (letras, i = 0) => {
-      if (!ROT.length || !letras) return null;
-      const t = ROT[(nIdx + i) % ROT.length];
-      return t === 'rocas' ? { tipo: t, letras: letrasTodo, n: 10 } : t === 'memoria' ? { tipo: t, letras: letrasTodo, n: 10 } : t === 'eco' ? { tipo: t, letras, n: 6 } : t === 'sprint' ? { tipo: t, letras, segundos: 30 } : t === 'ritmo' ? { tipo: t, letras, n: 16, bpm: 50 } : { tipo: t, letras, n: 16 };
+    const hay = t => (t === 'escalada' || (MECA.juegos && MECA.juegos[t] && MECA.juegos.info && MECA.juegos.info[t]));
+    const ROT = ['escalada', 'burbujas', 'rocas', 'cangrejos', 'pesca', 'memoria', 'eco', 'sprint'].filter(hay);
+    const base = lec.repaso ? (letrasPrev || 'fj') : planas;
+    const mezcla = () => lec.repaso ? base : planas + U.barajar([...letrasPrev]).slice(0, 4).join('');
+    const juego = t => {
+      const letras = mezcla();
+      switch (t) {
+        case 'escalada': return lec.repaso ? { tipo: t, nuevas: base, conocidas: '', plataformas: 7 } : { tipo: t, nuevas: planas, conocidas: letrasPrev.slice(-8), plataformas: 6 };
+        case 'pesca': return letrasTodo.length >= 6 ? { tipo: t, letras: letrasTodo + ' ', n: 8 } : null;
+        case 'rocas': case 'memoria': return { tipo: t, letras: letrasTodo, n: 10 };
+        case 'eco': return { tipo: t, letras, n: 6 };
+        case 'sprint': return { tipo: t, letras, segundos: 30 };
+        default: return { tipo: t, letras, n: 16 };
+      }
     };
-    const pesca = letrasTodo.length >= 6 && hay('pesca') ? { tipo: 'pesca', letras: letrasTodo + ' ', n: 8 } : null;
-    if (lec.repaso) {
-      pant.push({ tipo: 'carriles', letras: letrasPrev || 'fj', n: 24 });
-      pant.push({ tipo: 'escalada', nuevas: letrasPrev, conocidas: '', plataformas: 8 });
-      if (letrasPrev) { const e = extraJuego(letrasPrev, 2); e && pant.push(e); }
+    const rot = [];
+    for (let k = 0; rot.length < 3 && k < ROT.length; k++) { const e = juego(ROT[(nIdx * 3 + k) % ROT.length]); if (e) rot.push(e); }
+    if (juegos) {
+      pant.push({ tipo: 'carriles', letras: base, n: lec.repaso ? 20 : 14 });
+      rot[0] && pant.push(rot[0]);
       pant.push({ tipo: 'practica', titulo: 'Palabras', generar: lec.especial === 'frases' ? 'frases' : 'palabras' });
-      if (letrasPrev) { const e = extraJuego(letrasPrev, 4); e && pant.push(e); }
-      if (pesca) pant.push(pesca);
-      pant.push({ tipo: 'practica', titulo: 'Más palabras', generar: lec.especial === 'frases' ? 'frases' : 'palabras' });
+      rot.slice(1).forEach(e => pant.push(e));
     } else {
-      if (juegos) pant.push({ tipo: 'carriles', letras: planas, n: 16 });
       pant.push({ tipo: 'practica', titulo: 'Las teclas nuevas', generar: 'nuevas' });
-      if (juegos) pant.push({ tipo: 'escalada', nuevas: planas, conocidas: letrasPrev.slice(-8), plataformas: 7 });
-      const mezcla = () => planas + U.barajar([...letrasPrev]).slice(0, 4).join('');
-      if (juegos) { const e = extraJuego(mezcla()); e && pant.push(e); }
-      pant.push({ tipo: 'practica', titulo: 'Palabras', generar: 'palabras' });
-      /* más juego y menos ejercicio repetido: dos minijuegos más, distintos en cada lección */
-      if (juegos) { const e = extraJuego(mezcla(), 1); e && pant.push(e); }
-      if (juegos && letrasPrev) pant.push(pesca && nIdx % 2 ? pesca : (extraJuego(mezcla(), 2) || { tipo: 'carriles', letras: mezcla(), n: 20 }));
+      pant.push({ tipo: 'practica', titulo: 'Palabras', generar: lec.especial === 'frases' ? 'frases' : 'palabras' });
     }
     /* lección de tildes: Salta rocas solo con palabras con tilde */
     if (lec.especial === 'tildes' && hay('rocas')) pant.push({ tipo: 'rocas', letras: 'abcdefghijklmnñopqrstuvwxyz', tildes: true, soloTilde: true, n: 10 });
@@ -104,13 +117,16 @@
     const c = D.cursos.iniciacion;
     const pr = P.get().lecciones;
     const ls = lista();
-    const siguiente = ls.find(l => !pr[l.id]) || ls[0];
+    const medias = EC.todas();
+    const ultMedia = ls.filter(l => medias[l.id]).sort((a, b) => medias[b.id].fecha - medias[a.id].fecha)[0];
+    const siguiente = ultMedia || ls.find(l => !pr[l.id]) || ls[0];
+    const vaPor = l => { const g = medias[l.id]; return g ? `${hechos(g.pantallas, g.n)} de ${ejercicios(g.pantallas)}` : ''; };
     main.innerHTML = `<section class="band oscuro mar"><div class="wrap">
-      <div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Iniciación</h1><p class="mute">Aprende a escribir sin mirar, tecla a tecla, jugando con Octavio. Cada lección son unos 10 minutos llenos de minijuegos.</p>
-      <div class="acts"><a class="btn" href="#/iniciacion/${siguiente.id}">${Object.keys(pr).length ? 'Seguir' : 'Empezar'}: ${U.esc(siguiente.titulo)}</a>${MECA.botonSonido()}</div></div></div>
+      <div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Iniciación</h1><p class="mute">Aprende a escribir sin mirar, tecla a tecla, jugando con Octavio. Cada lección son 6 ejercicios cortos, casi todos minijuegos, y si la dejas a medias sigues donde te quedaste.</p>
+      <div class="acts"><a class="btn" href="#/iniciacion/${siguiente.id}">${medias[siguiente.id] ? `Seguir: ${U.esc(siguiente.titulo)} · ${vaPor(siguiente)}` : `${Object.keys(pr).length ? 'Seguir' : 'Empezar'}: ${U.esc(siguiente.titulo)}`}</a>${MECA.botonSonido()}</div></div></div>
       ${c.bloques.map(b => `<h2 class="bloque-tit">${U.esc(b.titulo)}</h2><div class="mapa-lecciones">${b.lecciones.map(l => {
         const n = ls.findIndex(x => x.id === l.id) + 1, h = pr[l.id];
-        return `<a class="lec${h ? ' hecha' : ''}${l.id === siguiente.id ? ' sig' : ''}${l.repaso ? ' repaso' : ''}" href="#/iniciacion/${l.id}"><span class="lec-n">${n}</span><b>${U.esc(l.titulo)}</b><span class="lec-teclas">${l.nuevas ? [...l.nuevas].map(x => `<kbd>${U.esc(x)}</kbd>`).join('') : 'Repaso'}</span><span class="estrellas" aria-label="${h ? h.estrellas : 0} estrellas de 3">${[1, 2, 3].map(i => `<i class="${h && h.estrellas >= i ? 'on' : ''}">★</i>`).join('')}</span></a>`;
+        return `<a class="lec${h ? ' hecha' : ''}${l.id === siguiente.id ? ' sig' : ''}${l.repaso ? ' repaso' : ''}" href="#/iniciacion/${l.id}"><span class="lec-n">${n}</span><b>${U.esc(l.titulo)}</b><span class="lec-teclas">${l.nuevas ? [...l.nuevas].map(x => `<kbd>${U.esc(x)}</kbd>`).join('') : 'Repaso'}</span>${medias[l.id] ? `<span class="lec-medias">A medias: ${vaPor(l)}</span>` : ''}<span class="estrellas" aria-label="${h ? h.estrellas : 0} estrellas de 3">${[1, 2, 3].map(i => `<i class="${h && h.estrellas >= i ? 'on' : ''}">★</i>`).join('')}</span></a>`;
       }).join('')}</div>`).join('')}
       </div></section>`;
     MECA.enlazarSonido(main);
@@ -129,12 +145,19 @@
     const ls = lista(), idx = ls.findIndex(l => l.id === id);
     if (idx < 0) { location.replace('#/iniciacion'); return; }
     const lec = Object.assign({}, ls[idx], D.lecciones[id] || {});
-    const pantallas = (D.lecciones[id] && D.lecciones[id].pantallas) || generar(lec);
+    const nuevas = (D.lecciones[id] && D.lecciones[id].pantallas) || generar(lec);
+    /* ¿hay una partida a medias de esta lección? Se usa si la lección no ha cambiado de forma */
+    const firma = ps => ps.map(p => p.tipo).join(',');
+    const g = EC.de(id);
+    const retomar = !!(g && Array.isArray(g.pantallas) && g.n > 0 && g.n < g.pantallas.length && firma(g.pantallas) === firma(nuevas));
+    if (g && !retomar) EC.guardar(id, null);
+    const pantallas = retomar ? g.pantallas : nuevas;
     const S = A.ajustes();
     /* velocidad de burbujas y cangrejos según la lección: ágil desde la primera y más rápida en cada una */
     const nivelVel = Math.min(1.5, 0.95 + idx * 0.025);
     main.innerHTML = `<section class="band oscuro mar leccion"><div class="wrap">
       <div class="lec-barra"><a href="#/iniciacion" class="mute">← Iniciación</a><b>Lección ${idx + 1}: ${U.esc(lec.titulo)}</b><div class="puntos" aria-label="Progreso de la lección">${pantallas.map(() => '<i></i>').join('')}</div>${MECA.botonSonido()}</div>
+      ${retomar ? `<div class="lec-retoma" role="status">${MECA.pulpo({ animo: 'feliz' })}<p>Seguimos donde lo dejaste${hechos(pantallas, g.n) ? `: llevas ${hechos(pantallas, g.n)} de ${ejercicios(pantallas)} ejercicios` : ''}.</p><button class="btn alt" data-cero>Empezar de cero</button></div>` : ''}
       <div class="lec-zona"></div>
       <div class="kbwrap${S.kb ? '' : ' nokb'}"><div class="lec-kb"></div></div>
     </div></section>`;
@@ -143,8 +166,13 @@
     /* el teclado solo se encoge en las pantallas de teclear, no en las explicaciones */
     if (window.ResizeObserver) new ResizeObserver(() => teclado.reencajar()).observe(U.$('.lec-zona', main));
     const zona = U.$('.lec-zona', main);
-    const stats = { ks: 0, good: 0, s: 0, ppm: [], pantallas: 0 };
-    let n = 0, limpiar = null;
+    const stats = retomar && g.stats ? Object.assign({ ks: 0, good: 0, s: 0, ppm: [], pantallas: 0 }, g.stats) : { ks: 0, good: 0, s: 0, ppm: [], pantallas: 0 };
+    let n = retomar ? g.n : 0, limpiar = null;
+    /* guarda el avance: k = pantalla por la que seguir al volver */
+    const guardarAvance = k => EC.guardar(id, { n: Math.min(k, pantallas.length - 1), pantallas, stats, fecha: Date.now() });
+    const $cero = main.querySelector('[data-cero]');
+    if ($cero) $cero.onclick = () => { EC.guardar(id, null); MECA.ir(); };
+    const quitarRetoma = () => { const r = main.querySelector('.lec-retoma'); r && r.remove(); };
     const sumar = (res, guardar = true) => {
       stats.ks += res.ks; stats.good += res.good ?? Math.round(res.ks * res.prec / 100); stats.s += res.s;
       if (res.ppm && res.ks >= 10) stats.ppm.push(res.ppm);
@@ -161,7 +189,7 @@
       sig.focus();
       MECA.teclaJuego = e => { if (e.key === 'Enter' && !e.target.matches('button,a')) { e.preventDefault(); siguiente(); } };
     }
-    function siguiente() { MECA.teclaJuego = null; n++; mostrar(); }
+    function siguiente() { MECA.teclaJuego = null; n++; guardarAvance(n); quitarRetoma(); mostrar(); }
     function mostrar() {
       if (limpiar) { limpiar(); limpiar = null; }
       if (MECA.motorActivo) { MECA.motorActivo.destruir(); }
@@ -198,7 +226,7 @@
         const jugar = () => {
           zona.innerHTML = `<div class="juego-cab">${bocadillo(p.tipo === 'carriles' ? 'Teclea la letra de la fila de abajo. ¡Sin mirar!' : p.tipo === 'escalada' ? '¡Ayúdame a subir a la superficie! Teclea las 3 letras de la roca iluminada para saltar.' : `<b>${U.esc(inf.nombre)}</b> · ${U.esc(inf.ayuda)}`, { animo: 'animo' })}</div><div class="juego"></div>`;
           limpiar = MECA.juegos[p.tipo](U.$('.juego', zona), Object.assign({ teclado, velocidad: nivelVel }, p), res => {
-            limpiar = null; sumar(res);
+            limpiar = null; sumar(res); guardarAvance(n + 1);
             zona.innerHTML = resumenMini(res, p.tipo === 'carriles' ? 'Carriles completados' : p.tipo === 'escalada' ? '¡Has llegado a la cima!' : inf.fin + (res.resumen ? ' · ' + res.resumen : ''));
             esperarBotones(jugar);
           });
@@ -210,7 +238,7 @@
           zona.innerHTML = bocadillo(`<b>${U.esc(p.titulo || 'Práctica')}</b> · ${p.tipo === 'repaso' ? 'Último esfuerzo: ¡a por la precisión!' : 'Si fallas, corrige la letra antes de seguir.'}`) + '<div class="lec-motor"></div>';
           const m = MECA.Motor(U.$('.lec-motor', zona), {
             modo: 'texto', texto, teclado, stop: true, pausable: false, inactividad: 0,
-            onFin: res => { sumar(res); zona.innerHTML = resumenMini(res, p.tipo === 'repaso' ? 'Repaso terminado' : 'Práctica terminada'); esperarBotones(correr); }
+            onFin: res => { sumar(res); guardarAvance(n + 1); zona.innerHTML = resumenMini(res, p.tipo === 'repaso' ? 'Repaso terminado' : 'Práctica terminada'); esperarBotones(correr); }
           });
           m.foco();
         };
@@ -222,7 +250,7 @@
         const ppm = stats.ppm.length ? Math.round(U.media(stats.ppm)) : 0;
         const pr = P.get(); const ant = pr.lecciones[id];
         pr.lecciones[id] = { estrellas: Math.max(estrellas, ant?.estrellas || 0), prec: Math.round(prec * 10) / 10, ppm, fecha: U.hoy(), veces: (ant?.veces || 0) + 1 };
-        P.guardar(pr);
+        P.guardar(pr); EC.guardar(id, null);
         MECA.sonido.fin();
         const sig = ls[idx + 1];
         zona.innerHTML = `<div class="cierre">${MECA.pulpo({ animo: 'animo', dedo: [0, 1, 2, 3, 4, 5, 6, 7], clase: 'bota' })}<div>
@@ -232,6 +260,7 @@
           <p>${estrellas === 3 ? '¡Perfecto! Tus dedos ya conocen estas teclas.' : estrellas === 2 ? 'Muy bien. Con un repaso más llegarás a las tres estrellas.' : estrellas === 1 ? 'Buen trabajo. Repite la lección otro día para afianzarla.' : 'Lo importante es haberla terminado. Repítela despacio, cuidando la precisión.'} <span class="mute">(Estrellas: ${umbr.map(u => u + '%').join(', ')} de precisión.)</span></p>
           <div class="acts">${sig ? `<a class="btn" href="#/iniciacion/${sig.id}">Siguiente: ${U.esc(sig.titulo)}</a>` : '<a class="btn" href="#/intermedio">Pasar a Intermedio</a>'}<button class="btn alt" data-rep>Repetir lección</button><a class="btn alt" href="#/iniciacion">Mapa de lecciones</a></div></div></div>`;
         zona.querySelector('[data-rep]').onclick = () => MECA.ir();
+        quitarRetoma();
         const b = zona.querySelector('.btn'); b && b.focus();
         MECA.refrescarCabecera();
       }

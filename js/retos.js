@@ -5,7 +5,7 @@
 (function () {
   const U = MECA.util, A = MECA.alm;
   const XP_RETO = 50;
-  const JUEGOS = ['burbujas', 'cangrejos', 'memoria', 'eco', 'ritmo', 'pesca', 'sprint'];
+  const JUEGOS = ['burbujas', 'cangrejos', 'memoria', 'eco', 'pesca', 'sprint'];
 
   /* número estable a partir de la fecha (mismo reto todo el día) */
   const semilla = dia => [...dia].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);

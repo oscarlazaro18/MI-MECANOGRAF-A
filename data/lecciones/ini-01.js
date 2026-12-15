@@ -1,4 +1,4 @@
-/* Lección 1 escrita a mano: postura, teclas guía, F y J. Mucho minijuego y poco ejercicio repetido. */
+/* Lección 1 escrita a mano: postura, teclas guía, F y J. 6 ejercicios (4 minijuegos y 2 de escribir). */
 MECA.registrar('leccion', 'ini-01', {
   pantallas: [
     {
@@ -24,11 +24,7 @@ MECA.registrar('leccion', 'ini-01', {
     { tipo: 'carriles', letras: 'fj', n: 12 },
     { tipo: 'burbujas', letras: 'fj', n: 14 },
     { tipo: 'practica', titulo: 'Primeros golpes', texto: 'fff jjj fj jf fjf jfj ffj jjf' },
-    { tipo: 'cangrejos', letras: 'fj', n: 14 },
     { tipo: 'escalada', nuevas: 'fj', conocidas: '', plataformas: 5 },
-    { tipo: 'eco', letras: 'fj', n: 5 },
-    { tipo: 'practica', titulo: 'Con espacios', texto: 'f j ff jj fj jf fjf jfj jjf ffj' },
-    { tipo: 'ritmo', letras: 'fj', n: 12, bpm: 46 },
     { tipo: 'sprint', letras: 'fj', segundos: 20 },
     { tipo: 'repaso', titulo: 'Repaso de la lección', texto: 'jf fj ffj jjf fjf jfj fj jf' },
     { tipo: 'cierre' }
