@@ -15,7 +15,7 @@ Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y 
 - Escribir a mano las lecciones 5-26 de Iniciación si las generadas se quedan cortas.
 - Ajustar los umbrales de objetivos (data/config.js) cuando haya datos reales de uso.
 - Recordatorio periódico para exportar los datos.
-- Multijugador y red social (retos por enlace, amigos): plan escrito hasta la fase 2 en §9, sin ejecutar; necesita servidor (Supabase) y el sí de Oscar.
+- Multijugador y red social (retos por enlace, amigos): plan escrito hasta la fase 3 en §9, sin ejecutar; necesita servidor (Supabase) y el sí de Oscar.
 
 ### Ampliación nocturna (14-15/12/2026): qué se añadió y cómo quitar cada cosa
 Cada función va en su propio commit y en archivos separados. Para quitar una, basta con revertir su commit (`git revert <commit>`) o seguir los pasos de su línea.
@@ -460,7 +460,7 @@ Se marca `[x]` al terminar cada tarea y se anota la fecha de cierre de cada fase
 
 ## 9. Multijugador y red social · plan (sin ejecutar)
 
-Escrito el 15/12/2026 a petición de Oscar. **Solo es un plan**: no hay código, ni cuentas, ni tablas creadas, y la web publicada no cambia. Se ejecuta fase a fase y solo con su confirmación expresa antes de cada una (misma regla que el resto del proyecto).
+Escrito el 15/12/2026 a petición de Oscar (fases 0-2 y después la 3). **Solo es un plan**: no hay código, ni cuentas, ni tablas creadas, y la web publicada no cambia. Se ejecuta fase a fase y solo con su confirmación expresa antes de cada una (misma regla que el resto del proyecto).
 
 ### 9.1 Principios (valen para todas las fases)
 - **Todo lo social es opcional.** Quien no quiera sigue como hoy: sin cuentas, con sus perfiles en `localStorage` (prefijo `meca2.`). Ninguna pantalla actual pasa a necesitar internet.
@@ -698,8 +698,135 @@ Funciones del servidor:
 
 ---
 
-### Fases 3 a 5 · pendientes (solo idea, sin detallar)
-- **Fase 3 · Competir**: ligas semanales entre amigos, ranking por velocidad con precisión mínima, retos del día comunes y medallas. Requiere reforzar las trampas (validar el ritmo de pulsaciones en el servidor).
+### Fase 3 · Competir (ligas semanales, duelos y marcadores de minijuegos)
+
+**Objetivo**: dar un motivo para volver cada semana compitiendo con los amigos, sin desanimar a quien va más lento. Tres piezas: **liga semanal entre amigos**, **duelos asíncronos** con el mismo texto y **marcadores compartidos de minijuegos**. Necesita la fase 2 (amigos) terminada.
+
+**Interruptor propio**: «Participar en competiciones» en Perfil › Social, **apagado de serie**. Quien no lo active no aparece en ninguna liga ni marcador, y sus amigos no lo ven en esa lista. Es independiente de qué comparte en la fase 2.
+
+**Cómo funciona para la persona**
+
+1. **Liga semanal** (de lunes 00:00 a domingo 23:59, hora de España):
+   - Participan tú y tus amigos que tengan activado competir (de 2 a 100 personas).
+   - **Dos clasificaciones** para que no gane siempre el más rápido:
+     - **Liga del esfuerzo** (la principal): puntos por practicar y mejorar. 1 punto por minuto practicado (máx. 150 a la semana), +20 por cumplir el objetivo semanal, +2 por cada palabra por minuto por encima de tu propia media de las 4 semanas anteriores (máx. +40), +10 por cada duelo ganado y +3 por cada duelo jugado. Así alguien que empieza puede ganar a alguien rápido que no practica.
+     - **Velocidad de la semana**: mejor resultado en el **texto de la semana** (un texto de la web que cambia cada lunes, igual para todos, de 1 minuto), con precisión mínima del 90 %. Se puede intentar cuantas veces se quiera.
+   - El domingo por la noche se cierra la semana: medallas de oro, plata y bronce en cada clasificación, que dan XP al pulpo (100, 60 y 40) y accesorios exclusivos (corona de algas, medalla de concha). Todos los que sumaron al menos 30 puntos reciben una pequeña recompensa de participación (+15 XP).
+   - El lunes, Octavio cuenta el resultado en Inicio en una línea («Quedaste 2.º en esfuerzo, ¡a 6 puntos de Lucía!»).
+
+2. **Duelos asíncronos**:
+   - Desde la tarjeta de un amigo o al terminar un texto: «Retar a un duelo». Se elige el texto (uno de la web o el que acabas de escribir; textos propios solo entre amigos), la modalidad (texto completo o 1 minuto) y el plazo (24 o 48 h).
+   - Juegas tú primero; tu marca queda oculta hasta que juegue tu amigo (para que no sepa qué tiene que batir). El amigo recibe el aviso en `#/duelos` y en Inicio; puede aceptar o rechazar sin dar motivo.
+   - Gana quien tenga más ppm con al menos un 90 % de precisión; si nadie llega al 90 %, gana la mejor precisión. Empate si la diferencia es menor de 1 ppm.
+   - Un intento por persona y duelo. Al terminar, pantalla de resultado con los dos pulpos, botón «Revancha» (mismo texto u otro).
+   - Si el plazo vence sin jugar, el duelo caduca sin ganador (nadie pierde puntos).
+   - Límites: máx. 5 duelos abiertos a la vez por persona y 3 al mismo amigo al día.
+
+3. **Marcadores de minijuegos**:
+   - En cada minijuego de la sala aparece la pestaña «Amigos»: mejor puntuación de cada amigo (semana y de siempre).
+   - Para que sea justo, cada partida que cuenta para el marcador usa una **semilla compartida** (la misma lluvia de burbujas, las mismas rocas…) que cambia cada lunes; la partida normal sigue siendo aleatoria.
+   - Solo cuentan las partidas de la sala con los ajustes estándar (todas las letras, velocidad normal), no las de las lecciones.
+   - Opcional (decidir en su momento): marcador **general** de cada juego con alias, solo para quien marque «Aparecer en el marcador general» (apagado de serie).
+
+**Pantallas**
+- `#/liga`: pestañas Esfuerzo / Velocidad, tu posición resaltada, días que quedan, desglose «cómo has sumado tus puntos», botón «Escribir el texto de la semana». Con menos de 2 participantes: invitación a añadir amigos.
+- `#/duelos`: pendientes de jugar (tuyos y recibidos), esperando al amigo, terminados (últimos 30) y balance con cada amigo (3-2…).
+- Pantalla de duelo: portada (quién reta, texto, plazo), juego con el motor normal y resultado.
+- Pestaña «Amigos» dentro de cada minijuego.
+- Perfil › Social: interruptor «Participar en competiciones» y, si se decide, «Aparecer en el marcador general».
+- Inicio: una sola línea de novedades (duelo recibido, puesto en la liga), sin añadir scroll; se puede apagar.
+- Menú: «Liga» dentro de Amigos (no añade pestaña nueva a la barra).
+
+**Modelo de datos (Supabase)**
+| Tabla | Columnas | Notas |
+|---|---|---|
+| `semanas` | `id text` ('2027-W03'), `inicio`, `fin`, `texto_id`, `semilla int`, `cerrada bool` | Una por semana; la crea la tarea programada del lunes |
+| `puntos_semana` | `usuario`, `semana`, `minutos`, `obj_semana bool`, `mejora numeric`, `duelos_ganados`, `duelos_jugados`, `puntos int`, `ppm_semana numeric`, `prec_semana numeric`, `actualizado` | Una fila por usuario y semana; `puntos` lo calcula el servidor, no la web |
+| `intentos` | `id`, `usuario`, `tipo` ('semana', 'duelo'), `ref` (semana o duelo), `texto_id`, `ppm`, `precision`, `segundos`, `validado bool`, `motivo_rechazo text`, `creado` | Cifras ya comprobadas por el servidor |
+| `duelos` | `id`, `retador`, `retado`, `texto_id`, `texto text` (si es propio, ≤ 600), `modo`, `segundos`, `estado` ('pendiente', 'aceptado', 'terminado', 'rechazado', 'caducado'), `caduca`, `intento_retador`, `intento_retado`, `ganador uuid` (o null si empate), `creado` | La marca del retador no se devuelve al retado hasta que juega |
+| `partidas` | `id`, `usuario`, `juego`, `semana`, `semilla`, `puntos int`, `duracion`, `validado`, `creado` | Solo las partidas con semilla compartida |
+| `medallas` | `usuario`, `semana`, `liga` ('esfuerzo', 'velocidad'), `puesto` (1-3), `grupo` | Se generan al cerrar la semana |
+
+Las ligas no son grupos fijos: la liga de cada persona son **sus amigos que compiten**. Por eso cada uno ve una clasificación distinta y las medallas se calculan para cada persona sobre su propio grupo (se guarda el tamaño del grupo para mostrar «1.º de 6»).
+
+Funciones del servidor:
+- `liga(semana, tipo)` → clasificación de tus amigos que compiten, con alias, pulpo y puntos o ppm. Nunca ids de usuario ni correo.
+- `crear_duelo(amigo, texto, modo, plazo)`, `responder_duelo(id, aceptar)`, `mis_duelos()`.
+- `marcador_juego(juego, ambito)` → 'amigos' o 'general' (solo si existe y la persona lo ha activado).
+- **Edge Function `validar-intento`**: recibe el resultado junto con el **registro de pulsaciones** (cada tecla con su tiempo, comprimido; unos 3-6 KB por minuto) y lo comprueba en el servidor antes de guardarlo (ver «Trampas»). Es lo único que puede escribir en `intentos`, `partidas` y `puntos_semana`.
+- **Tareas programadas** (extensión pg_cron de Supabase): lunes 00:05 cierra la semana anterior (medallas) y crea la nueva (texto y semilla); cada hora caduca duelos vencidos; cada noche borra registros de pulsaciones de más de 7 días.
+
+**Trampas** (la parte que más cuidado necesita)
+- La web manda el registro de pulsaciones y el servidor **recalcula** ppm, precisión y tiempo con el texto real (el texto lo tiene el servidor, no se fía del que envía la web). Si no coincide, se rechaza.
+- Se rechazan: pegar texto (muchos caracteres en la misma milésima), ritmos imposibles (media por encima de 250 ppm o intervalos por debajo de 15 ms de forma sostenida), ritmos demasiado regulares (desviación casi cero, típico de un programa) y tiempos que no cuadran con la hora de inicio que dio el servidor.
+- Inicio con «billete»: antes de jugar un texto de la semana o un duelo, la web pide al servidor un billete de un solo uso con la hora; sin billete, no cuenta.
+- En minijuegos, el servidor revisa que la puntuación sea posible para la semilla y la duración (por ejemplo, no más burbujas explotadas de las que salen).
+- Lo rechazado se guarda igualmente en local como sesión normal: solo deja de contar para la competición, con un aviso neutro («Este intento no ha podido validarse»).
+- No es infalible (alguien con mucho empeño podría simular un ritmo humano), pero entre amigos sobra. Si se abre un marcador general, se revisan a mano los primeros puestos.
+
+**Reglas de privacidad y seguridad (RLS)**
+- Todas las tablas con RLS y **sin escritura directa desde la web**: solo la Edge Function (con la clave secreta, que vive dentro de Supabase) y las funciones del servidor escriben.
+- Lectura: cada usuario lee sus propias filas; los datos de otros solo llegan por `liga()`, `mis_duelos()` y `marcador_juego()`, que comprueban amistad aceptada, que el otro tiene competir activado y que no hay bloqueo.
+- Duelos: solo `retador` y `retado` ven la fila; la marca del retador se oculta al retado mientras no haya jugado.
+- Desactivar «Participar en competiciones» te saca al momento de las clasificaciones de los demás; tus filas se conservan por si vuelves (o se borran con «Borrar mi cuenta»).
+- Registros de pulsaciones: solo los usa la validación, nadie más los lee y se borran a los 7 días.
+- Pruebas de RLS con A y B amigos que compiten, C amigo de A que no compite y D desconocido: D no ve nada; C no aparece en la liga de A; B no ve la marca de A en un duelo antes de jugar; nadie puede escribir puntos a mano.
+
+**Sincronización y fallos**
+- Sin conexión no se puede empezar un duelo ni el texto de la semana (hace falta el billete); se avisa con Octavio y se ofrece practicar el mismo texto sin competir.
+- Minutos y objetivos se suben con la cola de la fase 1 y cuentan para la liga cuando llegan, siempre que sea antes del cierre del domingo (con 2 horas de margen).
+- Si la nube está pausada, `#/liga` muestra la última clasificación guardada con «actualizado hace X».
+
+**Archivos nuevos**
+```
+js/social/registro.js      # graba el registro de pulsaciones (solo en partidas que compiten)
+js/social/competir.js      # billetes, envío a validar-intento, liga, duelos, marcadores
+js/vistas/liga.js          # #/liga
+js/vistas/duelos.js        # #/duelos y pantalla de duelo
+js/juegos/semilla.js       # azar con semilla para los minijuegos (los juegos lo usan si se les pasa)
+css/social.css             # bloque «Competir»
+servidor/004_competir.sql  # tablas, funciones, tareas programadas y bloque final para quitarlo
+servidor/funciones/validar-intento/index.ts   # Edge Function
+data/textos-semana.js      # lista de textos que rotan cada semana (ya existentes en la web)
+```
+Cambios pequeños en: `js/motor.js` (avisar a `registro.js` de cada pulsación si está activo), cada minijuego (aceptar semilla) y `js/avatar.js` (accesorios de medalla). Claves locales nuevas: `meca2.p.<id>.social.liga` (última clasificación vista) y `meca2.p.<id>.social.duelos` (copia local de duelos).
+
+**Pasos de Oscar**
+1. Confirmar la fase y decidir: si se abre el marcador general de minijuegos (propuesta: no, de momento) y si se usan textos propios en duelos (propuesta: sí, solo entre amigos).
+2. En el panel de Supabase: activar la extensión **pg_cron** (un clic en Database › Extensions).
+3. Aplicar `004_competir.sql` y publicar la Edge Function `validar-intento` en el proyecto de pruebas (pegando el SQL y con el botón de crear función del panel siguiendo el LEEME, o con el token temporal).
+4. Jugar una semana de prueba con una o dos personas (se puede simular la semana con fechas falsas en pruebas, no hace falta esperar 7 días).
+5. Aplicar en el proyecto real y dar el sí para publicar.
+
+**Pasos míos**: SQL, funciones, tareas programadas y Edge Function; validación de pulsaciones y su ajuste con datos reales de varias velocidades (incluida gente lenta, para no rechazar a quien empieza); semillas en los minijuegos; vistas; recompensas del pulpo; pruebas; PLAN.md y COMO-AMPLIAR.md.
+
+**Riesgos**
+- **Desanimar** a quien va lento (el público no es apasionado) → la liga principal premia esfuerzo y mejora propia, recompensa por participar, sin puestos públicos fuera de los amigos y sin mensajes negativos («última» no se dice: se dice «a X puntos de subir un puesto»).
+- **Validación demasiado estricta** que rechace a personas reales → umbrales ajustados con grabaciones reales antes de publicar y registro de motivos de rechazo para revisarlos la primera semana.
+- **Consumo del plan gratuito** por los registros de pulsaciones → solo se envían en partidas que compiten, comprimidos y borrados a los 7 días; estimado: menos de 50 MB incluso con cientos de personas.
+- **Duelos abandonados** → caducan solos y no restan.
+- **Hora de cierre** → siempre hora de España; quien esté en otro huso lo ve indicado.
+- **Edge Functions y pg_cron**: verificar que siguen incluidas en el plan gratuito y sus límites antes de empezar.
+
+**Hecho cuando**
+- Una semana de prueba completa: puntos que suben al practicar, clasificaciones correctas para cada persona, cierre automático con medallas y XP en el pulpo, y semana nueva con otro texto y otra semilla.
+- Un duelo de principio a fin entre dos navegadores: marca oculta hasta jugar, ganador correcto, revancha y caducidad.
+- Marcadores de minijuegos con semilla compartida: dos personas ven las mismas rocas/burbujas.
+- Intentos tramposos de prueba (texto pegado, ritmo de programa, cifras editadas a mano, sin billete) se rechazan; intentos reales lentos y rápidos se aceptan.
+- Con competir apagado, la persona desaparece de las listas de los demás; sin conexión o con la nube pausada, la web funciona y lo competitivo muestra el aviso.
+- Pruebas de RLS en verde; claro y oscuro, móvil y escritorio.
+
+**Cómo probar**
+- `pruebas-rls.sql` ampliado con A, B, C y D.
+- Chromium automatizado con varios contextos de navegador contra el proyecto de pruebas: liga, duelo completo, minijuego con semilla.
+- Reloj simulado (función de pruebas que fija la fecha) para cerrar semanas y caducar duelos sin esperar.
+- Batería de intentos tramposos generados por un script y de intentos reales grabados (lentos, medios, rápidos) para comprobar los umbrales.
+
+**Cómo quitarlo**: `competir:false` en `data/social-config.js` (desaparecen liga, duelos y pestañas de amigos en los juegos; amigos y retos siguen); revertir los commits de la fase (los minijuegos vuelven a su azar normal); en Supabase, el bloque final comentado de `004_competir.sql` quita las tareas programadas, funciones y tablas, y se borra la Edge Function en el panel. Las medallas y accesorios ya ganados se quedan en el pulpo local.
+
+---
+
+### Fases 4 y 5 · pendientes (solo idea, sin detallar)
 - **Fase 4 · Red social**: muro de logros de amigos, reacciones con emojis predefinidos (sin texto libre), grupos o clases con un código (útil para un colegio o un equipo).
 - **Fase 5 · Tiempo real y moderación**: carreras en directo entre 2-5 personas (Supabase Realtime), y si se abre texto libre, moderación: denuncias, revisión por Oscar, bloqueo de cuentas y normas de uso.
 
@@ -708,3 +835,5 @@ Funciones del servidor:
 - [ ] Fase 0: decisiones cerradas y proyecto de Supabase creado
 - [ ] Fase 1: retos por enlace
 - [ ] Fase 2: amigos y progreso
+- [x] Plan de la fase 3 escrito (15/12/2026)
+- [ ] Fase 3: competir
