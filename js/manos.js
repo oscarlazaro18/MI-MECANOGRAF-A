@@ -76,6 +76,7 @@
       const extra = g.kh * 1.4;
       svg.setAttribute('viewBox', `0 0 ${g.ancho} ${g.alto + extra}`);
       svg.style.height = (g.alto + extra) + 'px';
+      const pb = Math.round(extra) + 'px'; if (wrap.style.paddingBottom !== pb) wrap.style.paddingBottom = pb;
       let piel = '', encima = '';
       g.palmas.forEach(p => { piel += `<rect x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" width="${p.w.toFixed(1)}" height="${p.h.toFixed(1)}" rx="${(g.fw * 0.9).toFixed(1)}"/>`; });
       for (let f = 0; f <= 9; f++) {
@@ -108,7 +109,7 @@
       anim = requestAnimationFrame(paso);
     }
 
-    function rehacer() { geo = medir(); tips = {}; if (geo) { for (let f = 0; f <= 9; f++) { const el = destinos[f]; tips[f] = el ? centro(el) : geo.casa[f]; } pintar(); } }
+    function rehacer() { cancelAnimationFrame(anim); geo = medir(); tips = {}; if (geo) { for (let f = 0; f <= 9; f++) { const el = destinos[f]; tips[f] = el ? centro(el) : geo.casa[f]; } pintar(); } }
     const ro = window.ResizeObserver ? new ResizeObserver(rehacer) : null;
     ro && ro.observe(kb);
     requestAnimationFrame(rehacer);
@@ -121,7 +122,7 @@
         if (!geo) geo = medir();
         animar();
       },
-      destruir() { cancelAnimationFrame(anim); ro && ro.disconnect(); svg.remove(); wrap.classList.remove('con-manos-kb'); }
+      destruir() { cancelAnimationFrame(anim); ro && ro.disconnect(); svg.remove(); wrap.classList.remove('con-manos-kb'); wrap.style.paddingBottom = ''; }
     };
   };
 })();

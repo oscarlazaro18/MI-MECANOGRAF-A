@@ -121,7 +121,13 @@
       const S = A.ajustes();
       cont.innerHTML = `<div class="zona"></div><div class="resz"></div><div class="kbwrap${S.kb ? '' : ' nokb'}"><div class="kbz"></div></div>`;
       const teclado = MECA.Teclado(cont.querySelector('.kbz'), opTeclado);
-      const motor = MECA.Motor(cont.querySelector('.zona'), Object.assign({ teclado }, opMotor));
+      const zona = cont.querySelector('.zona');
+      /* ancla del encaje: el título que va justo encima (si lo hay) o la zona del texto */
+      let ant = cont.previousElementSibling;
+      while (ant && !ant.offsetHeight) ant = ant.previousElementSibling;
+      teclado.ponerAncla(() => ant && ant.classList.contains('titulo-texto') && ant.isConnected ? ant : (zona.offsetHeight ? zona : cont.querySelector('.resz')));
+      if (window.ResizeObserver) new ResizeObserver(() => teclado.reencajar()).observe(zona);
+      const motor = MECA.Motor(zona, Object.assign({ teclado }, opMotor));
       return { motor, teclado, zona: cont.querySelector('.zona'), res: cont.querySelector('.resz') };
     },
     mostrarResultado(esc, res, extra) {

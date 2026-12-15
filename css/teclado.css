@@ -1,13 +1,13 @@
 /* Teclado ISO español (de la v1) + columna del dedo y manos guía */
-.kbwrap{padding-top:22px;padding-bottom:clamp(28px,4vw,48px)}
-.kbbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:12px;color:#a9abb2;font-size:14px}
+.kbwrap{padding-top:12px;padding-bottom:clamp(28px,4vw,48px)}
+.kbbar{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-bottom:6px;color:#a9abb2;font-size:14px}
 .kbbar label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 .kbbar input{width:18px;height:18px;accent-color:var(--acc)}
 .kb{display:flex;flex-direction:column;gap:.5%;background:#0c0d10;padding:1.2%;border-radius:16px;box-shadow:0 18px 40px -18px #000;user-select:none}
 .row{display:flex;gap:.5%}
-.k{flex:var(--w,1) 1 0;aspect-ratio:var(--w,1)/1;max-height:62px;border-radius:7px;background:#262930;border-bottom:3px solid #17191d;color:#c9c8c3;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;font:500 clamp(9px,1.5vw,15px)/1 'JetBrains Mono',monospace;transition:background .08s,transform .08s;position:relative;overflow:hidden}
+.k{flex:var(--w,1) 1 0;aspect-ratio:var(--w,1)/1;max-height:62px;border-radius:7px;background:#262930;border-bottom:3px solid #17191d;color:#c9c8c3;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;font:500 clamp(8px,1.5cqw,15px)/1 'JetBrains Mono',monospace;transition:background .08s,transform .08s;position:relative;overflow:hidden}
 .k i{font-style:normal;font-size:.75em;opacity:.6}
-.k.mod{font-family:Sora,sans-serif;font-size:clamp(8px,1.1vw,12px);justify-content:flex-end;color:#8d8f96}
+.k.mod{font-family:Sora,sans-serif;font-size:clamp(7px,1.05cqw,12px);justify-content:flex-end;color:#8d8f96}
 .k.home::after{content:'';position:absolute;bottom:6px;right:7px;width:8px;height:3px;background:#8d8f96;border-radius:2px}
 .fing .k[data-f]{background:color-mix(in srgb,var(--fc) 22%,#262930)}
 .k[data-f="0"],.k[data-f="7"]{--fc:#e85d75}.k[data-f="1"],.k[data-f="6"]{--fc:#e8a23d}.k[data-f="2"],.k[data-f="5"]{--fc:#4fb3e8}.k[data-f="3"]{--fc:#7bd389}.k[data-f="4"]{--fc:#b58cf0}.k[data-f="8"]{--fc:#8d8f96}
@@ -17,7 +17,7 @@
 .kb .k.guia{outline:2px solid #f2f1ed;outline-offset:-2px}
 .kb .k.hit{transform:translateY(2px);border-bottom-width:1px}
 .heat .k[data-h]{background:color-mix(in srgb,var(--bad) var(--h),#262930)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:#8d8f96}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:#8d8f96}
 .legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--fc);margin-right:6px}
 .nokb .kb,.nokb .legend,.nokb .kbbar,.nokb .manos{display:none}
 /* manos guía */
@@ -29,9 +29,9 @@
 /* manos guía finas con uñas (estilo «fem») */
 .manos.fem .una{fill:#e0457b;opacity:.9;pointer-events:none}
 /* manos sobre el teclado (js/manos.js) */
-.kbcaja{position:relative}
+.kbcaja{position:relative;container-type:inline-size}
 .kb{position:relative}
-.kbcaja.con-manos-kb{padding-bottom:64px}
+.kbcaja.con-manos-kb{padding-bottom:5.5cqw}
 .manos-kb{position:absolute;left:0;top:0;width:100%;pointer-events:none;overflow:hidden;z-index:2;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
 .manos-kb .piel{opacity:.5}
 .manos-kb .piel rect{fill:#e8b896}
@@ -39,3 +39,11 @@
 .manos-kb .piel line{stroke:#e8b896;stroke-linecap:round}
 .manos-kb.fem .piel line{stroke:#efc3a6}
 .nokb .kbcaja{display:none}
+/* Encaje en pantalla (js/teclado.js · encajar): el contenedor del teclado se centra y su
+   ancho máximo lo calcula el JS para que texto, teclado y manos quepan sin scroll. */
+.kb-encaja{margin-inline:auto}
+.kb-encaja .k{padding:3px 5px}
+.kb-encaja .kbbar,.kb-encaja .legend{justify-content:center}
+@media(pointer:fine){.kbbar label{min-height:32px}}
+/* con las manos sobre el teclado, las manos guía de debajo sobran (ganan sitio las teclas) */
+.kbcaja.con-manos-kb~.manos{display:none}

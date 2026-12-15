@@ -68,7 +68,7 @@
 
   function Teclado(cont, op = {}) {
     const S = MECA.alm.ajustes();
-    op = Object.assign({ fing: S.fing, heat: S.heat, manos: false, barra: true, columna: false }, op);
+    op = Object.assign({ fing: S.fing, heat: S.heat, manos: false, barra: true, columna: false, encajar: true, ancla: null }, op);
     const hayManos = !!MECA.manosTeclado;
     if (op.manosKb === undefined) op.manosKb = !!S.manosKb;
     cont.innerHTML = (op.barra ? `<div class="kbbar"><label><input type="checkbox" class="oFing"${op.fing ? ' checked' : ''}> Colores por dedo</label><label><input type="checkbox" class="oHeat"${op.heat ? ' checked' : ''}> Mapa de fallos</label>${hayManos ? `<label><input type="checkbox" class="oManos"${op.manosKb ? ' checked' : ''}> Manos sobre el teclado</label>` : ''}</div>` : '') +
@@ -126,7 +126,53 @@
       cont.querySelector('.oFing').onchange = e => { const s = MECA.alm.ajustes(); s.fing = e.target.checked; MECA.alm.guardarAjustes(s); kb.classList.toggle('fing', s.fing); };
       cont.querySelector('.oHeat').onchange = e => { const s = MECA.alm.ajustes(); s.heat = e.target.checked; MECA.alm.guardarAjustes(s); kb.classList.toggle('heat', s.heat); T.calor(); };
     }
-    if (op.barra && cont.querySelector('.oManos')) cont.querySelector('.oManos').onchange = e => { const s = MECA.alm.ajustes(); s.manosKb = e.target.checked; MECA.alm.guardarAjustes(s); ponerManos(s.manosKb); };
+    if (op.barra && cont.querySelector('.oManos')) cont.querySelector('.oManos').onchange = e => { const s = MECA.alm.ajustes(); s.manosKb = e.target.checked; MECA.alm.guardarAjustes(s); ponerManos(s.manosKb); T.reencajar(); };
+    /* Encaje en pantalla: el teclado se hace más pequeño (o vuelve a crecer) para que, desde
+       el «ancla» (título o zona del texto) hasta el final del teclado, todo quepa en la ventana
+       bajo el menú fijo, sin hacer scroll. Las teclas escalan con el ancho (unidades cqw). */
+    const altoMenu = () => { const n = document.getElementById('nav'); return n ? n.getBoundingClientRect().height : 0; };
+    const altoVentana = () => window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const ancla = () => { const a = typeof op.ancla === 'function' ? op.ancla() : op.ancla; return a && a.isConnected && a.offsetHeight ? a : null; };
+    T.encajar = () => {
+      if (!op.encajar || !cont.isConnected) return;
+      const a = ancla(); if (!a) { cont.style.maxWidth = ''; return; }
+      if (!kb.offsetWidth) return;
+      const total = cont.parentElement.clientWidth, minimo = Math.min(total, 300);
+      const disp = altoVentana() - altoMenu() - 10;
+      for (let i = 0; i < 4; i++) {
+        const sobra = cont.getBoundingClientRect().bottom - a.getBoundingClientRect().top - disp;
+        if (Math.abs(sobra) < 2) break;
+        const caja = cont.querySelector('.kbcaja'), alto = caja.offsetHeight + (op.manos ? (cont.querySelector('.manos') || {}).clientHeight || 0 : 0);
+        const ancho = cont.clientWidth;
+        let w = ancho * Math.max(0.1, (alto - sobra) / alto);
+        w = Math.max(minimo, Math.min(total, w));
+        if (Math.abs(w - ancho) < 2) break;
+        cont.style.maxWidth = Math.round(w) + 'px';
+      }
+    };
+    /* Al empezar a escribir: si el bloque texto + teclado no se ve entero, desplaza la página
+       para dejar el ancla justo bajo el menú. */
+    T.enfocar = () => setTimeout(() => {
+      const a = ancla(); if (!a || !op.encajar || !cont.isConnected) return;
+      const arriba = a.getBoundingClientRect().top, abajo = cont.getBoundingClientRect().bottom;
+      if (arriba < altoMenu() || abajo > altoVentana() + 1) window.scrollTo({ top: Math.max(0, window.scrollY + arriba - altoMenu() - 6), behavior: 'instant' });
+    }, 80); /* tras el primer repintado (la cabecera puede cambiar de alto al empezar) */
+    if (op.encajar) {
+      cont.classList.add('kb-encaja');
+      let rt = 0;
+      const alCambiar = () => {
+        if (!cont.isConnected) { window.removeEventListener('resize', alCambiar); window.visualViewport && window.visualViewport.removeEventListener('resize', alCambiar); return; }
+        cancelAnimationFrame(rt); rt = requestAnimationFrame(T.encajar);
+      };
+      window.addEventListener('resize', alCambiar);
+      window.visualViewport && window.visualViewport.addEventListener('resize', alCambiar);
+      T.reencajar = alCambiar;
+      requestAnimationFrame(T.encajar);
+      /* las manos cambian el alto de la caja al medirse: se vuelve a encajar (converge solo) */
+      if (window.ResizeObserver) new ResizeObserver(alCambiar).observe(cont.querySelector('.kbcaja'));
+      document.fonts && document.fonts.ready.then(alCambiar);
+    } else T.reencajar = () => { };
+    T.ponerAncla = el => { op.ancla = el; T.reencajar(); };
     ponerManos(op.manosKb);
     T.calor();
     return T;

@@ -33,6 +33,16 @@ Decisiones tomadas (lo más simple):
 - Manos: el vídeo de referencia no se pudo reproducir con sonido; solo se vieron fotogramas sueltos (manos translúcidas sobre el teclado que estiran el dedo hacia la tecla). Se hizo con dibujo propio. Estilo automático por el nombre (lista de nombres + terminación en -a); se puede fijar a mano en Perfil.
 - Los minijuegos de la sala registran sesión (cuentan para la racha y la evolución) si hay al menos 10 pulsaciones.
 
+### Texto, teclado entero y manos a la vez en pantalla (15/12/2026)
+Al escribir solo se veía el teclado y no entero. Ahora:
+- El teclado se encoge (o vuelve a crecer) solo para que, desde el título o el texto hasta la leyenda de colores, todo quepa en la ventana bajo el menú fijo. Se recalcula al cambiar el tamaño de la ventana, al activar o quitar las manos y al cambiar lo de encima. Las letras de las teclas escalan con el teclado. Mínimo 300 px de ancho.
+- Al pulsar la primera tecla, si el bloque no se ve entero, la página baja sola hasta dejar el título justo bajo el menú.
+- Las manos sobre el teclado reservan debajo el sitio exacto que ocupan (antes 64 px fijos) y se recolocan bien si el teclado cambia de tamaño mientras se escribe.
+- En las lecciones el teclado solo se encoge en las pantallas de teclear (no en las explicaciones) y, si están activadas las manos sobre el teclado, se ocultan las manos guía de debajo porque repiten lo mismo.
+- Se mantienen los colores por dedo, el mapa de fallos, las casillas (siguen siendo de 44 px en pantallas táctiles) y la leyenda.
+- Probado con Chromium a 1920×1080, 1366×768, 1280×720, 1024×768, 768×1024 y 390×844, en Práctica, ejercicios rápidos, lecciones y minijuegos.
+- Archivos: `js/teclado.js` (bloque «Encaje en pantalla»), `css/teclado.css`, `js/manos.js`, `js/app.js` (escenario), `js/motor.js` (una línea), `js/vistas/iniciacion.js`, `js/vistas/juegos.js`. Para quitarlo: revertir su commit, o pasar `encajar: false` a `MECA.Teclado`.
+
 Web publicada: https://oscarlazaro18.github.io/MI-MECANOGRAF-A/ (GitHub Pages, rama `gh-pages`). El código está en la raíz del repositorio `oscarlazaro18/MI-MECANOGRAF-A`.
 
 ### Decisiones de Oscar (14/12/2026)

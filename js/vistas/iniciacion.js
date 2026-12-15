@@ -131,7 +131,9 @@
       <div class="kbwrap${S.kb ? '' : ' nokb'}"><div class="lec-kb"></div></div>
     </div></section>`;
     MECA.enlazarSonido(main);
-    const teclado = MECA.Teclado(U.$('.lec-kb', main), { manos: true, columna: true, barra: false, heat: false, fing: true });
+    const teclado = MECA.Teclado(U.$('.lec-kb', main), { manos: true, columna: true, barra: false, heat: false, fing: true, ancla: () => U.$('.lec-zona .lec-motor, .lec-zona .pres-motor, .lec-zona .juego', main) });
+    /* el teclado solo se encoge en las pantallas de teclear, no en las explicaciones */
+    if (window.ResizeObserver) new ResizeObserver(() => teclado.reencajar()).observe(U.$('.lec-zona', main));
     const zona = U.$('.lec-zona', main);
     const stats = { ks: 0, good: 0, s: 0, ppm: [], pantallas: 0 };
     let n = 0, limpiar = null;

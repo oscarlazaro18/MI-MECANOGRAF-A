@@ -54,10 +54,11 @@
       <p><a href="#/juegos">← Minijuegos</a></p>
       <div class="vista-hd"><div><h1>${inf.icono} ${U.esc(inf.nombre)}</h1><p>${U.esc(inf.ayuda)}</p></div></div>
       <div class="jg-zona"></div><div class="kbwrap${A.ajustes().kb || inf.necesitaTeclado ? '' : ' nokb'}"><div class="kbz"></div></div></div></section>`;
-    const teclado = MECA.Teclado(U.$('.kbz', main), { columna: true });
+    const teclado = MECA.Teclado(U.$('.kbz', main), { columna: true, ancla: () => U.$('.jg-zona', main) });
     const zona = U.$('.jg-zona', main);
     function jugar() {
       zona.innerHTML = '<div class="juego"></div>';
+      teclado.reencajar(); requestAnimationFrame(() => teclado.enfocar());
       limpiar = J[id](U.$('.juego', zona), Object.assign({ teclado }, opciones(id)), res => {
         limpiar = null;
         const puntos = res.puntos ?? res.good * 5;

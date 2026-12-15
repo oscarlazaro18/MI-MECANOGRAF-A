@@ -99,6 +99,7 @@
       if (!T || T.done) return;
       const primera = !T.start && !T.acum;
       arrancar();
+      if (primera && op.teclado && op.teclado.enfocar) op.teclado.enfocar();
       if (primera && op.onEmpezar) op.onEmpezar();
       T.lastKey = performance.now();
       box.classList.add('typing'); clearTimeout(teclear.t); teclear.t = setTimeout(() => box.classList.remove('typing'), 600);
