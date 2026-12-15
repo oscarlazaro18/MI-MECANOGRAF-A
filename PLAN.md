@@ -5,6 +5,7 @@ Plan de trabajo para convertir la v1 (un test de velocidad en un solo `index.htm
 Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y banco de textos ampliado. Ampliación nocturna del 14-15/12 (ver tabla más abajo).
 
 ### Resumen de lo hecho
+- 9 minijuegos (Burbujas, Cangrejos, Pesca, ¿Qué tecla es?, Eco, Al compás, Contrarreloj, Carriles, Escalada).
 - 20 temas con 126 textos originales (6 por tema y 9 en Real Zaragoza y Perros), añadidos por tandas en orden de prioridad (archivos `data/textos/<tema>.js`, `<tema>-2.js` y `<tema>-3.js`).
 - 5 historias ramificadas (fútbol, perros, montaña, relojería, pádel), cada una con 2 decisiones por camino y 4 finales.
 - Iniciación: 26 lecciones (4 escritas a mano y 22 generadas), Intermedio: 6 niveles, Avanzado: 6 niveles.
@@ -32,6 +33,27 @@ Decisiones tomadas (lo más simple):
 - La experiencia se calcula con lo ya guardado (cuenta lo practicado antes). Nivel N+1 cuesta 150 × N XP. Lo desbloqueado no se pierde aunque baje la racha.
 - Manos: el vídeo de referencia no se pudo reproducir con sonido; solo se vieron fotogramas sueltos (manos translúcidas sobre el teclado que estiran el dedo hacia la tecla). Se hizo con dibujo propio. Estilo automático por el nombre (lista de nombres + terminación en -a); se puede fijar a mano en Perfil.
 - Los minijuegos de la sala registran sesión (cuentan para la racha y la evolución) si hay al menos 10 pulsaciones.
+
+### Más juego, objetivos de semana y mes, y uso (15/12/2026)
+Cambios pedidos por Oscar tras probar la primera lección. Cada bloque va en su commit.
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| Burbujas más rápidas (antes tardaban 8-11 s en subir; ahora unos 5 s y se aceleran) y en Escalada la última letra se pone en verde antes del salto | `js/juegos/burbujas.js`, `js/vistas/juego-escalada.js` | Revertir su commit |
+| Nuevo minijuego **Cangrejos** (asoman con una letra y hay que atraparlos antes de que se escondan) | `js/juegos/cangrejos.js`, `css/juegos.css` (bloque final) | Borrar el archivo y su línea en `js/datos.js` |
+| Lecciones de Iniciación con más minijuegos y menos ejercicio repetido: la 1 pasa de 4 a 7 juegos y los textos de práctica son la mitad; las generadas llevan 2 juegos más; burbujas y cangrejos van más rápido en cada lección | `data/lecciones/ini-01..04.js`, `js/vistas/iniciacion.js` | Revertir su commit |
+| Perfil nuevo: tras nombre y temas, **2 pruebas de 1 minuto** y después elegir objetivos (se puede saltar con «Ahora no») | `js/vistas/prueba.js`, `js/vistas/bienvenida.js`, `js/app.js` | Borrar `prueba.js` y su línea en `js/datos.js` |
+| **Objetivo de la semana y del mes**: fácil, medio, difícil o personalizado; piden llegar a unas palabras por minuto y practicar unos minutos. «Fácil» por defecto. Al conseguirlos el pulpo gana 80 / 250 XP. Se ven en Inicio y en Evolución › Objetivos; el anillo de la cabecera muestra los minutos de la semana | `js/metas.js`, `js/avatar.js`, `js/app.js` | Borrar `metas.js` y su línea en `js/datos.js` |
+| **Evolución por pestañas**: Resumen (sin gráficas, con logros), Objetivos, **Uso** (tiempo en la web total, hoy, semana, 30 días, gráfica de 14 días y desglose día a día por semanas) y Gráficas y datos (lo de antes). El plan con fecha de antes sigue en Objetivos, plegado | `js/vistas/evolucion.js`, `js/uso.js`, `js/graficas.js` | Borrar `uso.js` y su línea en `js/datos.js` |
+| Inicio y menús más compactos y con menos números: Inicio cabe en una pantalla de portátil (pulpo, botón de lo siguiente, objetivos, reto y 8 accesos pequeños); bandas, títulos y tarjetas más pequeños en Iniciación, Minijuegos, Historias y Práctica; el pie ya no explica fórmulas (ahora están en Gráficas y datos) | `js/vistas/inicio.js`, `css/app.css` (bloque «Más compacto»), `css/juegos.css`, `index.html` | Revertir su commit |
+
+Decisiones tomadas (lo más simple):
+- La velocidad del objetivo cuenta la mejor sesión del periodo de 20 s o más con un 85 % de precisión o más (examen, práctica, historia, fallos, niveles); no cuentan lecciones ni minijuegos. Los minutos cuentan todo lo practicado.
+- Propuestas según tu nivel (media de las 2 pruebas o de las últimas sesiones): semana +4 %/+10 %/+16 % (mínimo +1/+2/+4 palabras) y 30/60/100 min; mes +12 %/+25 %/+40 % (mínimo +3/+6/+10) y 120/240/400 min.
+- Los perfiles que ya existían no hacen las pruebas: en Inicio les sale «Ponte un objetivo». Sus datos (sesiones, plan con fecha, pulpo…) se conservan tal cual.
+- Uso: cuenta de 15 en 15 s mientras la pestaña está visible y ha habido actividad en los últimos 2 min. Los días anteriores al 15/12 se estiman con el tiempo de las sesiones (marcados con *). Se exporta e importa con el resto.
+- Las pruebas de nivel se guardan como exámenes de 1 min (marcadas `prueba: true`).
+- Para crear el plan con fecha ahora bastan 2 sesiones (antes 3).
 
 ### Texto, teclado entero y manos a la vez en pantalla (15/12/2026)
 Al escribir solo se veía el teclado y no entero. Ahora:

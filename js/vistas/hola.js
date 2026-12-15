@@ -45,5 +45,5 @@
       main.querySelectorAll('[data-cambiar]').forEach(b => b.onclick = () => { A.cambiar(b.dataset.cambiar); MECA.aplicarAjustes(); MECA.ir(); });
     }
   };
-  MECA.hola = { saludo };
+  MECA.hola = { saludo, sugerencia };
 })();

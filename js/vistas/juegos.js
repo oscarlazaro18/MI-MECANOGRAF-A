@@ -34,7 +34,7 @@
     const pr = pref(), j = A.get('juegos', { partidas: 0, records: {} });
     const conjDisp = Object.entries(CONJ).filter(([k, c]) => k !== 'debiles' || c.letras());
     main.innerHTML = `<section class="band oscuro mar"><div class="wrap">
-      <div class="saludo">${MECA.avatar ? MECA.avatar.miPulpo({ animo: 'animo', clase: 'bota' }) : MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Minijuegos</h1><p class="mute">Juegos cortos para afianzar las teclas. Elige qué letras quieres entrenar y a qué velocidad. Cada partida da experiencia a tu pulpo${j.partidas ? ` (llevas ${j.partidas} ${j.partidas === 1 ? 'partida' : 'partidas'})` : ''}.</p></div></div>
+      <div class="saludo">${MECA.avatar ? MECA.avatar.miPulpo({ animo: 'animo', clase: 'bota' }) : MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Minijuegos</h1><p class="mute">Partidas cortas para que tus dedos aprendan jugando. Cada partida da experiencia a tu pulpo${j.partidas ? ` (llevas ${j.partidas} ${j.partidas === 1 ? 'partida' : 'partidas'})` : ''}.</p></div></div>
       <div class="jg-opciones"><div><b>Letras</b><div class="chips" id="jConj">${conjDisp.map(([k, c]) => `<button class="chip" data-c="${k}" aria-pressed="${pr.conjunto === k}">${U.esc(c.t)}</button>`).join('')}</div></div>
       <div><b>Velocidad</b><div class="chips" id="jVel">${Object.entries(VEL).map(([k, v]) => `<button class="chip" data-v="${k}" aria-pressed="${pr.vel === k}">${v.t}</button>`).join('')}</div></div>
       <p class="mute peq-txt" id="jLetras"></p></div>

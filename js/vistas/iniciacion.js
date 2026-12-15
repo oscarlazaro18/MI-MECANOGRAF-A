@@ -56,9 +56,9 @@
     if (lec.repaso) {
       pant.push({ tipo: 'carriles', letras: letrasPrev || 'fj', n: 24 });
       pant.push({ tipo: 'escalada', nuevas: letrasPrev, conocidas: '', plataformas: 8 });
-      if (juegos) { const e = extraJuego(letrasPrev, 2); e && pant.push(e); }
+      if (letrasPrev) { const e = extraJuego(letrasPrev, 2); e && pant.push(e); }
       pant.push({ tipo: 'practica', titulo: 'Palabras', generar: lec.especial === 'frases' ? 'frases' : 'palabras' });
-      if (juegos) { const e = extraJuego(letrasPrev, 4); e && pant.push(e); }
+      if (letrasPrev) { const e = extraJuego(letrasPrev, 4); e && pant.push(e); }
       if (pesca) pant.push(pesca);
       pant.push({ tipo: 'practica', titulo: 'Más palabras', generar: lec.especial === 'frases' ? 'frases' : 'palabras' });
     } else {
@@ -104,7 +104,7 @@
     const ls = lista();
     const siguiente = ls.find(l => !pr[l.id]) || ls[0];
     main.innerHTML = `<section class="band oscuro mar"><div class="wrap">
-      <div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Iniciación</h1><p class="mute">Aprende a escribir con todos los dedos, tecla a tecla, con Octavio. Cada lección dura unos 10-15 minutos: presentación de las teclas, varios minijuegos, práctica y repaso. Puedes hacerlas en el orden que quieras, aunque te recomiendo seguirlo.</p>
+      <div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Iniciación</h1><p class="mute">Aprende a escribir sin mirar, tecla a tecla, jugando con Octavio. Cada lección son unos 10 minutos llenos de minijuegos.</p>
       <div class="acts"><a class="btn" href="#/iniciacion/${siguiente.id}">${Object.keys(pr).length ? 'Seguir' : 'Empezar'}: ${U.esc(siguiente.titulo)}</a>${MECA.botonSonido()}</div></div></div>
       ${c.bloques.map(b => `<h2 class="bloque-tit">${U.esc(b.titulo)}</h2><div class="mapa-lecciones">${b.lecciones.map(l => {
         const n = ls.findIndex(x => x.id === l.id) + 1, h = pr[l.id];

@@ -1,8 +1,8 @@
 /* Aprender: lecciones, minijuegos y ambientación marina de Octavio */
 .mar{background:radial-gradient(1200px 500px at 80% -10%,var(--mar-a) 0%,transparent 60%),linear-gradient(var(--band),var(--mar-b))}
-.bloque-tit{margin:32px 0 14px;font-size:22px}
-.mapa-lecciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.lec{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:var(--b-card);border:1px solid var(--b-line);color:var(--b-ink);text-decoration:none;min-height:150px}
+.bloque-tit{margin:18px 0 10px;font-size:19px}
+.mapa-lecciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.lec{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:var(--b-card);border:1px solid var(--b-line);color:var(--b-ink);text-decoration:none;min-height:0;gap:6px;padding:12px 14px}
 .lec:hover{border-color:var(--acc)}
 .lec.sig{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
 .lec.hecha{background:color-mix(in srgb,var(--good) 14%,var(--b-card))}
