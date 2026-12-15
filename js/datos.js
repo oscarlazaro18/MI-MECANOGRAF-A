@@ -7,7 +7,7 @@
     'js/vistas/bienvenida.js', 'js/vistas/hola.js', 'js/vistas/inicio.js', 'js/vistas/practica.js', 'js/vistas/examen.js',
     'js/vistas/fallos.js', 'js/vistas/evolucion.js', 'js/vistas/perfil.js',
     'js/vistas/juego-carriles.js', 'js/vistas/juego-escalada.js',
-    'js/juegos/burbujas.js', 'js/juegos/memoria.js', 'js/juegos/eco.js', 'js/juegos/ritmo.js', 'js/juegos/pesca.js', 'js/juegos/sprint.js', 'js/vistas/juegos.js', 'js/vistas/iniciacion.js',
+    'js/juegos/burbujas.js', 'js/juegos/memoria.js', 'js/juegos/eco.js', 'js/juegos/ritmo.js', 'js/juegos/pesca.js', 'js/juegos/sprint.js', 'js/juegos/cangrejos.js', 'js/vistas/juegos.js', 'js/vistas/iniciacion.js',
     'js/vistas/intermedio.js', 'js/vistas/avanzado.js', 'js/vistas/historias.js',
     'js/app.js'
   ];

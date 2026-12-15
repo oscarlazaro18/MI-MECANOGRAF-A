@@ -46,27 +46,31 @@
     /* minijuegos nuevos (js/juegos/): uno distinto por lección, en rotación */
     const nIdx = lista().findIndex(l => l.id === lec.id);
     const hay = t => MECA.juegos && MECA.juegos[t] && MECA.juegos.info && MECA.juegos.info[t];
-    const ROT = ['burbujas', 'memoria', 'eco', 'ritmo', 'sprint'].filter(hay);
+    const ROT = ['burbujas', 'cangrejos', 'memoria', 'eco', 'ritmo', 'sprint'].filter(hay);
     const extraJuego = (letras, i = 0) => {
       if (!ROT.length || !letras) return null;
       const t = ROT[(nIdx + i) % ROT.length];
-      return t === 'memoria' ? { tipo: t, letras: letrasTodo, n: 10 } : t === 'eco' ? { tipo: t, letras, n: 6 } : t === 'sprint' ? { tipo: t, letras, segundos: 30 } : t === 'ritmo' ? { tipo: t, letras, n: 16, bpm: 50 } : { tipo: t, letras, n: 16, velocidad: 0.85 };
+      return t === 'memoria' ? { tipo: t, letras: letrasTodo, n: 10 } : t === 'eco' ? { tipo: t, letras, n: 6 } : t === 'sprint' ? { tipo: t, letras, segundos: 30 } : t === 'ritmo' ? { tipo: t, letras, n: 16, bpm: 50 } : { tipo: t, letras, n: 16 };
     };
     const pesca = letrasTodo.length >= 6 && hay('pesca') ? { tipo: 'pesca', letras: letrasTodo + ' ', n: 8 } : null;
     if (lec.repaso) {
       pant.push({ tipo: 'carriles', letras: letrasPrev || 'fj', n: 24 });
       pant.push({ tipo: 'escalada', nuevas: letrasPrev, conocidas: '', plataformas: 8 });
       if (juegos) { const e = extraJuego(letrasPrev, 2); e && pant.push(e); }
-      if (pesca) pant.push(pesca);
       pant.push({ tipo: 'practica', titulo: 'Palabras', generar: lec.especial === 'frases' ? 'frases' : 'palabras' });
+      if (juegos) { const e = extraJuego(letrasPrev, 4); e && pant.push(e); }
+      if (pesca) pant.push(pesca);
       pant.push({ tipo: 'practica', titulo: 'Más palabras', generar: lec.especial === 'frases' ? 'frases' : 'palabras' });
     } else {
       if (juegos) pant.push({ tipo: 'carriles', letras: planas, n: 16 });
       pant.push({ tipo: 'practica', titulo: 'Las teclas nuevas', generar: 'nuevas' });
       if (juegos) pant.push({ tipo: 'escalada', nuevas: planas, conocidas: letrasPrev.slice(-8), plataformas: 7 });
-      if (juegos) { const e = extraJuego(planas + U.barajar([...letrasPrev]).slice(0, 4).join('')); e && pant.push(e); }
-      if (juegos && letrasPrev) pant.push(pesca && nIdx % 2 ? pesca : { tipo: 'carriles', letras: planas + U.barajar([...letrasPrev]).slice(0, 6).join(''), n: 20 });
+      const mezcla = () => planas + U.barajar([...letrasPrev]).slice(0, 4).join('');
+      if (juegos) { const e = extraJuego(mezcla()); e && pant.push(e); }
       pant.push({ tipo: 'practica', titulo: 'Palabras', generar: 'palabras' });
+      /* más juego y menos ejercicio repetido: dos minijuegos más, distintos en cada lección */
+      if (juegos) { const e = extraJuego(mezcla(), 1); e && pant.push(e); }
+      if (juegos && letrasPrev) pant.push(pesca && nIdx % 2 ? pesca : (extraJuego(mezcla(), 2) || { tipo: 'carriles', letras: mezcla(), n: 20 }));
     }
     pant.push({ tipo: 'repaso', titulo: 'Repaso de la lección', generar: lec.especial ? lec.especial : 'repaso' });
     pant.push({ tipo: 'cierre' });
@@ -77,12 +81,12 @@
     const prev = conocidasHasta(lec.id), nuevas = lec.nuevas, todo = minus(prev + nuevas) || 'fj';
     const pal = (c, n = 12) => U.barajar(G().palabrasQueContienen([...c])).slice(0, n);
     switch (modo) {
-      case 'nuevas': return G().grupos(nuevas.length > 1 ? nuevas : nuevas + minus(prev).slice(-3), 12, [2, 4]).join(' ');
+      case 'nuevas': return G().grupos(nuevas.length > 1 ? nuevas : nuevas + minus(prev).slice(-3), 8, [2, 4]).join(' ');
       case 'palabras': {
         const conNuevas = G().palabrasCon(todo + ' ', 2).filter(w => !minus(nuevas) || [...minus(nuevas)].some(c => w.includes(c)));
-        return conNuevas.length >= 8 ? Array.from({ length: 14 }, () => U.pick(conNuevas)).join(' ') : textoPalabras(todo);
+        return conNuevas.length >= 8 ? Array.from({ length: 10 }, () => U.pick(conNuevas)).join(' ') : textoPalabras(todo, 10);
       }
-      case 'repaso': return textoPalabras(todo, 16);
+      case 'repaso': return textoPalabras(todo, 12);
       case 'mayus': return Array.from({ length: 12 }, () => { const w = U.pick(G().palabrasCon(todo, 3)); return Math.random() < .6 ? U.cap(w) : w; }).join(' ');
       case 'tildes': return pal(nuevas, 12).join(' ');
       case 'signos': { const w = G().palabrasCon(todo, 3); return Array.from({ length: 8 }, () => { const r = Math.random(); const x = U.pick(w); return r < .3 ? '¿' + x + '?' : r < .6 ? '¡' + x + '!' : r < .8 ? U.pick(['pingüino', 'cigüeña', 'vergüenza', 'antigüedad', 'agüero']) : x; }).join(' '); }
@@ -125,6 +129,8 @@
     const lec = Object.assign({}, ls[idx], D.lecciones[id] || {});
     const pantallas = (D.lecciones[id] && D.lecciones[id].pantallas) || generar(lec);
     const S = A.ajustes();
+    /* velocidad de burbujas y cangrejos según la lección: ágil desde la primera y más rápida en cada una */
+    const nivelVel = Math.min(1.5, 0.95 + idx * 0.025);
     main.innerHTML = `<section class="band oscuro mar leccion"><div class="wrap">
       <div class="lec-barra"><a href="#/iniciacion" class="mute">← Iniciación</a><b>Lección ${idx + 1}: ${U.esc(lec.titulo)}</b><div class="puntos" aria-label="Progreso de la lección">${pantallas.map(() => '<i></i>').join('')}</div>${MECA.botonSonido()}</div>
       <div class="lec-zona"></div>
@@ -189,7 +195,7 @@
         const inf = (MECA.juegos.info || {})[p.tipo];
         const jugar = () => {
           zona.innerHTML = `<div class="juego-cab">${bocadillo(p.tipo === 'carriles' ? 'Teclea la letra de la fila de abajo. ¡Sin mirar!' : p.tipo === 'escalada' ? '¡Ayúdame a subir a la superficie! Teclea las 3 letras de la roca iluminada para saltar.' : `<b>${U.esc(inf.nombre)}</b> · ${U.esc(inf.ayuda)}`, { animo: 'animo' })}</div><div class="juego"></div>`;
-          limpiar = MECA.juegos[p.tipo](U.$('.juego', zona), Object.assign({ teclado }, p), res => {
+          limpiar = MECA.juegos[p.tipo](U.$('.juego', zona), Object.assign({ teclado, velocidad: nivelVel }, p), res => {
             limpiar = null; sumar(res);
             zona.innerHTML = resumenMini(res, p.tipo === 'carriles' ? 'Carriles completados' : p.tipo === 'escalada' ? '¡Has llegado a la cima!' : inf.fin + (res.resumen ? ' · ' + res.resumen : ''));
             esperarBotones(jugar);

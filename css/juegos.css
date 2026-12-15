@@ -183,3 +183,18 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .jg-tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px}
 .jg-puntos{font-size:22px;margin:4px 0}.jg-puntos b{font-family:'JetBrains Mono',monospace;font-size:34px}
 .nuevo-rec{background:#f4c24f;color:#15171c;border-radius:8px;padding:2px 8px;font-size:15px;font-weight:700}
+
+/* cangrejos (js/juegos/cangrejos.js) */
+.cg-playa{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px;border-radius:18px;background:linear-gradient(#7cc6e0 0 18%,#f1d9a6 18%,#e7c98c);min-height:300px}
+.cg-playa.mal{animation:shake .2s}
+.cg-hueco{position:relative;height:118px;overflow:hidden;border-radius:0 0 50% 50%/0 0 26px 26px}
+.cg-hueco::after{content:"";position:absolute;left:8%;right:8%;bottom:4px;height:26px;border-radius:50%;background:#7a5a2c;box-shadow:inset 0 6px 10px rgba(0,0,0,.45)}
+.cg-cangrejo{position:absolute;left:50%;bottom:-90px;transform:translateX(-50%);width:86px;height:74px;border-radius:44px 44px 30px 30px;background:#e2432f;border:3px solid #b8301f;display:grid;place-items:center;z-index:1;transition:bottom .16s ease-out}
+.cg-cangrejo b{font:700 30px 'JetBrains Mono',monospace;color:#fff;margin-top:12px}
+.cg-ojos{position:absolute;top:-16px;font-size:20px}
+.cg-hueco.fuera .cg-cangrejo{bottom:14px}
+.cg-hueco.pillado .cg-cangrejo{bottom:14px;background:#1f9d55;border-color:#157a40;animation:cgpop .4s .08s forwards}
+@keyframes cgpop{to{transform:translateX(-50%) scale(1.25) translateY(-30px);opacity:0}}
+.cg-hueco.escapa .cg-cangrejo{bottom:-90px;background:#8a8d95;border-color:#6f727b}
+.cg-msg{text-align:center;margin:8px 0 0}
+@media(max-width:600px){.cg-playa{gap:8px;padding:12px;min-height:220px}.cg-hueco{height:96px}.cg-cangrejo{width:66px;height:58px}.cg-cangrejo b{font-size:24px}}
