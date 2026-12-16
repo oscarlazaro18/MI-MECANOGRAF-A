@@ -721,3 +721,17 @@ Perfiles que ya existían (sin «alta») o que se saltaron las pruebas antes de 
 | Evolución › Gráficas y datos: «Leer más: más estadísticas» ahora va encima de «Últimas sesiones» | `montar(main, null, panel)` en `js/vistas/evolucion.js` (nuevo 3.er parámetro `antesDe` en `js/vistas/estad-mas.js`) | Cambiar a `montar(main, panel)` |
 
 Pruebas: `pruebas/avisos.mjs` 8/8 (puerto 8781); `pruebas/racha.mjs` adaptada (lee también la tarjeta) 9/9. Capturas en `capturas/16-12-avisos/`.
+
+## 27. Cinco historias nuevas en «Crea historias» (10 en total) · 16/12/2026
+
+Oscar pidió 5 historias más, de temas a mi elección y publicadas sin preguntar. Todas originales, en español, con personajes inventados (nada de equipos, jugadores ni frases reales). Mismo formato que las anteriores: 7 tramos de unos 500-580 caracteres, 2 decisiones y 4 finales.
+
+| Historia | Temas | Archivo |
+|---|---|---|
+| La final de los alevines | Fútbol europeo, Fútbol español, Viajes | `data/historias/la-final-de-los-alevines.js` |
+| El perro de la mudanza | Perros, Humor | `data/historias/el-perro-de-la-mudanza.js` |
+| El zorro del huerto | Animales, Naturaleza | `data/historias/el-zorro-del-huerto.js` |
+| La partida sin guardar | Videojuegos, Tecnología, Humor | `data/historias/la-partida-sin-guardar.js` |
+| La banda del garaje | Música, Humor, Series y cine | `data/historias/la-banda-del-garaje.js` |
+
+Cómo quitar una: borrar su archivo y su línea en `data/indice.js`. Pruebas: `pruebas/historias.mjs` 7/7 (puerto 8782; recorre cada historia tecleando hasta un final).

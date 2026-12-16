@@ -69,5 +69,10 @@ window.MECA_INDICE = [
   'data/historias/el-perro-del-faro.js',
   'data/historias/la-ruta-de-la-niebla.js',
   'data/historias/la-tienda-de-relojes.js',
-  'data/historias/el-torneo-de-dobles.js'
+  'data/historias/el-torneo-de-dobles.js',
+  'data/historias/la-final-de-los-alevines.js',
+  'data/historias/el-perro-de-la-mudanza.js',
+  'data/historias/el-zorro-del-huerto.js',
+  'data/historias/la-partida-sin-guardar.js',
+  'data/historias/la-banda-del-garaje.js'
 ];
