@@ -94,7 +94,7 @@
     return `<div class="m-necs">${barra(n.energia, '⚡', 'Energía')}${barra(n.limpieza, '🧼', 'Limpieza')}${barra(n.alegria, '😊', 'Alegría')}</div>`;
   }
 
-  const MIMOS = ['¡Jiji, cosquillas!', '¡Qué gusto! 💕', '¿Una partida rápida?', '¡Tus dedos y mis tentáculos, el mejor equipo!', '¡Gracias por cuidarme!', 'Blub blub 🫧', '¡Me encantan los mimos!'];
+  const MIMOS = ['¡Jiji, cosquillas!', '¡Qué gusto! 💕', '¿Una partida rápida?', '¡Tus dedos y mis tentáculos, el mejor equipo!', '¡Gracias por cuidarme!', 'Blub blub 💧', '¡Me encantan los mimos!'];
   /* Al pulsar el pulpo: limpiar, despertar o mimo. Devuelve la frase. */
   function tocar(cont) {
     const est = estado(), m = leer(), hoy = U.hoy();
@@ -105,7 +105,7 @@
     guardar(m);
     if (cont) {
       const fx = document.createElement('div'); fx.className = 'm-fx m-fx-' + efecto; fx.setAttribute('aria-hidden', 'true');
-      fx.innerHTML = Array.from({ length: 7 }, (_, i) => `<span style="--i:${i}">${efecto === 'burbujas' ? '🫧' : '💕'}</span>`).join('');
+      fx.innerHTML = Array.from({ length: 7 }, (_, i) => `<span style="--i:${i}">${efecto === 'burbujas' ? '💧' : '💕'}</span>`).join('');
       cont.appendChild(fx); setTimeout(() => { if (fx.parentNode) fx.parentNode.removeChild(fx); }, 1600);
     }
     MECA.sonido && MECA.sonido.pulpo && MECA.sonido.pulpo(est.clave === 'sucio' ? 'limpio' : est.clave === 'dormido' ? 'despierto' : 'mimo');

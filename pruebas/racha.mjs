@@ -22,7 +22,13 @@ const listo = () => page.waitForFunction(() => window.MECA && MECA.vistas && MEC
 const dias = (lista) => page.evaluate(lista => {
   const U = MECA.util; MECA.alm.guardarSesiones(lista.map(n => ({ dia: U.sumarDias(U.hoy(), -n), s: 60, chars: 100, ppm: 20, acc: 95 })));
 }, lista);
-const avisos = () => page.evaluate(() => { MECA.util.aviso.cola = []; const t = document.getElementById('toast'); const m = t && t.classList.contains('on') ? t.textContent : ''; if (t) t.classList.remove('on'); return m; });
+/* avisos a la vista: el pequeño de abajo (#toast) y la tarjeta grande de nivel/desbloqueos (#premio, js/avatar.js) con su cola */
+const avisos = () => page.evaluate(() => {
+  MECA.util.aviso.cola = []; const t = document.getElementById('toast'); let m = t && t.classList.contains('on') ? t.textContent : ''; if (t) t.classList.remove('on');
+  const p = document.getElementById('premio'); if (p && p.classList.contains('on')) { m += ' ' + p.textContent; p.classList.remove('on'); }
+  const c = MECA.avatar.celebrar.cola; m += c.map(d => ' ' + d.titulo + ' ' + d.lineas.join(' ')).join(''); c.length = 0;
+  return m.trim();
+});
 
 await page.goto(URL); await listo();
 await page.evaluate(() => { localStorage.clear(); MECA.alm.crear('Prueba', {}); MECA.alm.set('alta', { saltado: true }); });

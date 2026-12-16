@@ -132,14 +132,55 @@
     guard.desbloq = [...libres]; guard.nivelVisto = Math.max(guard.nivelVisto, nv.n);
     A.set('avatar', guard);
     if (primeraVez) return; /* al estrenar la función no se avisa de lo ya conseguido */
-    const msgs = [];
-    if (subio) msgs.push(`¡Subes al nivel ${nv.n}! ${nv.titulo ? '(' + nv.titulo + ')' : ''}`);
+    if (!subio && !nuevos.length) return;
     const rach = nuevos.filter(o => o.req.racha), otros = nuevos.filter(o => !o.req.racha);
-    if (rach.length) msgs.push(`🔥 ¡Premio de racha! Octavio gana: ${rach.map(o => o.nombre).join(', ')}.`);
-    if (otros.length) msgs.push(`Nuevo para tu pulpo: ${otros.map(o => o.nombre).join(', ')}.`);
-    if (nuevos.length) msgs.push('Pruébalo en Perfil › Tu pulpo.');
-    if (msgs.length) { U.aviso(msgs.join(' ')); MECA.sonido && MECA.sonido.pulpo && MECA.sonido.pulpo(subio ? 'nivel' : 'regalo'); }
+    const lineas = [];
+    if (rach.length) lineas.push(`🔥 Premio de racha: ${rach.map(o => o.nombre).join(', ')}.`);
+    if (otros.length) lineas.push(`Nuevo para tu pulpo: ${otros.map(o => o.nombre).join(', ')}.`);
+    celebrar({
+      titulo: subio ? `¡Subes al nivel ${nv.n}!` : nuevos.length > 1 ? '¡Has desbloqueado cosas nuevas!' : '¡Has desbloqueado algo nuevo!',
+      sub: subio && nv.titulo ? nv.titulo : '',
+      lineas, objeto: nuevos[0] || null, verlo: nuevos.length > 0
+    });
+    MECA.sonido && MECA.sonido.pulpo && MECA.sonido.pulpo(subio ? 'nivel' : 'regalo');
   }
+
+  /* ---------- aviso grande de nivel y desbloqueos ----------
+     Una tarjeta arriba en el centro con el pulpo (llevando lo nuevo), que se va sola a los 8 s
+     (se para si pasas el ratón por encima). Si llegan varias, salen una detrás de otra.
+     Para volver al aviso pequeño de abajo: en comprobar() cambia celebrar({...}) por U.aviso(texto). */
+  const colaPremios = [];
+  celebrar.cola = colaPremios;
+  function celebrar(d) {
+    let el = document.getElementById('premio');
+    if (!el) { el = document.createElement('div'); el.id = 'premio'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+    if (el.classList.contains('on')) { if (colaPremios.length < 4) colaPremios.push(d); return; }
+    const g = Object.assign({ color: 'naranja' }, A.get('avatar', {}));
+    if (d.objeto) { if (d.objeto.tipo === 'colores') g.color = d.objeto.id; else g[d.objeto.tipo] = d.objeto.id; }
+    const dib = MECA.pulpo(Object.assign({ titulo: 'Tu pulpo', animo: 'animo' }, opciones(g)));
+    el.innerHTML = `<div class="pr-pulpo">${dib}</div><div class="pr-txt"><b class="pr-tit">${U.esc(d.titulo)}</b>${d.sub ? `<span class="pr-sub">${U.esc(d.sub)}</span>` : ''}
+      ${d.lineas.map(l => `<p>${U.esc(l)}</p>`).join('')}
+      <div class="pr-acts">${d.verlo ? '<a class="btn" href="#/perfil/pulpo" data-sin-arrastre>Ponérselo</a>' : ''}<button type="button" class="btn alt pr-x">Vale</button></div></div>`;
+    const cerrar = () => {
+      clearTimeout(celebrar.t); el.classList.remove('on');
+      const sig = colaPremios.shift(); if (sig) setTimeout(() => celebrar(sig), 350);
+    };
+    const temporizar = () => { clearTimeout(celebrar.t); celebrar.t = setTimeout(cerrar, 8000); };
+    el.querySelector('.pr-x').onclick = cerrar;
+    const ver = el.querySelector('a.btn'); if (ver) ver.onclick = () => setTimeout(cerrar, 50);
+    el.onmouseenter = () => clearTimeout(celebrar.t); el.onmouseleave = temporizar;
+    void el.offsetWidth; el.classList.add('on'); temporizar();
+  }
+
+  /* Comprobar también justo después de guardar algo que da XP (sesiones, lecciones, partidas, retos,
+     objetivos, regalos), por si esa vía no refresca la cabecera: así ningún nivel se queda sin aviso. */
+  const CLAVES_XP = ['sesiones', 'progreso', 'juegos', 'retos', 'metas', 'mascota'];
+  const setOriginal = A.set;
+  A.set = function (k, v, id) {
+    const r = setOriginal.apply(A, arguments);
+    if (!id && CLAVES_XP.includes(k)) { clearTimeout(A.set.tAv); A.set.tAv = setTimeout(() => MECA.refrescarCabecera ? MECA.refrescarCabecera() : comprobar(), 300); }
+    return r;
+  };
 
   /* Opciones de dibujo del pulpo del perfil activo (para MECA.pulpo) */
   function opciones(guard) {
@@ -215,5 +256,5 @@
     return { record: Math.max(rec, puntos), nuevo: nuevo && rec > 0, anterior: rec };
   }
 
-  MECA.avatar = { estado, deRacha, infoRacha, nivelDe, comprobar, miPulpo, opciones, tarjeta, armario, equipar, partida, DIBUJO };
+  MECA.avatar = { celebrar, estado, deRacha, infoRacha, nivelDe, comprobar, miPulpo, opciones, tarjeta, armario, equipar, partida, DIBUJO };
 })();

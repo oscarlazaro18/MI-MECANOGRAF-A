@@ -212,12 +212,12 @@
     G().barras(svg, { datos, alto: 170, yFmt: v => Math.round(v) + '', vacio: 'Aún no hay sesiones' });
   }
 
-  /* Pinta la carpeta desplegable al final de cont */
-  function montar(cont, despuesDe) {
+  /* Pinta la carpeta desplegable después de «despuesDe» (o antes de «antesDe», o al principio de cont) */
+  function montar(cont, despuesDe, antesDe) {
     const det = document.createElement('details');
     det.className = 'panel estad-mas leer-mas';
     det.innerHTML = `<summary><span class="em-ico" aria-hidden="true">📂</span><span class="em-tit"><b class="em-cerrado">Leer más: más estadísticas</b><b class="em-abierto">Más estadísticas</b><span class="mute">Rachas y calendario, récords por tema, teclas lentas, dedos, semana a semana, minijuegos y hábitos</span></span></summary><div class="em-cont"></div>`;
-    if (despuesDe) despuesDe.after(det); else cont.prepend(det);
+    if (antesDe) antesDe.before(det); else if (despuesDe) despuesDe.after(det); else cont.prepend(det);
     const c = det.querySelector('.em-cont');
     const pintar = () => { if (!c.innerHTML) c.innerHTML = html(); requestAnimationFrame(() => dibujar(c)); };
     if (det.open) pintar();

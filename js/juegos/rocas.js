@@ -10,7 +10,8 @@
    op: {letras, velocidad (0.75-1.35), teclado, variado, tildes, soloTilde (solo palabras con tilde), n (rocas en una lección; sin n, hasta perder las vidas)}; alTerminar(res) */
 (function () {
   const U = MECA.util, J = MECA.juegos = MECA.juegos || {};
-  (J.info = J.info || {}).rocas = { nombre: 'Salta rocas', icono: '🪨', ayuda: 'Escribe la palabra de cada roca antes de que llegue y tu pulpo la saltará. Tienes 3 vidas y cada vez va más rápido.', fin: '¡Fin del viaje por el mar!', min: 3, necesitaTeclado: false };
+  (J.info = J.info || {}).rocas = { nombre: 'Salta rocas', icono: '⛰️', ayuda: 'Escribe la palabra de cada roca antes de que llegue y tu pulpo la saltará. Tienes 3 vidas y cada vez va más rápido.', fin: '¡Fin del viaje por el mar!', min: 3, necesitaTeclado: false };
+  /* icono ⛰️ (no 🪨): los emojis de 2020-2021 como 🪨 o 🫧 no se ven en Windows 10 y salía un cuadro vacío */
 
   const quieto = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* piezas del fondo (SVG en línea, colores por variables CSS para claro y oscuro) */

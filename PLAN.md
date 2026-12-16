@@ -710,3 +710,14 @@ Al crear un perfil, **todo el mundo** hace las 2 pruebas de nivel (también quie
 | Validez: no cambia. Las pruebas de 30 s se guardan con `prueba: true` y valen para entrenamiento (≥20 s); `metas.base()` usa las 2 últimas pruebas para el nivel y los objetivos aunque no lleguen al minuto. No suben la marca principal (sigue pidiendo ≥60 s reales y ≥90 %); cuentan en la «marca de pruebas cortas» | `js/validez.js` (sin tocar), `base()` en `js/metas.js` | — |
 
 Perfiles que ya existían (sin «alta») o que se saltaron las pruebas antes de este cambio no pasan por ellas. Pruebas: `pruebas/alta.mjs` 9/9 (puerto 8780, tarda unos 2 minutos porque hace las pruebas de 30 s de verdad).
+
+## 26. Aviso grande al subir de nivel o desbloquear algo, iconos de minijuegos y «Leer más» más arriba · 16/12/2026
+
+| Cambio | Dónde | Cómo quitarlo |
+|---|---|---|
+| Al subir de nivel o desbloquear un accesorio/color (también premios de racha) sale una **tarjeta grande arriba** con el pulpo ya llevando lo nuevo, el título del nivel, botón «Ponérselo» (lleva a Perfil › Tu pulpo) y «Vale». Se va sola a los 8 s (se para con el ratón encima); varias seguidas salen en cola. No se repite al recargar (se apunta en `avatar.desbloq` / `nivelVisto` antes de avisar) | `celebrar()` en `js/avatar.js`; estilos `#premio` en `css/base.css` | En `comprobar()` de `js/avatar.js` cambiar `celebrar({...})` por el `U.aviso(texto)` de antes (commit 172c624) |
+| Ninguna vía se queda sin aviso: además de al refrescar la cabecera, se comprueba 0,3 s después de guardar sesiones, lecciones, partidas, retos, objetivos o regalos del pulpo (y se refresca la cabecera, que muestra el nivel nuevo) | Envoltorio de `A.set` con `CLAVES_XP` en `js/avatar.js` | Borrar ese bloque «Comprobar también justo después de guardar…» |
+| Salta rocas ⛰️ y Burbujas 🐠: antes usaban 🪨 y 🫧, emojis de 2020-21 que Windows 10 no pinta (salía hueco). También cambiado 🫧 por 💧 en las burbujitas del pulpo | `js/juegos/rocas.js`, `js/juegos/burbujas.js`, `js/mascota.js` | Volver a poner los iconos anteriores |
+| Evolución › Gráficas y datos: «Leer más: más estadísticas» ahora va encima de «Últimas sesiones» | `montar(main, null, panel)` en `js/vistas/evolucion.js` (nuevo 3.er parámetro `antesDe` en `js/vistas/estad-mas.js`) | Cambiar a `montar(main, panel)` |
+
+Pruebas: `pruebas/avisos.mjs` 8/8 (puerto 8781); `pruebas/racha.mjs` adaptada (lee también la tarjeta) 9/9. Capturas en `capturas/16-12-avisos/`.
