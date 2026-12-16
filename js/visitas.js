@@ -14,7 +14,7 @@
   'use strict';
 
   // ▼▼▼ ÚNICO SITIO QUE HAY QUE TOCAR: el nombre elegido en goatcounter.com ▼▼▼
-  var NOMBRE = '';
+  var NOMBRE = 'oscarlazaro';
   // ▲▲▲ Ejemplo: si tu panel es https://octavio.goatcounter.com, pon 'octavio' ▲▲▲
 
   var CLAVE_NO = 'skipgc'; // la misma clave que usa GoatCounter para no contar

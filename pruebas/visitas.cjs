@@ -13,7 +13,7 @@ let ok = 0, mal = 0; const t = (n, c) => { c ? ok++ : mal++; console.log((c ? 'O
   const b = await chromium.launch({ args: ['--host-resolver-rules=MAP prueba.example 127.0.0.1'] });
   async function abrir(url, nombre, despues) {
     const ctx = await b.newContext(); const p = await ctx.newPage(); const golpes = []; let cargaGC = 0;
-    await p.route('**/js/visitas.js', r => r.fulfill({ contentType: 'text/javascript', body: orig.replace("var NOMBRE = '';", `var NOMBRE = '${nombre}';`) }));
+    await p.route('**/js/visitas.js', r => r.fulfill({ contentType: 'text/javascript', body: orig.replace("var NOMBRE = 'oscarlazaro';", `var NOMBRE = '${nombre}';`) }));
     await p.route('https://gc.zgo.at/count.js', r => { cargaGC++; r.fulfill({ contentType: 'text/javascript', body: GC }); });
     await p.route('https://*.goatcounter.com/**', r => { golpes.push(new URL(r.request().url())); r.fulfill({ status: 200, contentType: 'image/gif', body: '' }); });
     if (url.startsWith('file:')) await p.goto(url); else await p.goto(url);

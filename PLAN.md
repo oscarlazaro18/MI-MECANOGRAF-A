@@ -639,6 +639,7 @@ Hecho a partir de fotogramas del vídeo de Oscar (sin sonido). Sustituye a la an
 ## 20. Contador de visitas con GoatCounter · 16/12/2026
 
 - Petición de Oscar: saber cuánta gente entra y qué pantallas usa. Se usa **GoatCounter** (gratis, sin cookies, sin datos personales; no hace falta aviso de cookies).
+- Nombre puesto: `oscarlazaro` (panel https://oscarlazaro.goatcounter.com).
 - Cómo: `js/visitas.js` (cargado en `index.html` antes de `js/nucleo.js`). **El nombre del sitio se pone en un único sitio:** la línea `var NOMBRE = '';` de `js/visitas.js` (ej.: `'octavio'` si el panel es https://octavio.goatcounter.com).
 - Mientras `NOMBRE` esté vacío no carga nada. Tampoco cuenta en `file://`, `localhost` ni IPs locales.
 - Rutas con `#`: GoatCounter por sí solo ignora lo que va tras el `#`, así que se carga con `no_onload` y se llama a `goatcounter.count({path})` al cargar y en cada `hashchange`, con solo los 2 primeros tramos (`/MI-MECANOGRAF-A/#/practica/texto`) para agrupar y no enviar ids. No repite la misma ruta seguida.
