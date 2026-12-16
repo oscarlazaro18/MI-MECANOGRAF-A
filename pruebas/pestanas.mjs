@@ -59,9 +59,21 @@ await prueba('P4', 'Los enlaces antiguos #/evolucion/objetivos y /objetivo lleva
 await prueba('P5', 'Inicio sin bloque de objetivos ni reto (queda arriba el pulpo + bocadillo + rueda y abajo los accesos)', async () => {
   await page.evaluate(() => MECA.metas.elegir && MECA.metas.elegir('semana', 'medio')).catch(() => {});
   await ir('#/inicio', '.inicio');
-  const r = await page.evaluate(() => ({ medio: !!document.querySelector('.ini-medio'), tarjetas: document.querySelectorAll('.inicio .mt-tarjeta:not(.hoy-obj)').length, reto: !!document.querySelector('.inicio .reto'), accesos: [...document.querySelectorAll('.acc-mini b')].map(b => b.textContent) }));
+  const r = await page.evaluate(() => ({ medio: !!document.querySelector('.ini-medio'), tarjetas: document.querySelectorAll('.inicio .mt-tarjeta:not(.hoy-obj)').length, reto: !!document.querySelector('.inicio .reto'), accesos: [...document.querySelectorAll('.acc-grande .ag-cab b')].map(b => b.textContent) }));
   ok(!r.medio && !r.tarjetas && !r.reto, JSON.stringify(r));
   ok(r.accesos.includes('Entrenador personal') && r.accesos.includes('Crea historias') && r.accesos[0] === 'Objetivos', JSON.stringify(r.accesos));
+});
+await prueba('P5b', 'Inicio: 10 tarjetas grandes, cada una con explicación de 2-3 frases, 5 columnas en PC y 2 en móvil', async () => {
+  const r = await page.evaluate(() => [...document.querySelectorAll('.acc-grande')].map(a => ({ h: a.getBoundingClientRect().height, w: a.getBoundingClientRect().width, top: Math.round(a.getBoundingClientRect().top), frases: (a.querySelector('.ag-txt').textContent.match(/[.?!](\s|$)/g) || []).length })));
+  ok(r.length === 10, 'hay ' + r.length);
+  ok(r.every(t => t.frases >= 2 && t.frases <= 3), JSON.stringify(r.map(t => t.frases)));
+  ok(r.every(t => t.h >= 200 && t.w >= 200), 'tarjetas pequeñas ' + JSON.stringify(r[0]));
+  ok(new Set(r.map(t => t.top)).size === 2, 'filas en PC: ' + new Set(r.map(t => t.top)).size);
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(150);
+  const cols = await page.evaluate(() => new Set([...document.querySelectorAll('.acc-grande')].map(a => Math.round(a.getBoundingClientRect().left))).size);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  ok(cols === 2, 'columnas en móvil: ' + cols);
+  return 'alto ' + Math.round(r[0].h) + ' px';
 });
 await prueba('P6', 'Pulpo de Inicio más grande y sin barritas de serie; se pueden activar en Ajustes', async () => {
   const r = await page.evaluate(() => ({ w: document.querySelector('.inicio .m-toque svg.pulpo').getBoundingClientRect().width, barras: !!document.querySelector('.m-necs') }));

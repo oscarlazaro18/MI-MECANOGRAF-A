@@ -1,19 +1,20 @@
 /* Pantalla de inicio, compacta y pensada para enganchar: tu pulpo, el bocadillo de Octavio
-   («Seguimos donde lo dejamos» + un mini reto en una línea, js/guia.js) con la rueda del objetivo de hoy a la derecha, y accesos pequeños a todo (los objetivos y el reto del día van en la pestaña Objetivos). */
+   («Seguimos donde lo dejamos» + un mini reto en una línea, js/guia.js) con la rueda del objetivo de hoy a la derecha, y tarjetas grandes con una explicación de cada modo (los objetivos y el reto del día van en la pestaña Objetivos). */
 (function () {
   const U = MECA.util, A = MECA.alm;
-  /* Mismo orden que las pestañas del menú (16/12/2026) */
+  /* Mismo orden que las pestañas del menú (16/12/2026). Cada tarjeta: ruta, icono, título, color y una
+     explicación corta de en qué consiste el modo (tarjetas grandes del 16/12/2026; ver PLAN.md §24). */
   const ACCESOS = [
-    ['#/objetivos', '🏁', 'Objetivos', 'Semana, mes y reto del día'],
-    ['#/iniciacion', '🐙', 'Aprender', 'Lecciones con minijuegos'],
-    ['#/juegos', '🎮', 'Minijuegos', 'Burbujas, cangrejos y más'],
-    ['#/entrenar', '💪', 'Entrenador personal', 'Tu tecla más floja, en 15 min'],
-    ['#/practica', '⌨️', 'Práctica', 'Textos de tus temas'],
-    ['#/historias', '📖', 'Crea historias', 'Tú decides cómo sigue'],
-    ['#/examen', '⏱️', 'Examen', '¿Cuánto has mejorado?'],
-    ['#/fallos', '🎯', 'Mis fallos', 'Repasa lo que se resiste'],
-    ['#/evolucion', '📈', 'Evolución', 'Tu progreso y tu uso'],
-    ['#/perfil/pulpo', '🎩', 'Mi pulpo', 'Ropa, colores y niveles']
+    ['#/objetivos', '🏁', 'Objetivos', '#f59e0b', 'Elige cuánto quieres practicar esta semana y este mes, y mira cuánto te falta. Aquí también está el reto del día, uno nuevo cada día y con premio.'],
+    ['#/iniciacion', '🐙', 'Aprender', '#ff6a3d', 'Lecciones cortas que te enseñan el teclado poco a poco, letra a letra y con el dedo correcto. Cada lección mezcla ejercicios y minijuegos para que no se haga pesado.'],
+    ['#/juegos', '🎮', 'Minijuegos', '#a855f7', 'Explota burbujas, salva cangrejos o salta rocas escribiendo. La forma más divertida de coger soltura casi sin darte cuenta.'],
+    ['#/entrenar', '💪', 'Entrenador personal', '#ef4444', 'Mira en qué teclas fallas o vas más lento y te prepara una sesión a tu medida. En unos 15 minutos trabajas justo lo que más te cuesta.'],
+    ['#/practica', '⌨️', 'Práctica', '#3b82f6', 'Textos de verdad sobre los temas que te gustan, ordenados en carpetas. Si no sabes cuál elegir, pide uno al azar.'],
+    ['#/historias', '📖', 'Crea historias', '#14b8a6', 'Escribe una historia por partes y, al acabar cada una, decide qué pasa después. Cada historia tiene varios finales: ¿los descubrirás todos?'],
+    ['#/examen', '⏱️', 'Examen', '#64748b', 'Una prueba con reloj para saber tu velocidad y tu precisión de verdad. Repítela de vez en cuando y comprueba cuánto has mejorado.'],
+    ['#/fallos', '🎯', 'Mis fallos', '#e11d48', 'Aquí se juntan las letras y palabras que más se te resisten. Repásalas con ejercicios cortos hasta que dejen de costarte.'],
+    ['#/evolucion', '📈', 'Evolución', '#22c55e', 'Gráficas sencillas de tu velocidad, tu precisión y el tiempo que practicas. Así ves de un vistazo todo lo que has avanzado.'],
+    ['#/perfil/pulpo', '🎩', 'Mi pulpo', '#ec4899', 'Viste a tu pulpo con ropa, colores y accesorios. Cuanto más practicas, más sube de nivel y más cosas desbloqueas.']
   ];
   MECA.vistas.inicio = {
     titulo: 'Inicio',
@@ -31,7 +32,7 @@
             <div class="acts"><a class="btn grande" href="${sug.href}">▶ ${U.esc(sug.txt)}</a></div>`}</div>
         </div>
         <!-- Los objetivos de la semana y del mes y el reto del día viven en la pestaña Objetivos (MECA.vistas.objetivos, en js/vistas/evolucion.js) -->
-        <div class="ini-accesos">${ACCESOS.map(([h, i, t, d]) => `<a class="acc-mini" href="${h}"><span class="ico" aria-hidden="true">${i}</span><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
+        <div class="ini-accesos grandes">${ACCESOS.map(([h, i, t, c, d]) => `<a class="acc-grande" href="${h}" style="--c:${c}"><span class="ag-cab"><span class="ico" aria-hidden="true">${i}</span><b>${t}</b></span><span class="ag-txt">${d}</span><span class="ag-ir">Entrar →</span></a>`).join('')}</div>
       </div></section>`;
       if (MECA.mascota) MECA.mascota.enlazar(main);
       if (MECA.guia) MECA.guia.enlazar(main);

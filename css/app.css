@@ -726,3 +726,19 @@ button.cp-texto{background:var(--b-card);text-align:left;cursor:pointer;font:inh
 .pr-otros[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 .pr-otros>.carpetas{margin-top:8px}
 @media(max-width:600px){.pr-hd .pulpo{width:56px}.pr-hd p{font-size:14px}.pr-tabs{gap:0 2px}.pr-tabs button{flex:none;white-space:nowrap;min-height:40px;padding:0 8px;font-size:14px}.cp-lista{gap:4px;padding:2px 8px 10px}.cp-texto{padding:8px 10px}.cp-t{font-size:14px}.cp-m{font-size:12px}.pr-azar .btn{width:100%;justify-content:center}.carpeta>summary{min-height:56px;padding:10px 12px}}
+/* Inicio: tarjetas grandes con explicación de cada modo (16/12/2026, PLAN.md §24). Quitar = borrar este bloque
+   y volver a la versión anterior de ACCESOS en js/vistas/inicio.js (clase .acc-mini, que se conserva arriba). */
+.ini-accesos.grandes{grid-template-columns:repeat(5,1fr);gap:14px}
+.acc-grande{--c:var(--acc);display:flex;flex-direction:column;gap:10px;padding:16px 16px 14px;min-height:230px;border-radius:18px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,var(--b-card)) 0%,var(--b-card) 55%);
+  border:1px solid color-mix(in srgb,var(--c) 30%,var(--b-line));border-top:4px solid var(--c);color:var(--b-ink);text-decoration:none;
+  transition:transform .14s,box-shadow .14s,border-color .14s}
+.acc-grande:hover,.acc-grande:focus-visible{transform:translateY(-3px);border-color:var(--c);box-shadow:0 10px 24px -12px color-mix(in srgb,var(--c) 70%,transparent)}
+.ag-cab{display:flex;align-items:center;gap:10px}
+.ag-cab .ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-size:24px;line-height:1;background:color-mix(in srgb,var(--c) 22%,transparent)}
+.ag-cab b{font-size:18px;line-height:1.15}
+.ag-txt{flex:1 1 auto;font-size:14px;line-height:1.45;color:var(--b-mute)}
+.ag-ir{font-size:13.5px;font-weight:700;color:color-mix(in srgb,var(--c) 72%,var(--b-ink))}
+@media(max-width:1099px){.ini-accesos.grandes{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.ini-accesos.grandes{grid-template-columns:repeat(2,1fr);gap:10px}.acc-grande{min-height:0;padding:14px 13px 12px}.ag-cab{flex-direction:column;align-items:flex-start;gap:8px}.ag-cab b{font-size:16.5px}.ag-txt{font-size:13px}}
+@media(max-width:380px){.ini-accesos.grandes{grid-template-columns:1fr}.ag-cab{flex-direction:row;align-items:center}}

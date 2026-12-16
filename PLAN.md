@@ -686,3 +686,14 @@ Lo que pidió Oscar el 16/12 por la noche. Pruebas: `NODE_PATH=$(npm root -g) no
 | Práctica rehecha: arriba el botón grande «🎲 Texto al azar» (de tus temas) y debajo los textos en **carpetas por tema** que se despliegan (una abierta a la vez; se recuerda al volver). «Tus temas» primero y el resto dentro de «Otros temas». Cada carpeta trae «Uno al azar» de ese tema. Rutas nuevas `#/practica/azar` y `#/practica/azar/<tema>` | `vistaTextos()`, `carpeta()`, `azar()` y `vistaTexto()` en `js/vistas/practica.js`; bloque «Práctica en carpetas» al final de `css/app.css` | Recuperar `js/vistas/practica.js` de antes (commit 2aded6a) y borrar el bloque CSS |
 | Los temas ya no se eligen en Práctica (ni filtro de longitud): solo en Perfil y ajustes › Tus temas. Examen sigue con su selector | `js/vistas/practica.js` | Igual que arriba |
 | Cabecera común en las 5 pestañas (Textos, Ejercicios rápidos, Mis textos, Libros, Citas) con pulpo, iconos y una frase que explica cada una. En Mis textos, la lista usa el mismo estilo y «Añadir muchos textos de golpe» queda plegado (se abre solo si ya tienes textos ahí) | `cabecera()` y `QUE` en `js/vistas/practica.js` | Quitar `QUE` y volver a la cabecera anterior |
+
+## 24. Inicio con tarjetas grandes que explican cada modo · 16/12/2026
+
+Como Inicio quedaba algo vacío tras sacar los objetivos, los 10 accesos pequeños de abajo son ahora **tarjetas grandes** (casi cuadradas en PC) con su color, icono, título, una explicación de 2-3 frases en español sencillo de en qué consiste cada modo y «Entrar →». Arriba no cambia nada (pulpo, bocadillo «Seguimos donde lo dejamos»/«¡Empezamos!» y rueda del objetivo de hoy).
+
+| Cambio | Dónde | Cómo quitarlo |
+|---|---|---|
+| Tarjetas grandes: 5 columnas en PC (2 filas), 3 entre 761 y 1099 px, 2 en móvil y 1 por debajo de 380 px. Color propio por modo, que se ve bien en claro y oscuro (`color-mix` con las variables `--b-*`) | `ACCESOS` (ahora con color y explicación) y la línea `ini-accesos grandes` en `js/vistas/inicio.js`; bloque «Inicio: tarjetas grandes» al final de `css/app.css` | Recuperar `js/vistas/inicio.js` de antes (commit 04f18b5) y borrar el bloque CSS; el estilo antiguo `.acc-mini` sigue en el CSS |
+| Los textos de cada tarjeta | Quinto campo de cada fila de `ACCESOS` | Editar ahí el texto |
+
+Pruebas: P5 y P5b en `pruebas/pestanas.mjs` (10/10). En PC a 1366×768 la página baja unos 250 px (la segunda fila de tarjetas queda al hacer scroll).
