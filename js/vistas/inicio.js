@@ -1,5 +1,5 @@
 /* Pantalla de inicio, compacta y pensada para enganchar: tu pulpo, el bocadillo de Octavio
-   (dónde lo dejaste + un mini reto + objetivo de hoy, js/guia.js), tus objetivos de la semana y del mes, el reto del día y accesos pequeños a todo. */
+   («Seguimos donde lo dejamos» + un mini reto en una línea, js/guia.js) con la rueda del objetivo de hoy a la derecha, tus objetivos de la semana y del mes, el reto del día y accesos pequeños a todo. */
 (function () {
   const U = MECA.util, A = MECA.alm;
   const ACCESOS = [
@@ -27,7 +27,7 @@
       main.innerHTML = `<section class="band oscuro compacta inicio"><div class="wrap">
         <div class="ini-top">
           ${MECA.avatar ? MECA.avatar.tarjeta(p.nombre) : MECA.pulpo({ animo: 'feliz' })}
-          <div class="ini-sig"><h1>¡Hola, ${U.esc(p.nombre)}!</h1>${guia ? `<div class="ini-bur">${MECA.guia.bocadillo()}</div>` : `<div class="ini-bur"><p class="mute">${U.esc((MECA.mascota && MECA.mascota.estado(ses).frase) || animo)}</p>${MECA.metas ? MECA.metas.tarjetaHoy(ses).replace('mt-tarjeta hoy-obj', 'mt-tarjeta hoy-obj junto') : ''}</div>
+          <div class="ini-sig"><h1>¡Hola, ${U.esc(p.nombre)}!</h1>${guia ? `<div class="ini-bur">${MECA.guia.bocadillo()}${MECA.metas ? MECA.metas.tarjetaHoy(ses).replace('mt-tarjeta hoy-obj', 'mt-tarjeta hoy-obj junto') : ''}</div>` : `<div class="ini-bur"><p class="mute">${U.esc((MECA.mascota && MECA.mascota.estado(ses).frase) || animo)}</p>${MECA.metas ? MECA.metas.tarjetaHoy(ses).replace('mt-tarjeta hoy-obj', 'mt-tarjeta hoy-obj junto') : ''}</div>
             <div class="acts"><a class="btn grande" href="${sug.href}">▶ ${U.esc(sug.txt)}</a></div>`}</div>
         </div>
         <div class="ini-medio">

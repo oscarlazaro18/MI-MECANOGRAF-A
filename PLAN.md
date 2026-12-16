@@ -646,3 +646,15 @@ Hecho a partir de fotogramas del vídeo de Oscar (sin sonido). Sustituye a la an
 - No contar tus propias visitas: abrir la web una vez con `#no-contarme` al final (otra vez para volver a contar). Se guarda en `localStorage` (`skipgc`, la misma clave de GoatCounter).
 - Quitar: borrar `js/visitas.js` y sus 2 líneas (comentario + `<script>`) en `index.html`.
 - Pruebas: `NODE_PATH=$(npm root -g) node pruebas/visitas.cjs` (puerto 8791) 9/9; fase0 24/24.
+
+## 21. Inicio: «Seguimos donde lo dejamos» en grande y rueda del objetivo de hoy · 16/12/2026
+
+Lo pidió Oscar: el bocadillo no terminaba de funcionar y la rueda del objetivo diario había desaparecido de Inicio con el cambio del §18.
+
+- **Rueda del objetivo de hoy** otra vez a la derecha del bocadillo (`MECA.metas.tarjetaHoy` con clase `junto`, en `js/vistas/inicio.js`): rueda grande con el porcentaje, «Hoy x de y min» y lo que falta. En móvil va debajo, en horizontal. Sigue sin objetivo diario por defecto: si el perfil no tiene objetivo semanal ni diario propio, no sale.
+- **Bocadillo** (`js/guia.js`, `bocadillo()`): letrero grande «Seguimos donde lo dejamos» (o «¡Empezamos!» en un perfil nuevo, «¿Otra partida?» si lo último fue un minijuego), debajo lo concreto en color («La lección de D y K · la dejamos ayer») y un botón grande «▶ Continuar» / «Empezar» que lleva directo. `seguir()` devuelve ahora también `tit`, `que` y `nota`; la frase completa queda en `txt` (y como `title`).
+- **Mini reto** reducido a una línea pequeña al pie («🎯 Mini reto ¿Echamos una partida…?» + ↻), el texto es el enlace. Ya no hay «Hoy x de y min» dentro del bocadillo.
+- Estilos: `.guia-b`, `.g-*` y `.mt-tarjeta.hoy-obj.junto` en `css/app.css`.
+- Pruebas: `NODE_PATH=$(npm root -g) node pruebas/guia.mjs` (10/10, puerto 8776; G8–G10 nuevas).
+
+**Cómo quitarlo:** `git revert` del commit de este apartado. Solo la rueda: en `js/vistas/inicio.js` quita `${MECA.metas ? MECA.metas.tarjetaHoy(…)…}` de la rama `guia`. Solo el letrero grande: vuelve `bocadillo()` y `htmlReto()` de `js/guia.js` a la versión del commit 6b86055.

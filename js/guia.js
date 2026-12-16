@@ -1,9 +1,9 @@
 /* Bocadillo de Octavio en Inicio: un único mensaje que propone qué hacer.
    1) «Seguimos donde lo dejaste»: recuerda la última actividad del perfil (clave «ultima», se guarda
       al entrar en una lección, historia, nivel, texto o minijuego) y lleva directo allí.
-   2) Un solo mini reto según tus estadísticas (clave «miniReto»). Cuando hay una sesión nueva que
+   2) Un solo mini reto (una línea pequeña al pie) según tus estadísticas (clave «miniReto»). Cuando hay una sesión nueva que
       lo cumple, se marca hecho y sale otro distinto. «↻» lo cambia por otro.
-   3) Objetivo de hoy en pequeño («Hoy 5 de 9 min»), si lo tienes.
+   El objetivo de hoy va aparte, en la rueda de la derecha (MECA.metas.tarjetaHoy, js/vistas/inicio.js).
    Se desactiva en Perfil y ajustes (S.guia = false).
    Para quitarla: borra este archivo, su línea en js/datos.js y las llamadas a MECA.guia en
    js/vistas/inicio.js; borra también .g-* en css/app.css. */
@@ -78,32 +78,32 @@
       const c = cuando(u.dia);
       if (u.r === 'iniciacion') {
         const l = d.L.find(x => x.id === u.id);
-        if (l && (!d.pr.lecciones[l.id] || EC[l.id])) return { tipo: 'leccion', txt: `Seguimos con ${lecNombre(l)} que dejamos ${c}.`, href: '#/iniciacion/' + l.id, btn: 'Seguir la lección' };
-        if (l && sig) return { tipo: 'leccion', txt: `${c === 'hace un rato' ? 'Acabas de terminar' : U.cap(c) + ' terminaste'} ${lecNombre(l)}. Seguimos con ${lecNombre(sig).replace('la lección de', 'la de')}.`, href: '#/iniciacion/' + sig.id, btn: 'Empezar la lección' };
+        if (l && (!d.pr.lecciones[l.id] || EC[l.id])) return { tipo: 'leccion', txt: `Seguimos con ${lecNombre(l)} que dejamos ${c}.`, que: U.cap(lecNombre(l)), nota: `la dejamos ${c}`, href: '#/iniciacion/' + l.id, btn: 'Seguir la lección' };
+        if (l && sig) return { tipo: 'leccion', txt: `${c === 'hace un rato' ? 'Acabas de terminar' : U.cap(c) + ' terminaste'} ${lecNombre(l)}. Seguimos con ${lecNombre(sig).replace('la lección de', 'la de')}.`, que: U.cap(lecNombre(sig)), nota: `${c === 'hace un rato' ? 'acabas de terminar' : c + ' terminaste'} ${lecNombre(l).replace('la lección de', 'la de')}`, href: '#/iniciacion/' + sig.id, btn: 'Empezar la lección' };
       }
-      if (u.r === 'historias' && histAMedias(d.pr, u.id)) return { tipo: 'historia', txt: `Seguimos con la historia «${D.historias[u.id].titulo}» que dejamos ${c}.`, href: '#/historias/' + u.id, btn: 'Seguir la historia' };
+      if (u.r === 'historias' && histAMedias(d.pr, u.id)) return { tipo: 'historia', txt: `Seguimos con la historia «${D.historias[u.id].titulo}» que dejamos ${c}.`, que: `La historia «${D.historias[u.id].titulo}»`, nota: `la dejamos ${c}`, href: '#/historias/' + u.id, btn: 'Seguir la historia' };
       if (u.r === 'intermedio' || u.r === 'avanzado') {
         const nv = ((D.cursos[u.r] || {}).niveles || []).find(n => n.id === u.id);
-        if (nv) return { tipo: u.r, txt: `Seguimos con «${nv.titulo}» de ${u.r === 'intermedio' ? 'Intermedio' : 'Avanzado'}, que dejamos ${c}.`, href: `#/${u.r}/${nv.id}`, btn: 'Seguir' };
+        if (nv) return { tipo: u.r, txt: `Seguimos con «${nv.titulo}» de ${u.r === 'intermedio' ? 'Intermedio' : 'Avanzado'}, que dejamos ${c}.`, que: `«${nv.titulo}»`, nota: `${u.r === 'intermedio' ? 'Intermedio' : 'Avanzado'} · lo dejamos ${c}`, href: `#/${u.r}/${nv.id}`, btn: 'Seguir' };
       }
       if (u.r === 'practica' && MECA.gen) {
         const t = MECA.gen.elegirTexto([u.tema], '', []);
-        if (t) return { tipo: 'texto', txt: `Seguimos con los textos de ${MECA.gen.nombreTema(u.tema)} que dejamos ${c}.`, href: '#/practica/texto/' + t.id, btn: 'Seguir' };
+        if (t) return { tipo: 'texto', txt: `Seguimos con los textos de ${MECA.gen.nombreTema(u.tema)} que dejamos ${c}.`, que: `Textos de ${MECA.gen.nombreTema(u.tema)}`, nota: `los dejamos ${c}`, href: '#/practica/texto/' + t.id, btn: 'Seguir' };
       }
-      if (u.r === 'juegos') { const j = MECA.juegos.info[u.id]; return { tipo: 'juego', txt: `${c === 'hace un rato' ? 'Hace un rato' : U.cap(c)} jugaste a ${j.nombre} ${j.icono || ''}. ¿Otra partida?`, href: '#/juegos/' + u.id, btn: 'Jugar' }; }
-      if (u.r === 'entrenar') return { tipo: 'entreno', txt: `Seguimos con el entrenamiento que dejamos ${c}.`, href: '#/entrenar', btn: 'Entrenar' };
-      if (u.r === 'fallos') return { tipo: 'fallos', txt: `Seguimos repasando tus fallos, como ${c}.`, href: '#/fallos', btn: 'Repasar' };
-      if (u.r === 'libros') return { tipo: 'libro', txt: `Seguimos con tu libro donde lo dejamos ${c}.`, href: '#/libros', btn: 'Seguir leyendo' };
+      if (u.r === 'juegos') { const j = MECA.juegos.info[u.id]; return { tipo: 'juego', txt: `${c === 'hace un rato' ? 'Hace un rato' : U.cap(c)} jugaste a ${j.nombre} ${j.icono || ''}. ¿Otra partida?`, tit: '¿Otra partida?', que: `${j.nombre} ${j.icono || ''}`.trim(), nota: `jugaste ${c}`, href: '#/juegos/' + u.id, btn: 'Jugar' }; }
+      if (u.r === 'entrenar') return { tipo: 'entreno', txt: `Seguimos con el entrenamiento que dejamos ${c}.`, que: 'Tu entrenamiento', nota: `lo dejamos ${c}`, href: '#/entrenar', btn: 'Entrenar' };
+      if (u.r === 'fallos') return { tipo: 'fallos', txt: `Seguimos repasando tus fallos, como ${c}.`, que: 'El repaso de tus fallos', nota: `lo dejamos ${c}`, href: '#/fallos', btn: 'Repasar' };
+      if (u.r === 'libros') return { tipo: 'libro', txt: `Seguimos con tu libro donde lo dejamos ${c}.`, que: 'Tu libro', nota: `lo dejamos ${c}`, href: '#/libros', btn: 'Seguir leyendo' };
     }
     /* sin «última» guardada: lección a medias más reciente, la siguiente lección o una historia */
     const med = Object.entries(EC).sort((a, b) => (b[1].fecha || 0) > (a[1].fecha || 0) ? 1 : -1)[0];
     const lm = med && d.L.find(l => l.id === med[0]);
-    if (lm) return { tipo: 'leccion', txt: `Seguimos con ${lecNombre(lm)} que dejamos a medias.`, href: '#/iniciacion/' + lm.id, btn: 'Seguir la lección' };
-    if (sig && !d.tecnica) return { tipo: 'leccion', txt: d.hechas ? `Seguimos con ${lecNombre(sig)}.` : `Empezamos por ${lecNombre(sig).replace(/^la lección de /, '')}: cada dedo a su tecla.`, href: '#/iniciacion/' + sig.id, btn: d.hechas ? 'Seguir' : 'Empezar' };
+    if (lm) return { tipo: 'leccion', txt: `Seguimos con ${lecNombre(lm)} que dejamos a medias.`, que: U.cap(lecNombre(lm)), nota: 'la dejamos a medias', href: '#/iniciacion/' + lm.id, btn: 'Seguir la lección' };
+    if (sig && !d.tecnica) return { tipo: 'leccion', txt: d.hechas ? `Seguimos con ${lecNombre(sig)}.` : `Empezamos por ${lecNombre(sig).replace(/^la lección de /, '')}: cada dedo a su tecla.`, tit: d.hechas ? '' : '¡Empezamos!', que: d.hechas ? U.cap(lecNombre(sig)) : 'Tu primera lección: ' + lecNombre(sig).replace(/^la lección de /, ''), nota: d.hechas ? 'la siguiente' : 'cada dedo a su tecla', href: '#/iniciacion/' + sig.id, btn: d.hechas ? 'Seguir' : 'Empezar' };
     const h = Object.keys(d.pr.historias || {}).find(id => histAMedias(d.pr, id));
-    if (h) return { tipo: 'historia', txt: `Tienes «${D.historias[h].titulo}» a medias. ¿Vemos cómo sigue?`, href: '#/historias/' + h, btn: 'Seguir la historia' };
-    if (d.S.sabe === 'algo') return { tipo: 'intermedio', txt: 'Seguimos en Intermedio, por donde ibas.', href: '#/intermedio', btn: 'Seguir' };
-    return { tipo: 'texto', txt: '¿Empezamos con un texto de tus temas?', href: '#/practica', btn: 'Practicar' };
+    if (h) return { tipo: 'historia', txt: `Tienes «${D.historias[h].titulo}» a medias. ¿Vemos cómo sigue?`, que: `La historia «${D.historias[h].titulo}»`, nota: 'a medias', href: '#/historias/' + h, btn: 'Seguir la historia' };
+    if (d.S.sabe === 'algo') return { tipo: 'intermedio', txt: 'Seguimos en Intermedio, por donde ibas.', que: 'Intermedio', nota: 'por donde ibas', href: '#/intermedio', btn: 'Seguir' };
+    return { tipo: 'texto', txt: '¿Empezamos con un texto de tus temas?', tit: '¿Empezamos?', que: 'Un texto de tus temas', nota: '', href: '#/practica', btn: 'Practicar' };
   }
 
   /* ---------- 2) un mini reto ---------- */
@@ -152,21 +152,22 @@
   }
 
   /* ---------- bocadillo ---------- */
+  /* El mini reto es una sola línea pequeña al pie del bocadillo: lo importante es «Seguimos donde lo dejamos» */
   function htmlReto(r, cumplido) {
     if (!r) return '';
-    return `<div class="g-fila g-reto"><p>${cumplido ? '<b class="g-ok">✓ ¡Reto cumplido!</b> Otro: ' : '<span class="g-et">Mini reto</span> '}<span class="g-rt">${U.esc(r.txt)}</span></p>
-      <span class="g-bt"><a class="btn alt peq" href="${r.href}">${U.esc(r.btn)}</a><button type="button" class="g-otro" title="Otro reto" aria-label="Otro reto">↻</button></span></div>`;
+    return `<p class="g-fila g-reto">${cumplido ? '<b class="g-ok">✓ ¡Reto cumplido!</b> Otro:' : '<span class="g-et">🎯 Mini reto</span>'} <a class="g-rt" href="${r.href}">${U.esc(r.txt)}</a><button type="button" class="g-otro" title="Otro reto" aria-label="Otro reto">↻</button></p>`;
   }
   function bocadillo(frase) {
     const S = A.ajustes();
     if (S.guia === false) return frase ? `<p class="mute">${U.esc(frase)}</p>` : '';
     const d = datos(), s = seguir(d), { r, cumplido, reciente } = reto(d, s.tipo);
     if (cumplido) setTimeout(() => U.aviso('🎯 ¡Mini reto cumplido!'), 300);
-    const dia = MECA.metas ? MECA.metas.diario(d.ses) : null;
-    const hoy = dia ? `<a class="g-hoy${dia.hecho >= dia.min ? ' ok' : ''}" href="#/evolucion/objetivos" title="Objetivo de hoy">${dia.hecho >= dia.min ? '✓ ' : '⏱ '}Hoy ${Math.floor(dia.hecho)} de ${dia.min} min</a>` : '';
+    const tit = s.tit || 'Seguimos donde lo dejamos';
     return `<div class="guia-b" data-tipo="${s.tipo}">
-      <div class="g-fila g-seguir"><p>${U.esc(s.txt)}</p><a class="btn peq" href="${s.href}">${U.esc(s.btn)} ›</a></div>
-      <div class="g-r">${htmlReto(r, reciente)}</div>${hoy}</div>`;
+      <div class="g-seguir"><div class="g-txt"><h2 class="g-tit">${U.esc(tit)}</h2>
+        <p class="g-que" title="${U.esc(s.txt)}"><b>${U.esc(s.que || s.txt)}</b>${s.nota ? ` <span class="g-nota">· ${U.esc(s.nota)}</span>` : ''}</p></div>
+        <a class="btn grande g-ir" href="${s.href}">▶ ${/^Empez/.test(s.btn) ? 'Empezar' : /^Jugar/.test(s.btn) ? 'Jugar' : 'Continuar'}</a></div>
+      <div class="g-r">${htmlReto(r, reciente)}</div></div>`;
   }
   function enlazar(root) {
     const b = root.querySelector('.guia-b'); if (!b) return;
