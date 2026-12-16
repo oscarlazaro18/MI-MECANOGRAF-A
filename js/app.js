@@ -119,6 +119,12 @@
     });
     $('#aprBtn').onclick = () => { const m = $('#aprMenu'); m.hidden = !m.hidden; $('#aprBtn').setAttribute('aria-expanded', !m.hidden); };
     $('#navToggle').onclick = () => { const n = $('#nav'); n.classList.toggle('abierto'); $('#navToggle').setAttribute('aria-expanded', n.classList.contains('abierto')); };
+    /* El espacio nunca pulsa botones ni enlaces (resúmenes, «Siguiente»…): mucha gente lo da sin querer al
+       acabar la última palabra y se saltaba el resumen. Para avanzar: clic o Intro. Las teclas siguen
+       llegando a juegos y motor; solo se anula la acción por defecto del navegador. */
+    const espacioEnBoton = e => (e.key === ' ' || e.key === 'Spacebar') && e.target.closest &&
+      e.target.closest('button,a[href],[role=button],input[type=button],input[type=submit],summary');
+    ['keydown', 'keyup', 'keypress'].forEach(t => document.addEventListener(t, e => { if (espacioEnBoton(e)) e.preventDefault(); }, true));
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') { menuPerfiles(false); $('#aprMenu').hidden = true; }
       if (MECA.teclaJuego) { MECA.teclaJuego(e); return; }
