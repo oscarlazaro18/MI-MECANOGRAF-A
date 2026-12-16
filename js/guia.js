@@ -47,9 +47,32 @@
     return n <= 0 ? 'hace un rato' : n === 1 ? 'ayer' : n < 7 ? 'el ' + ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(dia + 'T12:00').getDay()] : `hace ${n} días`;
   }
 
+  /* Sin «última» guardada (perfiles de antes de este cambio): se deduce de la lección a medias
+     más reciente o de la última sesión del historial, lo que sea más nuevo */
+  function deducir(d, EC) {
+    const dia = t => { const x = new Date(t); return new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    let u = null;
+    for (let i = d.ses.length - 1; i >= 0 && !u; i--) {
+      const h = d.ses[i];
+      if (h.seccion === 'leccion' && h.modo === 'iniciacion' && h.textoId) u = { r: 'iniciacion', id: h.textoId };
+      else if (h.seccion === 'historia' && D.historias[h.modo]) u = { r: 'historias', id: h.modo };
+      else if (h.seccion === 'intermedio' || h.seccion === 'avanzado') u = { r: h.seccion, id: h.modo };
+      else if (h.seccion === 'practica' && h.tema && D.textos[h.tema]) u = { r: 'practica', tema: h.tema };
+      else if (h.seccion === 'juegos' && MECA.juegos && MECA.juegos.info[h.modo] && h.modo !== 'ritmo') u = { r: 'juegos', id: h.modo };
+      else if (h.seccion === 'entreno') u = { r: 'entrenar' };
+      else if (h.seccion === 'fallos') u = { r: 'fallos' };
+      if (u) u.f = h.t;
+    }
+    const med = Object.entries(EC).sort((a, b) => (b[1].fecha || 0) - (a[1].fecha || 0))[0];
+    if (med && (!u || (med[1].fecha || 0) > u.f)) u = { r: 'iniciacion', id: med[0], f: med[1].fecha || Date.now() };
+    if (u) u.dia = dia(u.f);
+    return u;
+  }
+
   /* { txt, href, btn, tipo } */
   function seguir(d = datos()) {
-    const u = A.get('ultima', null), sig = d.L.find(l => !d.pr.lecciones[l.id]);
+    const EC0 = MECA.enCurso ? MECA.enCurso.todas() : {};
+    const u = A.get('ultima', null) || deducir(d, EC0), sig = d.L.find(l => !d.pr.lecciones[l.id]);
     const EC = MECA.enCurso ? MECA.enCurso.todas() : {};
     if (u) {
       const c = cuando(u.dia);

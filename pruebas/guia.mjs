@@ -64,6 +64,15 @@ await prueba('G6', 'Con los consejos apagados vuelve el aspecto anterior sin boc
   await page.evaluate(() => { location.hash = '#/x'; location.hash = '#/inicio'; }); await page.waitForSelector('.inicio .ini-bur');
   ok(!(await page.$('.guia-b')) && await page.$('.inicio .acts .btn'), 'sigue el bocadillo');
 });
+await prueba('G7', 'Perfil de antes del cambio (sin «última»): lo deduce del historial y de la lección a medias', async () => {
+  await crear({ sabe: 'si' });
+  const a = await inicio(() => { localStorage.removeItem(Object.keys(localStorage).find(k => k.endsWith('.ultima')) || 'x'); MECA.alm.guardarSesiones([{ id: 'h', t: Date.now() - 864e5, dia: '2026-01-01', seccion: 'practica', tema: 'perros', ppm: 30, prec: 95, s: 70, chars: 300 }]); });
+  ok(/^Seguimos con los textos de Perros que dejamos /.test(a.seguir) && a.href.startsWith('#/practica/texto/'), JSON.stringify(a));
+  await crear({ sabe: 'no' });
+  const b = await inicio(() => { MECA.alm.set('progreso', { lecciones: { 'ini-01': { estrellas: 3 } } }); MECA.alm.set('enCurso', { 'ini-02': { n: 3, fecha: Date.now() - 864e5 } }); });
+  ok(b.seguir === 'Seguimos con la lección de D y K que dejamos ayer.' && b.href === '#/iniciacion/ini-02', JSON.stringify(b));
+  return a.seguir + ' / ' + b.seguir;
+});
 
 console.log(errores.length ? 'Errores JS: ' + errores.join(' | ') : 'Sin errores de JavaScript');
 const bien = resultados.filter(x => x[1]).length;
