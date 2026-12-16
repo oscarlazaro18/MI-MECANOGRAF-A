@@ -1,4 +1,5 @@
-/* Práctica: textos por tema (entrada principal), ejercicios rápidos y Mis textos. */
+/* Práctica: textos en carpetas por tema + «Texto al azar» (entrada principal), ejercicios rápidos,
+   Mis textos, Libros y Citas. Los temas se eligen solo en Perfil (16/12/2026). */
 (function () {
   const U = MECA.util, A = MECA.alm, D = MECA.datos, VU = () => MECA.vistaUtil;
   const LONG = { corto: 'Corto', medio: 'Medio', largo: 'Largo' };
@@ -14,16 +15,24 @@
     return null;
   }
   const LENS = [['t15', '15 s'], ['t30', '30 s'], ['t60', '1 min'], ['t120', '2 min'], ['t300', '5 min'], ['w10', '10 palabras'], ['w25', '25 palabras'], ['w50', '50 palabras'], ['w100', '100 palabras']];
-  let filtroTemas = null, filtroLong = '';
+  /* Carpeta abierta (se recuerda al volver de un texto) */
+  let abierta = null;
 
+  /* Una frase bajo las pestañas para que se entienda qué es cada una */
+  const QUE = {
+    rapidos: 'Calentamientos cortos: palabras sueltas, frases, tildes, números… Elige uno y empieza a escribir.',
+    mistextos: 'Escribe o pega tus propios textos (apuntes, recetas, lo que quieras) y practica con ellos.',
+    libros: 'Un libro entero, párrafo a párrafo. Octavio recuerda por dónde vas para seguir otro día.',
+    citas: 'Frases cortas con su autor. Al terminar una, sale otra distinta.'
+  };
   function cabecera(tab) {
-    return `<div class="vista-hd"><div><h1>Práctica</h1><p>Textos largos de tus temas para ganar velocidad y resistencia, ejercicios rápidos para calentar y tus propios apuntes.</p></div></div>
-      <div class="pestanas" role="tablist">
-        <button role="tab" aria-selected="${tab === 'textos'}" data-tab="">Textos por tema</button>
-        <button role="tab" aria-selected="${tab === 'rapidos'}" data-tab="rapidos">Ejercicios rápidos</button>
-        <button role="tab" aria-selected="${tab === 'mistextos'}" data-tab="mistextos">Mis textos</button>
-        <button role="tab" aria-selected="${tab === 'libros'}" data-tab="libros">Libros</button>
-        <button role="tab" aria-selected="${tab === 'citas'}" data-tab="citas">Citas</button></div>`;
+    return `<div class="pr-hd">${MECA.pulpo({ animo: 'feliz', clase: 'mini' })}<div><h1>Práctica</h1><p class="mute">Elige un texto de tus temas o deja que Octavio lo elija por ti.</p></div></div>
+      <div class="pestanas pr-tabs" role="tablist">
+        <button role="tab" aria-selected="${tab === 'textos'}" data-tab="">📁 Textos</button>
+        <button role="tab" aria-selected="${tab === 'rapidos'}" data-tab="rapidos">⚡ Ejercicios rápidos</button>
+        <button role="tab" aria-selected="${tab === 'mistextos'}" data-tab="mistextos">✍️ Mis textos</button>
+        <button role="tab" aria-selected="${tab === 'libros'}" data-tab="libros">📖 Libros</button>
+        <button role="tab" aria-selected="${tab === 'citas'}" data-tab="citas">💬 Citas</button></div>${QUE[tab] ? `<p class="pr-que mute">${QUE[tab]}</p>` : ''}`;
   }
   function enlazarPestanas(main) { main.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => location.hash = '#/practica' + (b.dataset.tab ? '/' + b.dataset.tab : '')); }
   /* Mejor marca por texto */
@@ -60,44 +69,59 @@
   }
   MECA.sesionTexto = sesionTexto;
 
+  /* Textos ordenados en carpetas por tema (16/12/2026). Los temas se eligen solo en Perfil:
+     aquí «Tus temas» van primero y el resto queda dentro de «Otros temas». */
+  const gustos = () => A.get('gustos', []).filter(id => D.textos[id]);
+  const palabras = t => U.limpiarTexto(t.texto).split(' ').length;
+  function carpeta(tm, m) {
+    const l = D.textos[tm.id] || [], hechos = l.filter(t => m[t.id]).length;
+    const orden = { corto: 0, medio: 1, largo: 2 };
+    const lista = l.slice().sort((x, y) => (orden[x.longitud] ?? 1) - (orden[y.longitud] ?? 1));
+    return `<details class="carpeta" data-tema="${tm.id}"${abierta === tm.id ? ' open' : ''}><summary><span class="cp-ico" aria-hidden="true">${tm.icono || '📁'}</span><span class="cp-txt"><b>${U.esc(tm.nombre)}</b><small>${l.length} ${l.length === 1 ? 'texto' : 'textos'}${hechos ? ` · ${hechos} ${hechos === 1 ? 'hecho' : 'hechos'}` : ''}</small></span><span class="cp-flecha" aria-hidden="true"></span></summary>
+      <div class="cp-lista">${lista.map(t => `<a class="cp-texto" href="#/practica/texto/${t.id}"><span class="cp-t">${U.esc(t.titulo)}</span><span class="cp-m">${LONG[t.longitud] || ''} · ${palabras(t)} palabras${m[t.id] ? ` <span class="hecho">✓ ${m[t.id]} ppm</span>` : ''}</span></a>`).join('')}
+      <a class="cp-azar" href="#/practica/azar/${tm.id}">🎲 Uno al azar de ${U.esc(tm.nombre)}</a></div></details>`;
+  }
   function vistaTextos(main) {
-    if (filtroTemas === null) filtroTemas = A.get('gustos', []).filter(id => D.textos[id]);
-    main.innerHTML = `<section class="band oscuro"><div class="wrap">${cabecera('textos')}
-      <div class="controles"><span class="lbl">Temas:</span><div class="chips" id="pTemas">${VU().chipsTemas(filtroTemas)}</div></div>
-      <div class="controles"><span class="lbl">Longitud:</span><div class="chips" id="pLong">${[['', 'Todas'], ['corto', 'Cortos'], ['medio', 'Medios'], ['largo', 'Largos']].map(([k, l]) => `<button class="chip" data-l="${k}" aria-pressed="${filtroLong === k}">${l}</button>`).join('')}</div>
-      <span class="sep"></span><button class="btn" id="pAzar">Uno al azar</button></div>
-      <div class="lista-textos" id="pLista"></div></div></section>`;
+    const m = marcas(), g = gustos();
+    const conTextos = D.temas.filter(t => (D.textos[t.id] || []).length);
+    const tuyos = g.length ? conTextos.filter(t => g.includes(t.id)) : conTextos;
+    const otros = g.length ? conTextos.filter(t => !g.includes(t.id)) : [];
+    const nombres = tuyos.slice(0, 3).map(t => t.icono + ' ' + U.esc(t.nombre)).join(', ') + (tuyos.length > 3 ? ` y ${tuyos.length - 3} más` : '');
+    const otrosAbierto = otros.some(t => t.id === abierta);
+    main.innerHTML = `<section class="band oscuro"><div class="wrap pr-wrap">${cabecera('textos')}
+      <div class="pr-azar"><a class="btn pr-azar-btn" href="#/practica/azar">🎲 Texto al azar</a><p class="mute">${g.length ? `De tus temas: ${nombres}.` : 'De todos los temas.'} <a href="#/perfil">Cambiar mis temas en Perfil</a></p></div>
+      <h2 class="bloque-tit">${g.length ? 'Tus temas' : 'Todos los temas'}</h2>
+      <div class="carpetas">${tuyos.map(t => carpeta(t, m)).join('')}</div>
+      ${otros.length ? `<details class="pr-otros"${otrosAbierto ? ' open' : ''}><summary>Otros temas <span class="mute">(${otros.length})</span></summary><div class="carpetas">${otros.map(t => carpeta(t, m)).join('')}</div></details>` : ''}
+      </div></section>`;
     enlazarPestanas(main);
-    const pintar = () => {
-      const m = marcas();
-      const l = MECA.gen.textos(filtroTemas, filtroLong);
-      U.$('#pLista', main).innerHTML = l.length ? l.map(t => {
-        const tm = D.temas.find(x => x.id === t.tema) || {};
-        return `<a class="ltexto" href="#/practica/texto/${t.id}"><b>${U.esc(t.titulo)}</b><small>${tm.icono || ''} ${U.esc(tm.nombre || '')} · ${LONG[t.longitud] || ''} · ${U.limpiarTexto(t.texto).split(' ').length} palabras</small>${m[t.id] ? `<span class="hecho">✓ Mejor marca: ${m[t.id]} ppm</span>` : ''}</a>`;
-      }).join('') : '<p class="mute">No hay textos con este filtro.</p>';
-    };
-    main.querySelectorAll('#pTemas .chip').forEach(b => b.onclick = () => {
-      const id = b.dataset.tema;
-      if (id === '*') filtroTemas = []; else filtroTemas = filtroTemas.includes(id) ? filtroTemas.filter(x => x !== id) : [...filtroTemas, id];
-      main.querySelectorAll('#pTemas .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.tema === '*' ? filtroTemas.length === 0 : filtroTemas.includes(c.dataset.tema)));
-      pintar();
-    });
-    main.querySelectorAll('#pLong .chip').forEach(b => b.onclick = () => { filtroLong = b.dataset.l; main.querySelectorAll('#pLong .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); pintar(); });
-    U.$('#pAzar', main).onclick = () => { const t = MECA.gen.elegirTexto(filtroTemas, filtroLong, recientes()); if (t) location.hash = '#/practica/texto/' + t.id; };
-    pintar();
+    /* Solo una carpeta abierta a la vez: menos scroll */
+    main.querySelectorAll('details.carpeta').forEach(d => d.addEventListener('toggle', () => {
+      if (!d.open) { if (abierta === d.dataset.tema) abierta = null; return; }
+      abierta = d.dataset.tema;
+      main.querySelectorAll('details.carpeta[open]').forEach(o => { if (o !== d) o.open = false; });
+      const r = d.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * 0.6) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
   }
   const recientes = () => A.sesiones().slice(-30).map(s => s.textoId).filter(Boolean);
+  /* #/practica/azar (de tus temas) o #/practica/azar/<tema> */
+  function azar(tema) {
+    const temas = tema && D.textos[tema] ? [tema] : gustos();
+    const t = MECA.gen.elegirTexto(temas, '', recientes());
+    location.replace(t ? '#/practica/texto/' + t.id + (tema ? '' : '/azar') : '#/practica');
+  }
 
-  function vistaTexto(main, id) {
+  function vistaTexto(main, id, deAzar) {
     const t = Object.values(D.textos).flat().find(x => x.id === id);
     if (!t) { location.replace('#/practica'); return; }
+    if (!deAzar) abierta = t.tema;
     const tm = D.temas.find(x => x.id === t.tema) || {};
-    main.innerHTML = `<section class="band stage pegado"><div class="wrap"><p><a href="#/practica" class="mute">← Todos los textos</a></p><div id="pSes"></div></div></section>`;
+    main.innerHTML = `<section class="band stage pegado"><div class="wrap"><p><a href="#/practica" class="mute">← ${deAzar ? 'Práctica' : U.esc((tm.icono || '') + ' ' + (tm.nombre || 'Práctica'))}</a></p><div id="pSes"></div></div></section>`;
     return sesionTexto(U.$('#pSes', main), {
       texto: t.texto, titulo: t.titulo, sub: `${tm.icono || ''} ${U.esc(tm.nombre || '')} · ${LONG[t.longitud] || ''}`,
       meta: { seccion: 'practica', modo: 'texto', tema: t.tema, textoId: t.id, titulo: t.titulo, longitud: t.longitud },
       volver: '#/practica',
-      siguiente: () => { const n = MECA.gen.elegirTexto(filtroTemas && filtroTemas.length ? filtroTemas : [t.tema], '', recientes().concat(t.id)); location.hash = '#/practica/texto/' + n.id; }
+      siguiente: () => { const n = MECA.gen.elegirTexto(deAzar ? gustos() : [t.tema], '', recientes().concat(t.id)); location.hash = '#/practica/texto/' + n.id + (deAzar ? '/azar' : ''); }
     });
   }
 
@@ -172,15 +196,15 @@
   function vistaMisTextos(main) {
     const partes = () => A.get('mistextos', '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
     main.innerHTML = `<section class="band oscuro"><div class="wrap">${cabecera('mistextos')}
-      <div class="grid2"><div><h3>Tus textos</h3><div class="lista-textos" id="mLista" style="grid-template-columns:1fr"></div></div>
-      <div class="f"><label for="mTa" style="color:var(--b-mute)">Pega aquí apuntes, definiciones o lo que quieras practicar. Separa cada texto con una línea en blanco.</label><textarea id="mTa" style="min-height:260px;background:var(--b-card);border-color:var(--b-line);color:var(--b-ink)"></textarea><p class="note" style="color:#a9abb2">Se guarda solo, en tu perfil. Practicar con tus apuntes es una forma de repasar mientras ganas velocidad.</p></div></div>
-      <div id="mBib" style="margin-top:20px"></div></div></section><section class="band stage pegado" id="mSesWrap" hidden><div class="wrap" id="mSes"></div></section>`;
+      <div class="grid2 mt-grid"><div><h3>Tus textos</h3><div class="cp-lista mt-lista" id="mLista"></div></div>
+      <div class="f"><label for="mTa" style="color:var(--b-mute)">Pega aquí apuntes, definiciones o lo que quieras practicar. Separa cada texto con una línea en blanco.</label><textarea id="mTa" style="min-height:170px;background:var(--b-card);border-color:var(--b-line);color:var(--b-ink)"></textarea><p class="note" style="color:var(--b-mute)">Se guarda solo, en tu perfil. Practicar con tus apuntes es una forma de repasar mientras ganas velocidad.</p></div></div>
+      <details class="pr-otros mt-bib"${MECA.biblio.lista().length ? ' open' : ''}><summary>Añadir muchos textos de golpe <span class="mute">(biblioteca personal)</span></summary><div id="mBib"></div></details></div></section><section class="band stage pegado" id="mSesWrap" hidden><div class="wrap" id="mSes"></div></section>`;
     enlazarPestanas(main);
     const ta = U.$('#mTa', main); ta.value = A.get('mistextos', '');
     let quitar = null;
     const pintar = () => {
       const p = partes();
-      U.$('#mLista', main).innerHTML = p.length ? p.map((t, i) => `<button class="ltexto" data-i="${i}"><b>${U.esc(t.slice(0, 60))}${t.length > 60 ? '…' : ''}</b><small>${t.split(/\s+/).length} palabras</small></button>`).join('') : '<p class="mute">Aún no has añadido textos. Escribe o pega uno en el cuadro.</p>';
+      U.$('#mLista', main).innerHTML = p.length ? p.map((t, i) => `<button class="cp-texto" data-i="${i}"><span class="cp-t">${U.esc(t.slice(0, 60))}${t.length > 60 ? '…' : ''}</span><span class="cp-m">${t.split(/\s+/).length} palabras</span></button>`).join('') : '<p class="mute">Aún no has añadido textos. Escribe o pega uno en el cuadro.</p>';
       main.querySelectorAll('#mLista [data-i]').forEach(b => b.onclick = () => abrir(+b.dataset.i));
     };
     const abrir = i => {
@@ -203,7 +227,8 @@
   MECA.vistas.practica = {
     titulo: 'Práctica',
     render(main, p) {
-      if (p[0] === 'texto') return vistaTexto(main, p[1]);
+      if (p[0] === 'texto') return vistaTexto(main, p[1], p[2] === 'azar');
+      if (p[0] === 'azar') return azar(p[1]);
       /* M08: práctica con las palabras del último intento (cada una 3 veces) */
       if (p[0] === 'intento' && MECA.palabrasIntento && MECA.palabrasIntento.length) {
         const w = [...new Set(MECA.palabrasIntento)], texto = U.barajar(w.concat(w, w)).join(' ');

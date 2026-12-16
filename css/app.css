@@ -427,8 +427,6 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 #navLinks .apr-link{color:var(--acc);font-weight:600}
 #navLinks .apr-link:hover{color:var(--acc)}
 #navLinks>li>button.apr-mas{padding:0 10px 0 2px}
-.apr-badge{display:none;font-size:11px;font-weight:700;line-height:1;background:var(--acc-f);color:#fff;border-radius:10px;padding:4px 8px;margin-left:2px;white-space:nowrap}
-.novato .apr-badge{display:inline-block}
 .nav-fila{display:none}
 .apr-movil,.jg-movil{display:none}
 @media(max-width:860px){
@@ -438,7 +436,7 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
   .jg-movil{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--b-line3);color:var(--b-ink);font-weight:600;text-decoration:none;font-size:15px}
   .nav.abierto .apr-movil,.nav.abierto .jg-movil{visibility:hidden}
 }
-@media(max-width:420px){.nav-fila{gap:8px}.apr-movil,.jg-movil{padding:0 10px;font-size:14px}.apr-movil .apr-badge{display:none}}
+@media(max-width:420px){.nav-fila{gap:8px}.apr-movil,.jg-movil{padding:0 10px;font-size:14px}}
 .consejo-apr{display:flex;gap:14px;align-items:flex-start;background:color-mix(in srgb,var(--acc) 10%,var(--b-card));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);color:var(--b-ink);border-radius:16px;padding:12px 16px;margin-bottom:18px}
 .consejo-apr .pulpo{width:64px;height:auto;flex:none}
 .consejo-apr p{margin:4px 0 10px;font-size:15px}
@@ -678,5 +676,53 @@ body.pa-arrastrando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .obj-reto .reto h3{margin-bottom:4px}
 /* Menú con 11 pestañas: más apretado para que quepa en una fila en PC */
 @media(min-width:861px){#navLinks{gap:0}#navLinks>li>a,#navLinks>li>button{padding:0 8px;font-size:14px}#navLinks>li>button.apr-mas{padding:0 8px 0 0}}
-@media(min-width:861px) and (max-width:1400px){#navLinks .apr-badge{display:none}}
 @media(min-width:861px) and (max-width:1279px){#navLinks>li>a,#navLinks>li>button{padding:0 6px;font-size:13px}#navLinks>li>a>span[aria-hidden]{display:none}}
+
+/* ===== 16/12/2026: Práctica en carpetas por tema (js/vistas/practica.js) =====
+   Para volver atrás: borra este bloque. */
+.pr-hd{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.pr-hd .pulpo{width:76px;height:auto;flex:none}
+.pr-hd h1{margin:0 0 2px}
+.pr-hd p{margin:0}
+.pr-tabs{margin-bottom:14px}
+.pr-tabs button{padding:0 12px}
+.pr-azar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:var(--b-card);border:1px solid var(--b-line)}
+.pr-azar .btn{font-size:17px;min-height:50px;padding:0 24px}
+.pr-azar p{margin:0;font-size:14px;flex:1 1 260px}
+.pr-azar p a{color:var(--acc);font-weight:600;white-space:nowrap}
+.pr-wrap .bloque-tit{margin:18px 0 10px;font-size:18px}
+.carpetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));grid-auto-flow:row dense;gap:10px}
+.carpeta{border-radius:14px;background:var(--b-card);border:1px solid var(--b-line);color:var(--b-ink)}
+.carpeta[open]{grid-column:1/-1;border-color:var(--acc)}
+.carpeta>summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;min-height:64px;border-radius:14px}
+.carpeta>summary::-webkit-details-marker{display:none}
+.carpeta>summary:hover{background:var(--b-card2)}
+.carpeta>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cp-ico{position:relative;flex:none;width:44px;height:36px;border-radius:4px 10px 10px 10px;background:color-mix(in srgb,var(--acc) 16%,transparent);display:grid;place-items:center;font-size:20px;margin-top:4px}
+.cp-ico::before{content:"";position:absolute;left:0;top:-6px;width:20px;height:8px;border-radius:5px 5px 0 0;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.cp-txt{display:flex;flex-direction:column;flex:1;line-height:1.25}
+.cp-txt b{font-size:16px}
+.cp-txt small{color:var(--b-mute);font-size:13px}
+.cp-flecha{width:10px;height:10px;border-right:2px solid var(--b-mute);border-bottom:2px solid var(--b-mute);transform:rotate(-45deg);transition:transform .2s;flex:none;margin-right:4px}
+.carpeta[open] .cp-flecha{transform:rotate(45deg)}
+.cp-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px;padding:4px 12px 14px}
+.cp-texto{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--b-ink);border:1px solid var(--b-line)}
+.cp-texto:hover{border-color:var(--acc);background:var(--b-card2)}
+.cp-t{font-weight:600;font-size:15px}
+.cp-m{font-size:13px;color:var(--b-mute)}
+.cp-m .hecho{color:var(--good);font-weight:600;margin-left:4px}
+.cp-azar{display:flex;align-items:center;padding:10px 12px;border-radius:10px;border:1px dashed var(--b-line3);color:var(--acc);font-weight:600;text-decoration:none}
+.cp-azar:hover{border-color:var(--acc)}
+.pr-otros{margin-top:16px}
+.pr-que{margin:-6px 0 14px;font-size:14px}
+.mt-grid h3{margin:0 0 8px}
+.mt-lista{padding:0;grid-template-columns:1fr}
+button.cp-texto{background:var(--b-card);text-align:left;cursor:pointer;font:inherit}
+.mt-bib>summary{font-size:16px}
+.wrap:has(.pr-tabs) .controles .sep{display:none}
+.pr-otros>summary{cursor:pointer;font-weight:700;font-size:18px;padding:8px 0;color:var(--b-ink);list-style:none;display:flex;align-items:center;gap:10px}
+.pr-otros>summary::-webkit-details-marker{display:none}
+.pr-otros>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--b-mute);border-bottom:2px solid var(--b-mute);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+.pr-otros[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.pr-otros>.carpetas{margin-top:8px}
+@media(max-width:600px){.pr-hd .pulpo{width:56px}.pr-hd p{font-size:14px}.pr-tabs{gap:0 2px}.pr-tabs button{flex:none;white-space:nowrap;min-height:40px;padding:0 8px;font-size:14px}.cp-lista{gap:4px;padding:2px 8px 10px}.cp-texto{padding:8px 10px}.cp-t{font-size:14px}.cp-m{font-size:12px}.pr-azar .btn{width:100%;justify-content:center}.carpeta>summary{min-height:56px;padding:10px 12px}}

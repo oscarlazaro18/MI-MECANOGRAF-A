@@ -29,7 +29,7 @@ const ir = async (h, sel) => { await page.evaluate(h => { location.hash = '#/x';
 
 await prueba('P1', 'Menú en el orden nuevo, con «Entrenador personal» y «Crea historias»', async () => {
   await preparar(); await ir('#/inicio', '.inicio');
-  const t = await page.$$eval('#navLinks > li > a', as => as.map(a => a.textContent.replace('Empieza aquí', '').trim()));
+  const t = await page.$$eval('#navLinks > li > a', as => as.map(a => a.textContent.trim()));
   const esperado = ['Inicio', 'Objetivos', '🐙 Aprender', '🎮 Minijuegos', 'Entrenador personal', 'Práctica', 'Crea historias', 'Examen', 'Fallos', 'Evolución', 'Perfil y ajustes'];
   ok(JSON.stringify(t) === JSON.stringify(esperado), JSON.stringify(t));
   const filas = await page.$$eval('#navLinks > li', ls => new Set(ls.map(l => Math.round(l.getBoundingClientRect().top))).size);

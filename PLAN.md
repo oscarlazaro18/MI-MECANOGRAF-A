@@ -674,3 +674,15 @@ Lo que pidió Oscar tras usar la web un rato (sin tocar la lista de ideas). Prue
 | Barritas de energía, limpieza y alegría del pulpo apagadas de serie (también en perfiles antiguos). Se activan en Perfil y ajustes › «Barritas de energía, limpieza y alegría bajo el pulpo» | ajuste `pulpoBarras` en `js/almacen.js`, `js/avatar.js`, `js/vistas/perfil.js` | Poner `pulpoBarras: true` de serie |
 | Pulpo de Inicio más grande (170 px en PC, 120 px en móvil; antes 92 px) | bloque «16/12/2026» al final de `css/app.css` | Borrar ese bloque |
 | Dos espacios tras un punto (o ? ! …) no cuentan como fallo ni como pulsación; el cursor no se mueve. Un tercer espacio, o dos espacios sin punto, sí son fallo | `teclear()` en `js/motor.js` (comentario «Dos espacios tras un punto») | Borrar ese `if` |
+
+## 23. Práctica en carpetas por tema, sin «Empieza aquí» y aviso de Aprender más a menudo · 16/12/2026
+
+Lo que pidió Oscar el 16/12 por la noche. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/practica.mjs` (12/12, puerto 8779). Capturas en `capturas/16-12-practica-carpetas/`.
+
+| Cambio | Dónde | Cómo quitarlo |
+|---|---|---|
+| Fuera la etiqueta «Empieza aquí» junto a «Aprender» (PC y móvil), con su CSS | `index.html` (2 `<span class="apr-badge">`), `css/app.css` | Volver a poner los `<span>` y las reglas `.apr-badge` (ver historial de git) |
+| El aviso «Un consejo de Octavio» sale el 75 % de las veces (al azar) al entrar en Práctica o Crea historias sin haber terminado Iniciación (antes: una vez cada 3 días). Moverse dentro de la misma sección no vuelve a tirar el dado. Ya no hay botón «No volver a mostrar». Examen y el resto de pestañas no cambian. Sigue siendo solo para quien empezó de cero | `PROBABILIDAD` y `tras()` en `js/consejo-aprender.js` | Cambiar `PROBABILIDAD` (0 = nunca) o recuperar la versión anterior del archivo |
+| Práctica rehecha: arriba el botón grande «🎲 Texto al azar» (de tus temas) y debajo los textos en **carpetas por tema** que se despliegan (una abierta a la vez; se recuerda al volver). «Tus temas» primero y el resto dentro de «Otros temas». Cada carpeta trae «Uno al azar» de ese tema. Rutas nuevas `#/practica/azar` y `#/practica/azar/<tema>` | `vistaTextos()`, `carpeta()`, `azar()` y `vistaTexto()` en `js/vistas/practica.js`; bloque «Práctica en carpetas» al final de `css/app.css` | Recuperar `js/vistas/practica.js` de antes (commit 2aded6a) y borrar el bloque CSS |
+| Los temas ya no se eligen en Práctica (ni filtro de longitud): solo en Perfil y ajustes › Tus temas. Examen sigue con su selector | `js/vistas/practica.js` | Igual que arriba |
+| Cabecera común en las 5 pestañas (Textos, Ejercicios rápidos, Mis textos, Libros, Citas) con pulpo, iconos y una frase que explica cada una. En Mis textos, la lista usa el mismo estilo y «Añadir muchos textos de golpe» queda plegado (se abre solo si ya tienes textos ahí) | `cabecera()` y `QUE` en `js/vistas/practica.js` | Quitar `QUE` y volver a la cabecera anterior |
