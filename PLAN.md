@@ -658,3 +658,19 @@ Lo pidió Oscar: el bocadillo no terminaba de funcionar y la rueda del objetivo 
 - Pruebas: `NODE_PATH=$(npm root -g) node pruebas/guia.mjs` (10/10, puerto 8776; G8–G10 nuevas).
 
 **Cómo quitarlo:** `git revert` del commit de este apartado. Solo la rueda: en `js/vistas/inicio.js` quita `${MECA.metas ? MECA.metas.tarjetaHoy(…)…}` de la rama `guia`. Solo el letrero grande: vuelve `bocadillo()` y `htmlReto()` de `js/guia.js` a la versión del commit 6b86055.
+
+## 22. Pestañas reordenadas, Objetivos aparte y pulpo más grande · 16/12/2026
+
+Lo que pidió Oscar tras usar la web un rato (sin tocar la lista de ideas). Pruebas: `NODE_PATH=$(npm root -g) node pruebas/pestanas.mjs` (9/9, puerto 8778). Capturas en `capturas/16-12-pestanas/`.
+
+| Cambio | Dónde | Cómo quitarlo |
+|---|---|---|
+| «Historias» se llama «Crea historias» (la ruta sigue siendo `#/historias`) | `index.html`, `js/vistas/historias.js`, `js/app.js`, accesos de `js/vistas/inicio.js` | Volver a escribir «Historias» en esos sitios |
+| Orden del menú: Inicio, Objetivos, Aprender, Minijuegos, Entrenador personal, Práctica, Crea historias, Examen, Fallos, Evolución, Perfil y ajustes. Los accesos de Inicio siguen el mismo orden | `<ul id="navLinks">` de `index.html`; `ACCESOS` en `js/vistas/inicio.js` | Reordenar los `<li>` |
+| Menú más apretado en PC para que quepan 11 pestañas en una fila (de 1024 px en adelante; la etiqueta «Empieza aquí» se oculta por debajo de 1400 px y los iconos por debajo de 1280 px) | bloque «Menú con 11 pestañas» al final de `css/app.css` | Borrar esas 3 líneas |
+| Pestaña nueva **Objetivos** (`#/objetivos`): reto del día, semana y mes, objetivos con fecha libre, objetivo diario y plan con fecha. Evolución queda con Resumen, Uso y Gráficas. Los enlaces viejos `#/evolucion/objetivos` y `/objetivo` redirigen | `MECA.vistas.objetivos` al final de `js/vistas/evolucion.js`; enlaces en `js/metas.js` | Quitar la vista y el `<li>`, y devolver `['objetivos', 'Objetivos']` a `PESTANAS` |
+| «Entrenar hoy» pasa a «Entrenador personal», con pestaña propia tras Minijuegos | `js/vistas/entrenar.js`, `index.html` | Cambiar el nombre y quitar el `<li>` |
+| Inicio sin el bloque de objetivos (semana, mes) ni el reto del día, que están ahora en Objetivos. Se quedan arriba el pulpo, el bocadillo y la rueda de hoy, y abajo los accesos | `js/vistas/inicio.js` | Volver a poner `<div class="ini-medio">` con `MECA.metas.tarjeta(...)` y `MECA.retos.panel()` |
+| Barritas de energía, limpieza y alegría del pulpo apagadas de serie (también en perfiles antiguos). Se activan en Perfil y ajustes › «Barritas de energía, limpieza y alegría bajo el pulpo» | ajuste `pulpoBarras` en `js/almacen.js`, `js/avatar.js`, `js/vistas/perfil.js` | Poner `pulpoBarras: true` de serie |
+| Pulpo de Inicio más grande (170 px en PC, 120 px en móvil; antes 92 px) | bloque «16/12/2026» al final de `css/app.css` | Borrar ese bloque |
+| Dos espacios tras un punto (o ? ! …) no cuentan como fallo ni como pulsación; el cursor no se mueve. Un tercer espacio, o dos espacios sin punto, sí son fallo | `teclear()` en `js/motor.js` (comentario «Dos espacios tras un punto») | Borrar ese `if` |

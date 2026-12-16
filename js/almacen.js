@@ -32,6 +32,8 @@
     avisoAprender: null,
     /* Octavio con vida (js/mascota.js) y consejos de Octavio en Inicio (js/guia.js) */
     mascotaVida: true, guia: true,
+    /* barritas de energía, limpieza y alegría bajo el pulpo de Inicio: apagadas de serie (16/12/2026) */
+    pulpoBarras: false,
     /* sonidos opcionales (js/sonido.js): volumen 0-100, grupos y estilo del clic */
     sVol: 40, sTeclas: true, sJuegos: true, sPulpo: true, sTipo: 'suave'
   };

@@ -55,6 +55,7 @@
           </div>
           <div class="f">
             <label class="sw"><input type="checkbox" id="sVida"${S.mascotaVida !== false ? ' checked' : ''}> Pulpo con vida (se alegra, se entristece, se ensucia si no vienes…)</label>
+            <label class="sw"><input type="checkbox" id="sBarras"${S.pulpoBarras ? ' checked' : ''}> Barritas de energía, limpieza y alegría bajo el pulpo</label>
             <label class="sw"><input type="checkbox" id="sGuia"${S.guia !== false ? ' checked' : ''}> Consejos de Octavio en Inicio (qué hacer para mejorar)</label>
           </div>
           <div class="f">
@@ -95,6 +96,7 @@
       $('#sFallo').onchange = e => { const S = A.ajustes(); S.modoFallo = e.target.value; S.stop = e.target.value === 'parar'; A.guardarAjustes(S); U.aviso('Guardado'); }; $('#sManos').value = S.manos || 'auto';
       if (MECA.avatar) { MECA.avatar.armario($('#armario')); if (params[0] === 'pulpo') setTimeout(() => $('#tuPulpo').scrollIntoView({ block: 'start' }), 30); }
       $('#sVida').onchange = e => guardar('mascotaVida', e.target.checked);
+      $('#sBarras').onchange = e => guardar('pulpoBarras', e.target.checked);
       $('#sGuia').onchange = e => guardar('guia', e.target.checked);
       $('#sManos').onchange = e => guardar('manos', e.target.value);
       $('#sManosKb').onchange = e => guardar('manosKb', e.target.checked);

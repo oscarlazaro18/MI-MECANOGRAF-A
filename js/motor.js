@@ -178,6 +178,11 @@
       }
       grabar('k', ch, ch !== exp);
       op.teclado && op.teclado.pulsar(ch);
+      /* Dos espacios tras un punto (costumbre de máquina de escribir): el espacio de más no cuenta como
+         fallo ni como pulsación, y no mueve el cursor. Solo uno de más, tras . ! ? (16/12/2026) */
+      if (ch === ' ' && exp !== ' ' && T.pos >= 2 && T.text[T.pos - 1] === ' ' && T.ok[T.pos - 1] && /[.!?…]/.test(T.text[T.pos - 2]) && T.espExtra !== T.pos) {
+        T.espExtra = T.pos; MECA.sonido.tecla(false); return;
+      }
       /* segundo error seguido: no avanza ni cuenta otro error, hasta pulsar la tecla correcta */
       if (ch !== exp && FALLO === 'segundo' && T.pos > 0 && T.ok[T.pos - 1] === false) {
         MECA.sonido.tecla(true); fantasma(ch); return;

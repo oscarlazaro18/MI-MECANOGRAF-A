@@ -173,7 +173,7 @@
     return `<div class="mi-pulpo">${dib}<div class="mp-info"><b class="mp-nombre">${U.esc(nombre)}</b>
       <span class="mp-nivel">Nivel ${nv.n}${nv.titulo ? ' · ' + U.esc(nv.titulo) : ''}</span>
       <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(nv.pct * 100)}" aria-label="Experiencia hacia el siguiente nivel"><i style="width:${(nv.pct * 100).toFixed(1)}%"></i></div>
-      <small class="mute">${U.num(nv.xp, 0)} XP · faltan ${U.num(nv.falta, 0)} para el nivel ${nv.n + 1}</small>${lineaRacha(estado().h)}${M && M.activa() ? M.necesidadesHtml(est) : ''}</div></div>`;
+      <small class="mute">${U.num(nv.xp, 0)} XP · faltan ${U.num(nv.falta, 0)} para el nivel ${nv.n + 1}</small>${lineaRacha(estado().h)}${M && M.activa() && A.ajustes().pulpoBarras ? M.necesidadesHtml(est) : ''}</div></div>`;
   }
 
   /* Sección «Tu pulpo» del perfil: vista previa, experiencia y armario */

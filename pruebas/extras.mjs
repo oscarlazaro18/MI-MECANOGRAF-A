@@ -92,8 +92,10 @@ async function arrastra(p, sel, dx, dy) {
 }
 await prueba('PA1', 'Pulpo de Inicio: se arrastra (copia flotante, el original invisible en su hueco) y al soltarlo por encima baja en paracaídas con ojos felices', async () => {
   await aInicio();
-  const b = await arrastra(page, '.inicio .m-toque svg.pulpo', 200, -60);
-  const c = await copia(page); ok(c && Math.abs(c.x - b.x - 200) < 2 && Math.abs(c.y - b.y + 60) < 2, 'no sigue al ratón: ' + JSON.stringify([b, c]));
+  const b = await arrastra(page, '.inicio .m-toque svg.pulpo', 200, -140); /* por encima de su sitio más de 0,6 × su alto */
+  const c = await copia(page); /* margen: al pasar el ratón el pulpo crece un 4 % (:hover), y desde el 16/12 el de Inicio es más grande */
+  const tol = 2 + b.width * 0.03;
+  ok(c && Math.abs(c.x - b.x - 200) < tol && Math.abs(c.y - b.y + 140) < tol, 'no sigue al ratón: ' + JSON.stringify([b, c]));
   ok(await page.evaluate(() => document.querySelector('.inicio .m-toque svg.pulpo').classList.contains('pa-ausente')), 'el original sigue visible');
   await page.mouse.up(); await page.waitForTimeout(150);
   const r = await copia(page); ok(r && r.para && r.ojos && (await enVuelo(page)) === 'paraca', 'sin paracaídas: ' + JSON.stringify(r));

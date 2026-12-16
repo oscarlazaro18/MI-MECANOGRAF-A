@@ -4,7 +4,7 @@
   let limpiar = null;
 
   const PROXIMAMENTE = {
-    iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado', historias: 'Historias'
+    iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado', historias: 'Crea historias'
   };
 
   /* B04: versión del acento que da al menos 4,5:1 con texto blanco (#f0532d → #c43c18 aprox.) */

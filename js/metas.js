@@ -120,7 +120,7 @@
     return `<div class="mt-tarjeta hoy-obj${d.hecho >= d.min ? ' logrado' : ''}">
       <div class="hoy-anillo">${anillo(d.pct)}<span>${Math.round(d.pct * 100)}%</span></div>
       <div><div class="mt-cab"><b>Hoy</b><span class="mt-nivel">${h} de ${d.min} min</span></div>
-      ${barra(d.pct)}<p class="mute peq-txt">${txt} <span class="hoy-origen">Objetivo diario: ${origen}. <a href="#/evolucion/objetivos">Cambiar</a></span></p></div></div>`;
+      ${barra(d.pct)}<p class="mute peq-txt">${txt} <span class="hoy-origen">Objetivo diario: ${origen}. <a href="#/objetivos">Cambiar</a></span></p></div></div>`;
   }
   /* Selector del objetivo diario (Evolución › Objetivos y Perfil y ajustes) */
   function selectorDiario(cont, alCambiar) {
@@ -154,14 +154,14 @@
   const barra = (pct, clase = '') => `<span class="mt-barra ${clase}"><i style="width:${Math.round(Math.min(1, pct) * 100)}%"></i></span>`;
   function tarjeta(tipo, ses) {
     const m = leer(), M = m[tipo], T = TIPOS[tipo];
-    if (!M) return `<div class="mt-tarjeta vacia"><b>${T.nombre}</b><p class="mute">Aún no lo has elegido.</p><a class="btn peq" href="#/evolucion/objetivos">Elegir</a></div>`;
+    if (!M) return `<div class="mt-tarjeta vacia"><b>${T.nombre}</b><p class="mute">Aún no lo has elegido.</p><a class="btn peq" href="#/objetivos">Elegir</a></div>`;
     const p = progreso(M, ses);
     const estado = M.logrado ? '<span class="mt-ok">¡Conseguido! 🎉</span>' : p.terminado ? '<span class="mt-fin">Se acabó el plazo</span>' : `<span class="mute">${p.quedan === 1 ? 'Último día' : 'Quedan ' + p.quedan + ' días'}</span>`;
     return `<div class="mt-tarjeta${M.logrado ? ' logrado' : ''}">
       <div class="mt-cab"><b>${T.nombre}</b><span class="mt-nivel">${NOMBRE_NIVEL[M.nivel] || ''}</span></div>
       <div class="mt-linea"><span>🚀 Llegar a <b>${M.ppm}</b> palabras por minuto</span>${barra(p.pPpm)}<small class="mute">Tu mejor velocidad en este periodo: ${p.mejor || '–'}</small></div>
       <div class="mt-linea"><span>⏱️ Practicar <b>${M.minutos} min</b></span>${barra(p.pMin)}<small class="mute">Llevas ${Math.floor(p.minutos)} min</small></div>
-      <div class="mt-pie">${estado}${(M.logrado || p.terminado) ? ' <a class="btn peq" href="#/evolucion/objetivos">Elegir otro</a>' : ''}</div></div>`;
+      <div class="mt-pie">${estado}${(M.logrado || p.terminado) ? ' <a class="btn peq" href="#/objetivos">Elegir otro</a>' : ''}</div></div>`;
   }
 
   /* Selector de objetivos: tarjetas fácil / medio / difícil / personalizado para semana y mes */
@@ -233,7 +233,7 @@
       <div class="mt-cab"><b>${U.esc(M.nombre)}</b><span class="mt-nivel">Personalizado</span></div>
       ${M.ppm ? `<div class="mt-linea"><span>🚀 Llegar a <b>${M.ppm}</b> palabras por minuto</span>${barra(p.pPpm)}<small class="mute">Tu mejor velocidad desde el ${U.fechaLarga(M.inicio)}: ${p.mejor || '–'}</small></div>` : ''}
       ${M.minutos ? `<div class="mt-linea"><span>⏱️ Practicar <b>${M.minutos} min</b></span>${barra(p.pMin)}<small class="mute">Llevas ${Math.floor(p.minutos)} min</small></div>` : ''}
-      <div class="mt-pie">${estado} ${sinAcciones ? '<a class="btn peq alt" href="#/evolucion/objetivos">Ver</a>' : `<span class="mt-acc"><button type="button" class="btn peq alt" data-lib-ed="${M.id}">Editar</button><button type="button" class="btn peq alt" data-lib-bo="${M.id}">Borrar</button></span>`}</div></div>`;
+      <div class="mt-pie">${estado} ${sinAcciones ? '<a class="btn peq alt" href="#/objetivos">Ver</a>' : `<span class="mt-acc"><button type="button" class="btn peq alt" data-lib-ed="${M.id}">Editar</button><button type="button" class="btn peq alt" data-lib-bo="${M.id}">Borrar</button></span>`}</div></div>`;
   }
   /* Panel de Evolución › Objetivos: lista, crear, editar y borrar */
   function panelLibres(cont) {

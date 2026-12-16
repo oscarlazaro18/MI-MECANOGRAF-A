@@ -1,4 +1,5 @@
-/* Evolución: gráficas de progreso y objetivos (meta con fecha, plan, semáforo y proyección). */
+/* Evolución (resumen, uso y gráficas) y, desde el 16/12/2026, la pestaña aparte Objetivos (#/objetivos):
+   objetivos de semana y mes, objetivos con fecha libre, objetivo diario, reto del día y plan con fecha. */
 (function () {
   const U = MECA.util, A = MECA.alm, O = () => MECA.objetivos, G = () => MECA.graficas, E = () => MECA.estad;
   const SEM = { delante: 'Por delante', ruta: 'En ruta', detras: 'Por detrás' };
@@ -109,7 +110,7 @@
     U.confirmarDoble(U.$('#oBorrar', cont), () => { O().borrar(); MECA.refrescarCabecera(); panelObjetivo(cont); });
   }
 
-  const PESTANAS = [['', 'Resumen'], ['objetivos', 'Objetivos'], ['uso', 'Uso'], ['graficas', 'Gráficas y datos']];
+  const PESTANAS = [['', 'Resumen'], ['uso', 'Uso'], ['graficas', 'Gráficas y datos']];
   const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   const SECC_USO = Object.assign({ juegos: 'Minijuegos' }, SECC);
   const horas = s => s < 60 ? Math.round(s) + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : `${Math.floor(s / 3600)} h ${U.pad(Math.round(s % 3600 / 60))} min`;
@@ -142,15 +143,14 @@
         <div><span>🎮</span><b>${partidas}</b><small>partidas</small></div>
         ${finales ? `<div><span>📖</span><b>${finales}</b><small>finales de historias</small></div>` : ''}
       </div>
-      ${MECA.metas ? `<div class="mt-par">${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}${MECA.metas.libresActivos ? MECA.metas.libresActivos().map(M => MECA.metas.tarjetaLibre(M, ses, true)).join('') : ''}</div>` : ''}
-      <p class="evo-mas"><a href="#/evolucion/uso">Ver cuánto has usado la web cada día →</a> <a href="#/evolucion/graficas">Ver gráficas y datos →</a></p>`;
+      <p class="evo-mas"><a href="#/objetivos">Ver tus objetivos →</a> <a href="#/evolucion/uso">Ver cuánto has usado la web cada día →</a> <a href="#/evolucion/graficas">Ver gráficas y datos →</a></p>`;
   }
 
   /* ---------- Objetivos: semana y mes, y el plan con fecha de antes (opcional) ---------- */
   function objetivos(cont, aviso, abrirPlan) {
     const ses = A.sesiones(), m = MECA.metas.leer();
     const hay = m.semana || m.mes;
-    cont.innerHTML = `<div class="panel"><h2>Tus objetivos</h2>
+    cont.innerHTML = `${MECA.retos ? `<div class="obj-reto">${MECA.retos.panel()}</div>` : ''}<div class="panel"><h2>Semana y mes</h2>
       ${hay ? `<div class="mt-par">${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}</div><div class="acts"><button class="btn alt" id="mtCambiar">Cambiar objetivos</button></div>` : ''}
       <div id="mtSel"></div>
       <div id="mtLibres" class="mt-libres-box"></div>
@@ -280,22 +280,37 @@
     return () => ro.disconnect();
   }
 
+  /* Aviso de plan reajustado (se calcula una vez al entrar en Evolución u Objetivos) */
+  let avisoPend = '';
+  function avisoReajuste() {
+    if (avisoPend) { const a = avisoPend; avisoPend = ''; return a; }
+    const r = O().revisarReajuste(null, A.sesiones());
+    return r ? `<div class="alerta"><p><b>He reajustado tu plan con fecha.</b> Llevabas una semana por detrás, así que la curva sale ahora desde tu nivel actual hasta la meta con el tiempo que queda.</p>${r.avisos.map(a => `<p>${U.esc(a.texto)} Puedes cambiar la meta o la fecha si lo prefieres.</p>`).join('')}</div>` : '';
+  }
+
   MECA.vistas.evolucion = {
     titulo: 'Evolución',
     render(main, params) {
       let k = params[0] || '';
-      const abrirPlan = k === 'objetivo';
-      if (abrirPlan) k = 'objetivos';
+      /* los objetivos tienen pestaña propia: los enlaces antiguos (#/evolucion/objetivos y /objetivo) van allí */
+      if (k === 'objetivos' || k === 'objetivo') { location.replace('#/objetivos' + (k === 'objetivo' ? '/plan' : '')); return; }
       if (!PESTANAS.some(([x]) => x === k)) k = '';
-      let aviso = '';
-      const r = O().revisarReajuste(null, A.sesiones());
-      if (r) { aviso = `<div class="alerta"><p><b>He reajustado tu plan con fecha.</b> Llevabas una semana por detrás, así que la curva sale ahora desde tu nivel actual hasta la meta con el tiempo que queda.</p>${r.avisos.map(a => `<p>${U.esc(a.texto)} Puedes cambiar la meta o la fecha si lo prefieres.</p>`).join('')}</div>`; if (!k) k = 'objetivos'; }
+      avisoPend = avisoReajuste();
+      if (avisoPend) { location.replace('#/objetivos'); return; }
       main.innerHTML = `<section class="band"><div class="wrap">${cabecera(main, k)}<div id="evoCont"></div></div></section>`;
       const c = U.$('#evoCont', main);
-      if (k === 'objetivos') objetivos(c, aviso, abrirPlan);
-      else if (k === 'uso') uso(c);
+      if (k === 'uso') uso(c);
       else if (k === 'graficas') return graficas(c);
       else resumen(c);
+    }
+  };
+
+  MECA.vistas.objetivos = {
+    titulo: 'Objetivos',
+    render(main, params) {
+      const abrirPlan = params[0] === 'plan';
+      main.innerHTML = `<section class="band"><div class="wrap"><div class="vista-hd compacta"><div><h1>Tus objetivos</h1><p>Elige qué quieres conseguir esta semana y este mes: al lograrlo, tu pulpo gana experiencia.</p></div></div><div id="objCont"></div></div></section>`;
+      objetivos(U.$('#objCont', main), avisoReajuste(), abrirPlan);
     }
   };
 })();

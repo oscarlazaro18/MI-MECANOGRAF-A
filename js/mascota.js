@@ -6,7 +6,8 @@
      pulsarlo («¡Límpiame!») o al practicar ese día.
    - De noche (23:00-7:00) duerme con su gorro; si lo pulsas, se despierta.
    - Mimos: al pulsarlo salen corazones y dice algo.
-   - Necesidades a la vista: energía (minutos de hoy), limpieza y alegría (racha y objetivos).
+   - Necesidades: energía (minutos de hoy), limpieza y alegría (racha y objetivos). Las barritas solo se
+     ven si se activan en Perfil y ajustes (S.pulpoBarras, apagado de serie desde el 16/12/2026).
    - Regalos por racha (3, 7, 14, 30, 60 y 100 días): experiencia extra para tu pulpo.
    - El día que tu perfil cumple años, lleva gorro de fiesta.
    - Reacciona al terminar un texto (js/app.js, mostrarResultado).

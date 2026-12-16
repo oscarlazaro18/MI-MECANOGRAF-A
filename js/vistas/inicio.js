@@ -1,13 +1,15 @@
 /* Pantalla de inicio, compacta y pensada para enganchar: tu pulpo, el bocadillo de Octavio
-   («Seguimos donde lo dejamos» + un mini reto en una línea, js/guia.js) con la rueda del objetivo de hoy a la derecha, tus objetivos de la semana y del mes, el reto del día y accesos pequeños a todo. */
+   («Seguimos donde lo dejamos» + un mini reto en una línea, js/guia.js) con la rueda del objetivo de hoy a la derecha, y accesos pequeños a todo (los objetivos y el reto del día van en la pestaña Objetivos). */
 (function () {
   const U = MECA.util, A = MECA.alm;
+  /* Mismo orden que las pestañas del menú (16/12/2026) */
   const ACCESOS = [
-    ['#/entrenar', '💪', 'Entrenar hoy', 'Tu tecla más floja, en 15 min'],
+    ['#/objetivos', '🏁', 'Objetivos', 'Semana, mes y reto del día'],
     ['#/iniciacion', '🐙', 'Aprender', 'Lecciones con minijuegos'],
     ['#/juegos', '🎮', 'Minijuegos', 'Burbujas, cangrejos y más'],
-    ['#/historias', '📖', 'Historias', 'Tú decides cómo sigue'],
+    ['#/entrenar', '💪', 'Entrenador personal', 'Tu tecla más floja, en 15 min'],
     ['#/practica', '⌨️', 'Práctica', 'Textos de tus temas'],
+    ['#/historias', '📖', 'Crea historias', 'Tú decides cómo sigue'],
     ['#/examen', '⏱️', 'Examen', '¿Cuánto has mejorado?'],
     ['#/fallos', '🎯', 'Mis fallos', 'Repasa lo que se resiste'],
     ['#/evolucion', '📈', 'Evolución', 'Tu progreso y tu uso'],
@@ -20,8 +22,6 @@
       if (S.sabe === 'algo') ACCESOS[1][0] = '#/intermedio';
       const guia = MECA.guia && S.guia !== false;
       const sug = MECA.hola && MECA.hola.sugerencia ? MECA.hola.sugerencia() : { href: '#/practica', txt: 'Practicar con un texto' };
-      const m = MECA.metas ? MECA.metas.leer() : null;
-      const sinMetas = m && !MECA.metas.activa('semana') && !MECA.metas.activa('mes');
       const hoy = MECA.estad.segundosDia(U.hoy(), ses), racha = MECA.estad.racha(ses);
       const animo = !ses.length ? '¡Tu pulpo está deseando empezar!' : hoy >= 60 ? `Hoy ya llevas ${U.minutos(hoy)}. ¡Qué bien!` : racha >= 2 ? `¡${racha} días seguidos! No rompas la racha.` : '¿Unos minutos hoy? Tu pulpo te lo agradecerá.';
       main.innerHTML = `<section class="band oscuro compacta inicio"><div class="wrap">
@@ -30,10 +30,7 @@
           <div class="ini-sig"><h1>¡Hola, ${U.esc(p.nombre)}!</h1>${guia ? `<div class="ini-bur">${MECA.guia.bocadillo()}${MECA.metas ? MECA.metas.tarjetaHoy(ses).replace('mt-tarjeta hoy-obj', 'mt-tarjeta hoy-obj junto') : ''}</div>` : `<div class="ini-bur"><p class="mute">${U.esc((MECA.mascota && MECA.mascota.estado(ses).frase) || animo)}</p>${MECA.metas ? MECA.metas.tarjetaHoy(ses).replace('mt-tarjeta hoy-obj', 'mt-tarjeta hoy-obj junto') : ''}</div>
             <div class="acts"><a class="btn grande" href="${sug.href}">▶ ${U.esc(sug.txt)}</a></div>`}</div>
         </div>
-        <div class="ini-medio">
-          ${m ? (sinMetas ? `<div class="mt-tarjeta vacia ancha"><b>🎯 Ponte un objetivo para esta semana y otro para el mes</b><p class="mute">Empieza por uno fácil: al conseguirlo tu pulpo gana experiencia.</p><a class="btn peq" href="#/evolucion/objetivos">Elegir objetivos</a></div>` : `${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}`) : ''}
-          ${MECA.retos ? MECA.retos.panel() : ''}
-        </div>
+        <!-- Los objetivos de la semana y del mes y el reto del día viven en la pestaña Objetivos (MECA.vistas.objetivos, en js/vistas/evolucion.js) -->
         <div class="ini-accesos">${ACCESOS.map(([h, i, t, d]) => `<a class="acc-mini" href="${h}"><span class="ico" aria-hidden="true">${i}</span><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
       </div></section>`;
       if (MECA.mascota) MECA.mascota.enlazar(main);

@@ -1,4 +1,4 @@
-/* «Entrenar hoy» (fase 1): recomienda la tecla prioritaria (js/ritmo.js), explica por qué y propone
+/* «Entrenador personal» (antes «Entrenar hoy», fase 1): recomienda la tecla prioritaria (js/ritmo.js), explica por qué y propone
    una sesión de 15 min: 2 de calentamiento, 4 de letras débiles, 3 de combinaciones, 4 de texto
    natural y 2 de evaluación con un texto distinto. Se puede acortar, saltar bloques o cambiar la tecla.
    Los bloques de práctica se guardan como sección «entreno» (no cuentan para medias ni marcas);
@@ -41,14 +41,14 @@
   }
 
   MECA.vistas.entrenar = {
-    titulo: 'Entrenar hoy',
+    titulo: 'Entrenador personal',
     render(main) {
       const cfg = Rt().cfg(), rf = Rt().ref(Rt().metaPpm(cfg)), R = A.get('ritmo', {});
       const pr = Rt().prioridad(R, rf);
       const letra = elegida || pr.c;
       const opciones = [...new Set([pr.c, ...(pr.alternativas || []), ...Rt().abiertas(cfg)].filter(Boolean))];
       main.innerHTML = `<section class="band stage pegado"><div class="wrap">
-        <div class="vista-hd"><div><h1>Entrenar hoy</h1><p>Busco la tecla que más te frena y preparo una sesión corta para ella.</p></div></div>
+        <div class="vista-hd"><div><h1>Entrenador personal</h1><p>Busco la tecla que más te frena y preparo una sesión corta para ella.</p></div></div>
         <div id="eConf">${!letra ? `<div class="alerta"><p id="eMotivo">${U.esc(pr.motivo)}</p></div>
           <div class="acts"><button class="btn" id="eCalibrar">Calibración de 1 minuto</button><a class="btn alt" href="#/iniciacion">Siguiente lección de Aprender</a></div>` : `
           <p class="en-rec" id="eTecla">Hoy toca la <b>${U.esc(Rt().nombreTecla(letra))}</b></p>

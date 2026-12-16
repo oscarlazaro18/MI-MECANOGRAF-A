@@ -19,7 +19,7 @@
         <small>${estado} · Finales descubiertos: ${(p?.finales || []).length} de ${nf}</small></a>`;
     };
     main.innerHTML = `<section class="band oscuro"><div class="wrap">
-      <div class="saludo">${MECA.pulpo({ animo: 'feliz' })}<div><h1>Historias</h1><p class="mute">Escribe una historia y tú decides cómo sigue. Cada una tiene varios finales: ¿los descubrirás todos?</p></div></div>
+      <div class="saludo">${MECA.pulpo({ animo: 'feliz' })}<div><h1>Crea historias</h1><p class="mute">Escribe una historia y tú decides cómo sigue. Cada una tiene varios finales: ¿los descubrirás todos?</p></div></div>
       <h2 class="bloque-tit">${gustos.length ? 'De tus temas' : 'Todas las historias'}</h2><div class="historias">${tuyas.map(tarjeta).join('') || '<p class="mute">Todavía no hay historias de tus temas. Mira las demás o añade temas en tu perfil.</p>'}</div>
       ${otras.length ? `<h2 class="bloque-tit">Otras historias</h2><div class="historias">${otras.map(tarjeta).join('')}</div>` : ''}
       </div></section>`;
@@ -77,7 +77,7 @@
   }
 
   MECA.vistas.historias = {
-    titulo: 'Historias',
+    titulo: 'Crea historias',
     render(main, params) { return params[0] ? jugar(main, params[0]) : lista(main); }
   };
 })();
