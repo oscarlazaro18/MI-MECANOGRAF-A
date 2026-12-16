@@ -119,7 +119,7 @@ await prueba('PA3', 'Un clic sin arrastrar sigue dando un mimo; el teclado y los
   await arrastra(page, '.inicio .m-toque svg.pulpo', 150, 80); await page.keyboard.press('Escape');
   ok((await enVuelo(page)) === 'jet', 'Esc no lo devuelve'); await page.mouse.up();
   await page.waitForFunction(() => !document.querySelector('.pa-vuelo'), null, { timeout: 5000 });
-  await page.focus('.inicio .acts .btn'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  await page.focus('.inicio .g-seguir .btn, .inicio .acts .btn'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => location.hash !== '#/inicio'), 'el botón principal no navega');
 });
 await prueba('PA4', 'Con «reducir movimiento» vuelve a su sitio al instante', async () => {

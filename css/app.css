@@ -548,13 +548,19 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 /* ---------- Bocadillo de Octavio con la guía (js/guia.js) ---------- */
 .guia-b{position:relative;background:var(--b-card);border:1px solid var(--b-line2);border-radius:18px;padding:12px 16px;margin:8px 0 14px;max-width:620px}
 .guia-b::before{content:'';position:absolute;left:-9px;top:22px;width:16px;height:16px;background:var(--b-card);border-left:1px solid var(--b-line2);border-bottom:1px solid var(--b-line2);transform:rotate(45deg)}
-.guia-b p{margin:0 0 8px}
-.b-animo{font-weight:600}
-.b-txt{font-size:15px}
-.g-ruta{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px}
-.g-et{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--b-line2);color:var(--b-mute)}
-.g-et.hecha{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}
-.g-et.on{background:var(--acc-f);border-color:var(--acc-f);color:#fff;font-weight:700}
+.guia-b p{margin:0}
+.g-fila{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.g-seguir p{font-size:16px;font-weight:600}
+.g-r{margin-top:10px;padding-top:10px;border-top:1px dashed var(--b-line2)}
+.g-reto p{font-size:14.5px}
+.g-bt{display:flex;gap:6px;align-items:center;flex:none}
+.g-otro{background:none;border:0;color:var(--b-mute);font-size:17px;cursor:pointer;padding:2px 6px;border-radius:8px}
+.g-otro:hover{color:inherit;background:var(--b-line2)}
+.g-ok{color:var(--good)}
+.g-hoy{display:inline-block;margin-top:8px;font-size:12px;color:var(--b-mute);text-decoration:none}
+.g-hoy.ok{color:var(--good)}
+.g-et{margin-right:4px;font-size:11.5px;padding:1px 7px;border-radius:10px;background:var(--acc-f);color:#fff;font-weight:700;white-space:nowrap}
+@media(max-width:560px){.g-fila{flex-direction:column;align-items:flex-start}}
 @media(max-width:860px){.guia-b::before{display:none}}
 /* Sonido (Perfil › Sonido, js/sonido.js) */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

@@ -1,16 +1,14 @@
-/* Guía de Octavio (Inicio): un bocadillo que dice qué hacer ahora según tu nivel.
-   - Principiantes: la guía son las lecciones (la siguiente que toca).
-   - Con experiencia: una ruta por etapas (técnica → precisión 95% → 25 → 35 → 45 → 60 → 75 ppm)
-     y consejos según tus datos: minutos que faltan hoy, teclas débiles o lentas, examen pendiente,
-     estancamiento, historias a medias, Intermedio/Avanzado, objetivos sin elegir…
-   El botón «Otro consejo» pasa al siguiente. Se desactiva en Perfil y ajustes (S.guia = false).
-   Para quitarla: borra este archivo, su línea en js/datos.js y la llamada en js/vistas/inicio.js. */
+/* Bocadillo de Octavio en Inicio: un único mensaje que propone qué hacer.
+   1) «Seguimos donde lo dejaste»: recuerda la última actividad del perfil (clave «ultima», se guarda
+      al entrar en una lección, historia, nivel, texto o minijuego) y lleva directo allí.
+   2) Un solo mini reto según tus estadísticas (clave «miniReto»). Cuando hay una sesión nueva que
+      lo cumple, se marca hecho y sale otro distinto. «↻» lo cambia por otro.
+   3) Objetivo de hoy en pequeño («Hoy 5 de 9 min»), si lo tienes.
+   Se desactiva en Perfil y ajustes (S.guia = false).
+   Para quitarla: borra este archivo, su línea en js/datos.js y las llamadas a MECA.guia en
+   js/vistas/inicio.js; borra también .g-* en css/app.css. */
 (function () {
-  const U = MECA.util, A = MECA.alm;
-  const ETAPAS = [
-    { id: 'tecnica', t: 'Técnica' }, { id: 'precision', t: '95% precisión' },
-    { id: 25, t: '25 ppm' }, { id: 35, t: '35 ppm' }, { id: 45, t: '45 ppm' }, { id: 60, t: '60 ppm' }, { id: 75, t: '75 ppm' }
-  ];
+  const U = MECA.util, A = MECA.alm, D = MECA.datos;
 
   function datos() {
     const ses = A.sesiones(), S = A.ajustes();
@@ -24,75 +22,137 @@
     return { ses, S, med, ppm, prec, L, pr, hechas, tecnica };
   }
 
-  function etapa(d) {
-    const ok = e => e.id === 'tecnica' ? d.tecnica : e.id === 'precision' ? d.prec !== null && d.prec >= 95 : d.ppm !== null && d.ppm >= e.id;
-    const i = ETAPAS.findIndex(e => !ok(e));
-    return { i: i < 0 ? ETAPAS.length : i, ok };
+  /* ---------- 1) dónde lo dejaste ---------- */
+  const lecNombre = l => l.repaso ? 'el ' + l.titulo.charAt(0).toLowerCase() + l.titulo.slice(1)
+    : 'la lección de ' + (/^[A-ZÑ] [ye] /.test(l.titulo) || /^[¿¡]/.test(l.titulo) ? l.titulo.split(':')[0] : l.titulo.charAt(0).toLowerCase() + l.titulo.slice(1));
+  const histAMedias = (pr, id) => { const h = (pr.historias || {})[id], H = D.historias[id]; return h && h.nodo && H && !(H.nodos[h.nodo] || {}).fin; };
+
+  /* Al entrar en una actividad, se guarda como «última» del perfil */
+  function anotar() {
+    if (!A.activo()) return;
+    const [r, id, x] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+    let u = null;
+    if (r === 'iniciacion' && id) u = { r, id };
+    else if (r === 'historias' && id && D.historias[id]) u = { r, id };
+    else if ((r === 'intermedio' || r === 'avanzado') && id) u = { r, id };
+    else if (r === 'practica' && id === 'texto' && D.textos) { const t = Object.values(D.textos).flat().find(t => t.id === x); if (t) u = { r, tema: t.tema }; }
+    else if (r === 'juegos' && id && MECA.juegos && MECA.juegos.info[id] && id !== 'ritmo') u = { r, id };
+    else if (['entrenar', 'fallos', 'libros'].includes(r)) u = { r };
+    if (u) A.set('ultima', Object.assign(u, { f: Date.now(), dia: U.hoy() }));
+  }
+  window.addEventListener('hashchange', anotar);
+
+  function cuando(dia) {
+    const n = U.diasEntre(dia, U.hoy());
+    return n <= 0 ? 'hace un rato' : n === 1 ? 'ayer' : n < 7 ? 'el ' + ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(dia + 'T12:00').getDay()] : `hace ${n} días`;
   }
 
-  /* Lista de consejos ordenada de más a menos importante: { txt, href, btn } */
-  function consejos() {
-    const d = datos(), out = [];
-    const et = etapa(d);
-    const sig = d.L.find(l => !d.pr.lecciones[l.id]);
-    /* principiantes: las lecciones son la guía */
-    if (!d.tecnica && sig) {
-      out.push({ txt: d.hechas ? `Vas por la lección ${d.hechas + 1} de ${d.L.length}. Lo mejor ahora es seguir: «${sig.titulo}». Cada lección enseña unas teclas nuevas con su dedo.` : 'Empezamos por lo más importante: poner cada dedo en su tecla. La primera lección dura unos minutos y tiene minijuegos.', href: '#/iniciacion/' + sig.id, btn: d.hechas ? 'Seguir la lección' : 'Empezar la primera lección' });
+  /* { txt, href, btn, tipo } */
+  function seguir(d = datos()) {
+    const u = A.get('ultima', null), sig = d.L.find(l => !d.pr.lecciones[l.id]);
+    const EC = MECA.enCurso ? MECA.enCurso.todas() : {};
+    if (u) {
+      const c = cuando(u.dia);
+      if (u.r === 'iniciacion') {
+        const l = d.L.find(x => x.id === u.id);
+        if (l && (!d.pr.lecciones[l.id] || EC[l.id])) return { tipo: 'leccion', txt: `Seguimos con ${lecNombre(l)} que dejamos ${c}.`, href: '#/iniciacion/' + l.id, btn: 'Seguir la lección' };
+        if (l && sig) return { tipo: 'leccion', txt: `${c === 'hace un rato' ? 'Acabas de terminar' : U.cap(c) + ' terminaste'} ${lecNombre(l)}. Seguimos con ${lecNombre(sig).replace('la lección de', 'la de')}.`, href: '#/iniciacion/' + sig.id, btn: 'Empezar la lección' };
+      }
+      if (u.r === 'historias' && histAMedias(d.pr, u.id)) return { tipo: 'historia', txt: `Seguimos con la historia «${D.historias[u.id].titulo}» que dejamos ${c}.`, href: '#/historias/' + u.id, btn: 'Seguir la historia' };
+      if (u.r === 'intermedio' || u.r === 'avanzado') {
+        const nv = ((D.cursos[u.r] || {}).niveles || []).find(n => n.id === u.id);
+        if (nv) return { tipo: u.r, txt: `Seguimos con «${nv.titulo}» de ${u.r === 'intermedio' ? 'Intermedio' : 'Avanzado'}, que dejamos ${c}.`, href: `#/${u.r}/${nv.id}`, btn: 'Seguir' };
+      }
+      if (u.r === 'practica' && MECA.gen) {
+        const t = MECA.gen.elegirTexto([u.tema], '', []);
+        if (t) return { tipo: 'texto', txt: `Seguimos con los textos de ${MECA.gen.nombreTema(u.tema)} que dejamos ${c}.`, href: '#/practica/texto/' + t.id, btn: 'Seguir' };
+      }
+      if (u.r === 'juegos') { const j = MECA.juegos.info[u.id]; return { tipo: 'juego', txt: `${c === 'hace un rato' ? 'Hace un rato' : U.cap(c)} jugaste a ${j.nombre} ${j.icono || ''}. ¿Otra partida?`, href: '#/juegos/' + u.id, btn: 'Jugar' }; }
+      if (u.r === 'entrenar') return { tipo: 'entreno', txt: `Seguimos con el entrenamiento que dejamos ${c}.`, href: '#/entrenar', btn: 'Entrenar' };
+      if (u.r === 'fallos') return { tipo: 'fallos', txt: `Seguimos repasando tus fallos, como ${c}.`, href: '#/fallos', btn: 'Repasar' };
+      if (u.r === 'libros') return { tipo: 'libro', txt: `Seguimos con tu libro donde lo dejamos ${c}.`, href: '#/libros', btn: 'Seguir leyendo' };
     }
-    const dia = MECA.metas ? MECA.metas.diario(d.ses) : null;
-    if (dia && dia.hecho < dia.min) { const f = Math.ceil(dia.min - dia.hecho); out.push({ txt: `Te ${f === 1 ? 'falta 1 minuto' : 'faltan ' + f + ' minutos'} para tu objetivo de hoy. Un texto de tus temas y listo.`, href: '#/practica', btn: 'Practicar un texto' }); }
-    if (MECA.metas && !MECA.metas.activa('semana')) out.push({ txt: 'Ponte un objetivo para esta semana: con una meta fácil es mucho más fácil volver cada día.', href: '#/evolucion/objetivos', btn: 'Elegir objetivo' });
-    if (d.tecnica) {
-      if (et.i === 1) out.push({ txt: `Tu precisión media es del ${U.num(d.prec, 1)}%. Antes de correr, apunta al 95%: escribe un poco más despacio y repasa tus fallos. La velocidad llega sola cuando no hay que corregir.`, href: '#/fallos', btn: 'Repasar mis fallos' });
-      else if (et.i < ETAPAS.length) {
-        const meta = ETAPAS[et.i].id;
-        out.push({ txt: `Escribes a unas ${Math.round(d.ppm)} palabras por minuto. Siguiente parada: ${meta}. El truco: 10-15 minutos al día de textos de tus temas, mirando la pantalla y no el teclado, y un examen a la semana para medirte.`, href: '#/practica', btn: 'Ir a Práctica' });
-      } else out.push({ txt: `¡Más de 75 ppm! Ahora el reto es la constancia y los signos: prueba Avanzado y los textos largos.`, href: '#/avanzado', btn: 'Ir a Avanzado' });
-    }
-    const deb = MECA.estad.debiles(3).filter(x => x.r > .06);
-    if (d.tecnica && deb.length) out.push({ txt: `Las teclas que más se te resisten: ${deb.map(x => `«${x.c}»`).join(', ')}. Cinco minutos en Mis fallos y las domas.`, href: '#/fallos', btn: 'Practicar mis fallos' });
-    if (MECA.estadMas) {
-      const lentas = MECA.estadMas.lentas().filter(x => /[a-zñ]/.test(x.c));
-      if (d.tecnica && lentas.length >= 5 && lentas[0].ms > 1.4 * U.media(lentas.map(x => x.ms))) out.push({ txt: `La «${lentas[0].c}» es la tecla que más tardas en pulsar. Un minijuego con tus teclas débiles la hará más rápida.`, href: '#/juegos', btn: 'Jugar' });
-    }
-    const ultEx = d.ses.filter(h => h.seccion === 'examen').pop();
-    if (d.tecnica && (!ultEx || U.diasEntre(ultEx.dia, U.hoy()) >= 7)) out.push({ txt: ultEx ? `Hace ${U.diasEntre(ultEx.dia, U.hoy())} días de tu último examen. Haz uno de 1 o 3 minutos para ver cuánto has mejorado.` : 'Haz tu primer examen de 1 minuto: así sabrás tu punto de partida y podrás ver cómo mejoras.', href: '#/examen', btn: 'Hacer un examen' });
-    if (d.tecnica && d.med.length >= 15) {
-      const ant = U.media(d.med.slice(-15, -5).map(h => h.ppm)), ahora = U.media(d.med.slice(-5).map(h => h.ppm));
-      if (ahora - ant < 1) out.push({ txt: `Llevas un tiempo alrededor de ${Math.round(ahora)} ppm. Para romper la meseta cambia de estímulo: textos largos, el minijuego Sprint o Intermedio.`, href: '#/intermedio', btn: 'Probar Intermedio' });
-    }
-    const hist = Object.entries(d.pr.historias || {}).find(([id, h]) => h.nodo && MECA.datos.historias[id] && !(MECA.datos.historias[id].nodos[h.nodo] || {}).fin);
-    if (hist && d.tecnica) out.push({ txt: `Tienes «${MECA.datos.historias[hist[0]].titulo}» a medias. ¿Ves cómo sigue?`, href: '#/historias/' + hist[0], btn: 'Seguir la historia' });
-    if (d.tecnica && d.ppm >= 30 && !Object.keys(d.pr.avanzado || {}).length) out.push({ txt: 'Ya vas con soltura: en Avanzado practicas números, signos y mayúsculas, lo que más cuesta en textos reales.', href: '#/avanzado', btn: 'Ir a Avanzado' });
-    if (!out.length) out.push({ txt: '¡Todo en orden! Elige lo que más te apetezca: un minijuego, una historia o un texto.', href: '#/juegos', btn: 'Ir a Minijuegos' });
-    return { lista: out, d, et };
+    /* sin «última» guardada: lección a medias más reciente, la siguiente lección o una historia */
+    const med = Object.entries(EC).sort((a, b) => (b[1].fecha || 0) > (a[1].fecha || 0) ? 1 : -1)[0];
+    const lm = med && d.L.find(l => l.id === med[0]);
+    if (lm) return { tipo: 'leccion', txt: `Seguimos con ${lecNombre(lm)} que dejamos a medias.`, href: '#/iniciacion/' + lm.id, btn: 'Seguir la lección' };
+    if (sig && !d.tecnica) return { tipo: 'leccion', txt: d.hechas ? `Seguimos con ${lecNombre(sig)}.` : `Empezamos por ${lecNombre(sig).replace(/^la lección de /, '')}: cada dedo a su tecla.`, href: '#/iniciacion/' + sig.id, btn: d.hechas ? 'Seguir' : 'Empezar' };
+    const h = Object.keys(d.pr.historias || {}).find(id => histAMedias(d.pr, id));
+    if (h) return { tipo: 'historia', txt: `Tienes «${D.historias[h].titulo}» a medias. ¿Vemos cómo sigue?`, href: '#/historias/' + h, btn: 'Seguir la historia' };
+    if (d.S.sabe === 'algo') return { tipo: 'intermedio', txt: 'Seguimos en Intermedio, por donde ibas.', href: '#/intermedio', btn: 'Seguir' };
+    return { tipo: 'texto', txt: '¿Empezamos con un texto de tus temas?', href: '#/practica', btn: 'Practicar' };
   }
 
-  function ruta(d, et) {
-    if (!d.tecnica) return `<div class="g-ruta" aria-label="Lecciones hechas"><span class="g-et on">Lecciones ${d.hechas}/${d.L.length}</span></div>`;
-    return `<ol class="g-ruta" aria-label="Tu ruta para mejorar">${ETAPAS.map((e, i) => `<li class="g-et${i < et.i ? ' hecha' : i === et.i ? ' on' : ''}"${i === et.i ? ' aria-current="step"' : ''}>${i < et.i ? '✓ ' : ''}${e.t}</li>`).join('')}</ol>`;
+  /* ---------- 2) un mini reto ---------- */
+  /* Cada reto: { id, txt, href, btn, sec, modo?, prec?, ppm? }: se cumple con una sesión nueva de esa sección (y ese juego, precisión o ppm) */
+  function candidatos(d, tipoSeguir) {
+    const out = [], g = MECA.gen;
+    const texto = temas => g && g.elegirTexto(temas, '', []);
+    if (d.tecnica && g) {
+      const temas = g.temasDeGustos(), tema = U.pick(temas), t = texto([tema]);
+      if (t && tipoSeguir !== 'texto') out.push({ id: 'tema', txt: `¿Qué tal si probamos un texto de ${g.nombreTema(tema)}?`, href: '#/practica/texto/' + t.id, btn: '¡Vamos!', sec: 'practica' });
+      const deb = MECA.estad.debiles(1).filter(x => x.r > .06)[0];
+      if (deb) out.push({ id: 'fallos', txt: `La «${deb.c}» se te resiste. ¿La domamos en cinco minutos?`, href: '#/fallos', btn: 'Repasar', sec: 'fallos' });
+      if (d.prec !== null && d.prec < 97 && t) out.push({ id: 'precision', txt: 'Sin prisa: ¿un texto con un 97 % de aciertos o más?', href: '#/practica/texto/' + (texto(temas) || t).id, btn: 'Acepto', sec: 'practica', prec: 97 });
+      if (d.ppm) { const m = Math.round(d.ppm) + 2; out.push({ id: 'ppm', txt: `¿Superas las ${m} ppm en un examen de 1 minuto?`, href: '#/examen', btn: 'Probar', sec: 'examen', ppm: m }); }
+      const ultEx = d.ses.filter(h => h.seccion === 'examen').pop();
+      if (!ultEx || U.diasEntre(ultEx.dia, U.hoy()) >= 7) out.push({ id: 'examen', txt: ultEx ? `Hace ${U.diasEntre(ultEx.dia, U.hoy())} días de tu último examen. ¿Vemos cuánto has mejorado?` : '¿Un examen de 1 minuto para saber tu punto de partida?', href: '#/examen', btn: 'Hacer examen', sec: 'examen' });
+      const hs = Object.keys(D.historias || {}), hn = hs.find(id => histAMedias(d.pr, id)) || hs.find(id => !(d.pr.historias || {})[id]);
+      if (hn && tipoSeguir !== 'historia') out.push({ id: 'historia', txt: `¿Y si escribes la historia «${D.historias[hn].titulo}»? Tú decides cómo sigue.`, href: '#/historias/' + hn, btn: 'Leer y escribir', sec: 'historia' });
+      if (MECA.vistas.entrenar && tipoSeguir !== 'entreno') out.push({ id: 'entrenar', txt: '¿15 minutos de entrenamiento con tu tecla más floja?', href: '#/entrenar', btn: 'Entrenar', sec: 'entreno' });
+    }
+    /* minijuegos: valen para todos y van rotando */
+    const J = (MECA.juegos && MECA.juegos.info) || {};
+    Object.keys(J).filter(id => MECA.juegos[id] && !['ritmo', 'carriles', 'escalada'].includes(id) && (d.tecnica || id !== 'sprint')).forEach(id =>
+      out.push({ id: 'j-' + id, txt: `¿Echamos una partida a ${J[id].nombre} ${J[id].icono || ''}?${d.tecnica ? '' : ' Solo con las letras que ya sabes.'}`, href: '#/juegos/' + id, btn: 'Jugar', sec: 'juegos', modo: id }));
+    return out;
   }
 
-  /* Bocadillo de Octavio para Inicio. frase = lo que dice el pulpo según su ánimo */
+  /* Devuelve { r: reto, cumplido: id del que acaba de cumplirse o null, reciente: se cumplió uno hace < 5 min } */
+  function reto(d = datos(), tipoSeguir = '', cambiar = false) {
+    const st = A.get('miniReto', null) || { hechos: {} }; st.hechos = st.hechos || {};
+    const lista = candidatos(d, tipoSeguir);
+    const cumple = h => h.t > st.desde && h.seccion === st.sec && (!st.modo || h.modo === st.modo) && (!st.prec || h.prec >= st.prec) && (!st.ppm || h.ppm >= st.ppm);
+    let actual = st.id && lista.find(c => c.id === st.id), cumplido = null;
+    if (st.id && st.sec && d.ses.some(cumple)) { st.hechos[st.id] = U.hoy(); cumplido = st.id; st.okF = Date.now(); actual = null; }
+    if (cambiar) st.okF = 0;
+    if (cambiar && actual) { st.hechos[actual.id] = U.hoy(); actual = null; }
+    if (actual) { actual.href = st.href || actual.href; actual.txt = st.txt || actual.txt; }
+    else {
+      const libre = c => !st.hechos[c.id] || U.diasEntre(st.hechos[c.id], U.hoy()) >= 3;
+      const op = lista.filter(c => libre(c) && c.id !== st.id);
+      actual = op[0] || lista.filter(c => c.id !== st.id)[0] || lista[0] || null;
+      if (actual) Object.assign(st, { id: actual.id, desde: Date.now(), href: actual.href, txt: actual.txt, sec: actual.sec, modo: actual.modo || null, prec: actual.prec || null, ppm: actual.ppm || null });
+    }
+    A.set('miniReto', st);
+    return { r: actual, cumplido, reciente: Date.now() - (st.okF || 0) < 5 * 6e4 };
+  }
+
+  /* ---------- bocadillo ---------- */
+  function htmlReto(r, cumplido) {
+    if (!r) return '';
+    return `<div class="g-fila g-reto"><p>${cumplido ? '<b class="g-ok">✓ ¡Reto cumplido!</b> Otro: ' : '<span class="g-et">Mini reto</span> '}<span class="g-rt">${U.esc(r.txt)}</span></p>
+      <span class="g-bt"><a class="btn alt peq" href="${r.href}">${U.esc(r.btn)}</a><button type="button" class="g-otro" title="Otro reto" aria-label="Otro reto">↻</button></span></div>`;
+  }
   function bocadillo(frase) {
     const S = A.ajustes();
     if (S.guia === false) return frase ? `<p class="mute">${U.esc(frase)}</p>` : '';
-    const { lista, d, et } = consejos();
-    const c = lista[0];
-    return `<div class="guia-b" data-i="0">${frase ? `<p class="b-animo">${U.esc(frase)}</p>` : ''}
-      ${ruta(d, et)}
-      <p class="b-txt">${U.esc(c.txt)}</p>
-      <div class="chips"><a class="btn peq" href="${c.href}">${U.esc(c.btn)}</a>${lista.length > 1 ? '<button type="button" class="btn alt peq b-otro">Otro consejo ›</button>' : ''}</div></div>`;
+    const d = datos(), s = seguir(d), { r, cumplido, reciente } = reto(d, s.tipo);
+    if (cumplido) setTimeout(() => U.aviso('🎯 ¡Mini reto cumplido!'), 300);
+    const dia = MECA.metas ? MECA.metas.diario(d.ses) : null;
+    const hoy = dia ? `<a class="g-hoy${dia.hecho >= dia.min ? ' ok' : ''}" href="#/evolucion/objetivos" title="Objetivo de hoy">${dia.hecho >= dia.min ? '✓ ' : '⏱ '}Hoy ${Math.floor(dia.hecho)} de ${dia.min} min</a>` : '';
+    return `<div class="guia-b" data-tipo="${s.tipo}">
+      <div class="g-fila g-seguir"><p>${U.esc(s.txt)}</p><a class="btn peq" href="${s.href}">${U.esc(s.btn)} ›</a></div>
+      <div class="g-r">${htmlReto(r, reciente)}</div>${hoy}</div>`;
   }
   function enlazar(root) {
     const b = root.querySelector('.guia-b'); if (!b) return;
-    const otro = b.querySelector('.b-otro'); if (!otro) return;
-    otro.onclick = () => {
-      const { lista } = consejos(); const i = (+b.dataset.i + 1) % lista.length; b.dataset.i = i;
-      b.querySelector('.b-txt').textContent = lista[i].txt;
-      const a = b.querySelector('a.btn'); a.href = lista[i].href; a.textContent = lista[i].btn;
+    b.onclick = e => {
+      if (!e.target.closest('.g-otro')) return;
+      const { r } = reto(datos(), b.dataset.tipo, true);
+      b.querySelector('.g-r').innerHTML = htmlReto(r, null);
     };
   }
 
-  MECA.guia = { consejos, bocadillo, enlazar, ETAPAS };
+  MECA.guia = { seguir, reto, candidatos, bocadillo, enlazar, anotar };
 })();
