@@ -1,6 +1,6 @@
 /* Aprender, más a la vista:
-   1) Quien crea su perfil diciendo que empieza de cero va directo a Aprender › Iniciación
-      (js/vistas/bienvenida.js) sin pasar por las pruebas de nivel.
+   1) Quien crea su perfil diciendo que empieza de cero va a Aprender › Iniciación al terminar
+      las 2 pruebas de 30 s y sus objetivos (desde el 16/12/2026 ya no se las salta; js/vistas/prueba.js).
    2) Si esa persona entra en Historias o en Práctica antes de terminar Iniciación, sale un aviso
       amable el 75 % de las veces (al azar; PROBABILIDAD). Moverse dentro de la misma sección
       (abrir un texto y volver) no vuelve a tirar el dado. Desde el 16/12/2026 no hay «No volver

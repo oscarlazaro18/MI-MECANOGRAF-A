@@ -30,7 +30,7 @@
           <div class="paso"><h2>3. ¿Ya escribes con todos los dedos?</h2><div class="opciones-sabe">
             <label class="opcion"><input type="radio" name="sabe" value="si"><span><b>Sí, ya sé</b><br><span class="mute">Te llevo a Práctica y a los exámenes.</span></span></label>
             <label class="opcion"><input type="radio" name="sabe" value="algo"><span><b>Más o menos</b><br><span class="mute">Te sugiero Intermedio para afianzar.</span></span></label>
-            <label class="opcion"><input type="radio" name="sabe" value="no"><span><b>No, empiezo de cero</b><br><span class="mute">Te llevo directo a Aprender: cada dedo en su tecla, paso a paso.</span></span></label>
+            <label class="opcion"><input type="radio" name="sabe" value="no"><span><b>No, empiezo de cero</b><br><span class="mute">Tras dos pruebas cortitas, te llevo a Aprender: cada dedo en su tecla, paso a paso.</span></span></label>
           </div><p class="note">Es solo una sugerencia: todas las secciones quedan abiertas.</p></div>
           <p class="alerta mala" id="bErr" hidden></p>
           <div class="acts"><button class="btn" type="submit">Empezar</button>
@@ -45,9 +45,10 @@
         const sabe = (main.querySelector('input[name=sabe]:checked') || {}).value || null;
         A.crear(nombre, { gustos: MECA.gustosUI.leer(main), ajustes: { sabe } });
         MECA.aplicarAjustes();
-        /* quien empieza de cero va directo a Aprender (sin pruebas de nivel); los demás, a las pruebas */
-        if (sabe === 'no') { A.set('alta', { pruebas: 0, metas: false, saltado: true, principiante: true }); U.aviso('¡Bienvenido! Empezamos por lo básico: cada dedo en su tecla.'); location.hash = '#/iniciacion'; }
-        else { A.set('alta', { pruebas: 0, metas: false }); location.hash = '#/prueba'; }
+        /* Desde el 16/12/2026 todos hacen las 2 pruebas de 30 s (también quien empieza de cero, con un
+           texto sencillo); al terminar, el principiante va a Aprender. Antes: sabe==='no' saltaba las pruebas. */
+        A.set('alta', { pruebas: 0, metas: false, principiante: sabe === 'no' });
+        location.hash = '#/prueba';
       };
       const imp = U.$('#bImp', main);
       if (imp) imp.onchange = async () => {

@@ -85,7 +85,11 @@
     /* Con un perfil ya creado, la bienvenida no vuelve a pedir el nombre (salvo «nuevo perfil») */
     if (r === 'bienvenida' && A.activo() && partes[1] !== 'nuevo') { location.replace('#/inicio'); return; }
     /* perfil nuevo: primero las 2 pruebas de nivel y los objetivos (js/vistas/prueba.js) */
-    if (['inicio', 'hola'].includes(r) && MECA.alta && MECA.alta.pendiente()) { location.replace('#/prueba'); return; }
+    /* Desde el 16/12/2026 son obligatorias: mientras falten, cualquier sección (menú o URL) vuelve a #/prueba.
+       Solo se deja crear otro perfil (#/bienvenida/nuevo). Para volver a lo de antes: deja solo ['inicio', 'hola']. */
+    const enAlta = !!(A.activo() && MECA.alta && MECA.alta.pendiente());
+    document.body.classList.toggle('en-alta', enAlta);
+    if (enAlta && r !== 'prueba' && !(r === 'bienvenida' && partes[1] === 'nuevo')) { location.replace('#/prueba'); return; }
     const main = $('#app');
     $('#aprMenu').hidden = true; $('#aprBtn').setAttribute('aria-expanded', 'false');
     $('#nav').classList.remove('abierto'); $('#navToggle').setAttribute('aria-expanded', 'false');

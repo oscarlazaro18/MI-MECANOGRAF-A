@@ -697,3 +697,16 @@ Como Inicio quedaba algo vacío tras sacar los objetivos, los 10 accesos pequeñ
 | Los textos de cada tarjeta | Quinto campo de cada fila de `ACCESOS` | Editar ahí el texto |
 
 Pruebas: P5 y P5b en `pruebas/pestanas.mjs` (10/10). En PC a 1366×768 la página baja unos 250 px (la segunda fila de tarjetas queda al hacer scroll).
+
+## 25. Pruebas iniciales: 2 de 30 s, para todos y obligatorias · 16/12/2026
+
+Al crear un perfil, **todo el mundo** hace las 2 pruebas de nivel (también quien marca «No, empiezo de cero») y cada una dura **30 segundos** (antes 1 minuto). No se pueden saltar: no hay «Ahora no», el menú de secciones se oculta y cualquier otra sección (menú, URL o atajo) devuelve a la prueba hasta terminar las 2 pruebas y elegir objetivos. Si se recarga a medias, se retoma la prueba que falta.
+
+| Cambio | Dónde | Cómo quitarlo |
+|---|---|---|
+| 30 s por prueba y textos visibles («dos pruebas cortas de 30 segundos») | `SEG = 30` y textos de `render()` en `js/vistas/prueba.js` | `SEG = 60` y volver a poner «1 minuto» en los textos |
+| Quien empieza de cero también hace las pruebas, con texto sencillo (palabras de 2-5 letras, sin tildes ni mayúsculas, de `data/palabras.js` › comunes) y un mensaje tranquilizador; al elegir objetivos va a Aprender › Iniciación. Se marca `alta.principiante` | Alta en `js/vistas/bienvenida.js`; `textoSencillo()` y `objetivos()` en `js/vistas/prueba.js` | En `bienvenida.js`, si `sabe === 'no'` guardar `{ pruebas: 0, metas: false, saltado: true, principiante: true }` e ir a `#/iniciacion` (versión del commit bc5b6d6) |
+| Obligatorias: sin botón «Ahora no»; mientras falten, `body.en-alta` oculta el menú y `ir()` manda cualquier ruta a `#/prueba` (solo deja crear otro perfil) | `enAlta` en `ir()` de `js/app.js`; regla `body.en-alta #nav` al final de `css/app.css` | Volver a la condición antigua `['inicio', 'hola'].includes(r)` y recuperar el botón `#pSaltar` de `prueba.js` (commit bc5b6d6) |
+| Validez: no cambia. Las pruebas de 30 s se guardan con `prueba: true` y valen para entrenamiento (≥20 s); `metas.base()` usa las 2 últimas pruebas para el nivel y los objetivos aunque no lleguen al minuto. No suben la marca principal (sigue pidiendo ≥60 s reales y ≥90 %); cuentan en la «marca de pruebas cortas» | `js/validez.js` (sin tocar), `base()` en `js/metas.js` | — |
+
+Perfiles que ya existían (sin «alta») o que se saltaron las pruebas antes de este cambio no pasan por ellas. Pruebas: `pruebas/alta.mjs` 9/9 (puerto 8780, tarda unos 2 minutos porque hace las pruebas de 30 s de verdad).
