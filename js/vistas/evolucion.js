@@ -205,30 +205,36 @@
   }
 
   /* ---------- Gráficas y datos (lo de siempre, para quien quiera el detalle) ---------- */
-  /* Selector de tramo (17/12/2026): velocidad y precisión por sesión, o en media por día, semana o mes.
+  /* Selector de tramo (17/12/2026): velocidad y precisión por sesión (las últimas 80, como siempre),
+     Día (las sesiones de ese día, por horas), Semana (lunes a domingo, media de cada día) o
+     Mes (todos los días del mes, media de cada día). Flechas ‹ › para ir a días, semanas o meses anteriores.
      Se recuerda por perfil en la clave «tramoGraficas». Para quitarlo: borra el bloque .tramo y deja tramo = 'sesion'. */
   const TRAMOS = [['sesion', 'Sesión'], ['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes']];
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const MAX_TRAMOS = { dia: 60, semana: 52, mes: 36 };
-  const SUB_TRAMO = { sesion: 'por sesión', dia: 'media de cada día', semana: 'media de cada semana', mes: 'media de cada mes' };
-  const claveTramo = (h, tr) => { const d = h.dia || U.dia(new Date(h.t)); return tr === 'dia' ? d : tr === 'semana' ? U.lunes(d) : d.slice(0, 7); };
-  const etiqTramo = (k, tr) => tr === 'mes' ? MESES[+k.slice(5, 7) - 1].slice(0, 3) + ' ' + k.slice(2, 4) : U.fechaCorta(k);
-  const largoTramo = (k, tr) => tr === 'mes' ? `${MESES[+k.slice(5, 7) - 1]} de ${k.slice(0, 4)}` : tr === 'semana' ? `Semana del ${U.fechaCorta(k)}` : `${DIAS_SEM[U.deDia(k).getDay()]} ${U.fechaCorta(k)}`;
-  /* Agrupa las sesiones por tramo: media de ppm y precisión ponderada por el tiempo de cada sesión */
-  function agrupar(ses, tr) {
-    const claves = [...new Set(ses.map(h => claveTramo(h, tr)))].sort().slice(-MAX_TRAMOS[tr]);
-    const pos = Object.fromEntries(claves.map((k, i) => [k, i]));
-    const serie = filtro => {
-      const g = {};
-      ses.filter(filtro).forEach(h => { const k = claveTramo(h, tr); if (!(k in pos)) return; const w = Math.max(1, h.s || 0); const a = g[k] = g[k] || { w: 0, ppm: 0, prec: 0, n: 0 }; a.w += w; a.ppm += h.ppm * w; a.prec += h.prec * w; a.n++; });
-      return Object.entries(g).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, a]) => ({ k, x: pos[k], ppm: a.ppm / a.w, prec: a.prec / a.w, n: a.n }));
-    };
-    return { claves, pr: serie(h => h.seccion !== 'examen'), ex: serie(h => h.seccion === 'examen') };
+  const DSEM = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+  const SUB_TRAMO = { sesion: 'por sesión', dia: 'de cada sesión del día', semana: 'media de cada día', mes: 'media de cada día' };
+  const diaDe = h => h.dia || U.dia(new Date(h.t));
+  const horaTxt = v => { const m = Math.round(v * 60); return `${Math.floor(m / 60) % 24}:${U.pad(m % 60)}`; };
+  /* Periodo que se ve: desp = 0 es hoy / esta semana / este mes; -1 el anterior… */
+  function periodo(tr, desp) {
+    const hoy = U.hoy();
+    if (tr === 'dia') { const d = U.sumarDias(hoy, desp); return { desde: d, hasta: d, nombre: desp === 0 ? `Hoy, ${DIAS_SEM[U.deDia(d).getDay()]} ${U.fechaCorta(d)}` : desp === -1 ? `Ayer, ${DIAS_SEM[U.deDia(d).getDay()]} ${U.fechaCorta(d)}` : `${DIAS_SEM[U.deDia(d).getDay()]} ${U.fechaCorta(d)}` }; }
+    if (tr === 'semana') { const l = U.sumarDias(U.lunes(hoy), 7 * desp), dom = U.sumarDias(l, 6); return { desde: l, hasta: dom, nombre: `${desp === 0 ? 'Esta semana' : desp === -1 ? 'La semana pasada' : 'Semana'} (${U.fechaCorta(l)} – ${U.fechaCorta(dom)})` }; }
+    const f = U.deDia(hoy); f.setDate(1); f.setMonth(f.getMonth() + desp);
+    const ini = U.dia(f), fin = U.dia(new Date(f.getFullYear(), f.getMonth() + 1, 0));
+    return { desde: ini, hasta: fin, nombre: `${desp === 0 ? 'Este mes: ' : ''}${MESES[f.getMonth()]} de ${f.getFullYear()}` };
+  }
+  /* Media por día (ponderada por el tiempo de cada sesión) de las sesiones que pasan el filtro */
+  function mediasPorDia(ses, desde, filtro) {
+    const g = {};
+    ses.filter(filtro).forEach(h => { const k = diaDe(h); const w = Math.max(1, h.s || 0); const a = g[k] = g[k] || { w: 0, ppm: 0, prec: 0, n: 0 }; a.w += w; a.ppm += h.ppm * w; a.prec += h.prec * w; a.n++; });
+    return Object.entries(g).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, a]) => ({ x: U.diasEntre(desde, k), ppm: a.ppm / a.w, prec: a.prec / a.w, n: a.n, d: `${DIAS_SEM[U.deDia(k).getDay()]} ${U.fechaCorta(k)}` }));
   }
 
   function graficas(main) {
       const ses = A.sesiones();
     let tramo = A.get('tramoGraficas', 'sesion'); if (!TRAMOS.some(([k]) => k === tramo)) tramo = 'sesion';
+    let desp = 0;
     const tot = ses.reduce((a, h) => a + h.s, 0);
     const ult10 = ses.slice(-10);
     main.innerHTML = `<p class="mute">Velocidad, precisión, constancia, filas y teclas. Pasa el ratón por las gráficas para ver los valores. Ppm = palabras por minuto (cada 5 letras bien escritas cuentan como una palabra). Precisión = pulsaciones correctas entre pulsaciones totales. ${MECA.validez.explicacion}</p>
@@ -242,7 +248,8 @@
         <div class="tile"><b>${E().racha(ses)}</b><span>Días de racha</span></div>
       </div>
       ${ses.length < 2 ? '<p class="alerta">Las gráficas se llenarán a medida que practiques. Empieza por un texto o un examen.</p>' : ''}
-      <div class="tramo" role="group" aria-label="Ver la velocidad y la precisión por"><span>Ver por:</span>${TRAMOS.map(([k, t]) => `<button type="button" data-tramo="${k}" aria-pressed="${k === tramo}">${t}</button>`).join('')}</div>
+      <div class="tramo" role="group" aria-label="Ver la velocidad y la precisión por"><span>Ver por:</span>${TRAMOS.map(([k, t]) => `<button type="button" data-tramo="${k}" aria-pressed="${k === tramo}">${t}</button>`).join('')}
+        <div class="tramo-nav" hidden><button type="button" class="tn-ant" aria-label="Anterior">‹</button><b class="tn-txt"></b><button type="button" class="tn-sig" aria-label="Siguiente">›</button></div></div>
       <div class="grid2">
         <div class="panel"><h3>Velocidad en el tiempo <small class="sub-tramo" data-u="ppm"></small></h3><div id="lV"></div><svg class="g" id="gV"></svg></div>
         <div class="panel"><h3>Precisión en el tiempo <small class="sub-tramo" data-u="%"></small></h3><div id="lA"></div><svg class="g" id="gA"></svg></div>
@@ -257,8 +264,9 @@
     const dibujarTramo = () => {
       if (!U.$('#gV', main)) return;
       main.querySelectorAll('.sub-tramo').forEach(e => e.textContent = (e.dataset.u === '%' ? '% ' : 'ppm ') + SUB_TRAMO[tramo]);
-      let sPr, sEx, xFmt, vacio;
+      let sPr, sEx, xFmt, vacio, xRango = null, xTicks = null;
       if (tramo === 'sesion') {
+        U.$('.tramo-nav', main).hidden = true;
         const ult = ses.slice(-80);
         const idx = (l) => l.map((h, i) => ({ h, i }));
         xFmt = v => { const h = ult[Math.round(v)]; return h ? U.fechaCorta(h.t) : ''; };
@@ -266,26 +274,38 @@
         sPr = mk(idx(ult).filter(({ h }) => h.seccion !== 'examen')); sEx = mk(idx(ult).filter(({ h }) => h.seccion === 'examen'));
         vacio = 'Tu gráfica aparecerá tras dos sesiones';
       } else {
-        const g = agrupar(ses, tramo);
-        xFmt = v => { const k = g.claves[Math.round(v)]; return k ? etiqTramo(k, tramo) : ''; };
-        const mk = (l, que) => l.map(p => Object.assign(p, { d: `${largoTramo(p.k, tramo)} · ${que}`, n: p.n }));
-        sPr = mk(g.pr, 'práctica'); sEx = mk(g.ex, 'examen');
-        vacio = { dia: 'Tu gráfica aparecerá cuando practiques dos días distintos', semana: 'Tu gráfica aparecerá cuando practiques dos semanas distintas', mes: 'Tu gráfica aparecerá cuando practiques dos meses distintos' }[tramo];
+        const per = periodo(tramo, desp), dentro = ses.filter(h => { const d = diaDe(h); return d >= per.desde && d <= per.hasta; });
+        const nav = U.$('.tramo-nav', main); nav.hidden = false; U.$('.tn-txt', nav).textContent = per.nombre; U.$('.tn-sig', nav).disabled = desp >= 0;
+        if (tramo === 'dia') {
+          const mk = l => l.map(h => { const f = new Date(h.t); return { x: f.getHours() + f.getMinutes() / 60 + f.getSeconds() / 3600, ppm: h.ppm, prec: h.prec, d: `${horaTxt(f.getHours() + f.getMinutes() / 60)} · ${SECC[h.seccion] || h.seccion}` }; });
+          sPr = mk(dentro.filter(h => h.seccion !== 'examen')); sEx = mk(dentro.filter(h => h.seccion === 'examen'));
+          xFmt = horaTxt;
+          vacio = !dentro.length ? (desp === 0 ? 'Hoy aún no has practicado. Pulsa ‹ para ver otros días' : 'Este día no practicaste') : `Solo hiciste una sesión este día: ${dentro[0].ppm} ppm y ${U.num(dentro[0].prec, 1)}%`;
+        } else {
+          sPr = mediasPorDia(dentro, per.desde, h => h.seccion !== 'examen'); sEx = mediasPorDia(dentro, per.desde, h => h.seccion === 'examen');
+          const ndias = U.diasEntre(per.desde, per.hasta);
+          xRango = [0, ndias];
+          xTicks = tramo === 'semana' ? DSEM.map((t, i) => ({ x: i, t })) : [0, 4, 9, 14, 19, 24, ndias].filter((v, i, l) => v <= ndias && (i === l.length - 1 || ndias - v >= 3)).map(v => ({ x: v, t: String(v + 1) }));
+          xFmt = v => U.fechaCorta(U.sumarDias(per.desde, Math.round(v)));
+          vacio = !dentro.length ? `No practicaste ${tramo === 'semana' ? 'esa semana' : 'ese mes'}` : `Solo practicaste un día: ${Math.round(U.media(dentro.map(h => h.ppm)))} ppm. La línea aparecerá con dos días`;
+        }
       }
       const pts = (l, campo, f) => l.map(p => ({ x: p.x, y: p[campo], t: `${p.d}: ${f(p[campo])}${p.n ? ` (media de ${p.n} ${p.n === 1 ? 'sesión' : 'sesiones'})` : ''}` }));
       const fV = v => Math.round(v) + ' ppm', fA = v => U.num(v, 1) + '%';
       const seriesV = [{ nombre: 'Práctica y aprendizaje', color: 'var(--acc)', puntos: pts(sPr, 'ppm', fV) }, { nombre: 'Examen', color: 'var(--serie2)', puntos: pts(sEx, 'ppm', fV) }].filter(s => s.puntos.length);
       U.$('#lV', main).innerHTML = seriesV.length > 1 ? G().leyenda(seriesV) : '';
-      G().lineas(U.$('#gV', main), { series: seriesV.length ? seriesV : [{ puntos: [] }], xFmt, vacio });
+      G().lineas(U.$('#gV', main), { series: seriesV.length ? seriesV : [{ puntos: [] }], xFmt, vacio, xRango, xTicks });
       const seriesA = [{ nombre: 'Práctica y aprendizaje', color: 'var(--acc)', puntos: pts(sPr, 'prec', fA) }, { nombre: 'Examen', color: 'var(--serie2)', puntos: pts(sEx, 'prec', fA) }].filter(s => s.puntos.length);
       U.$('#lA', main).innerHTML = seriesA.length > 1 ? G().leyenda(seriesA) : '';
-      G().lineas(U.$('#gA', main), { series: seriesA.length ? seriesA : [{ puntos: [] }], xFmt, ymax: 100, yFmt: v => Math.round(v) + '%', vacio });
+      G().lineas(U.$('#gA', main), { series: seriesA.length ? seriesA : [{ puntos: [] }], xFmt, ymax: 100, yFmt: v => Math.round(v) + '%', vacio, xRango, xTicks });
     };
     main.querySelectorAll('[data-tramo]').forEach(b => b.onclick = () => {
-      tramo = b.dataset.tramo; A.set('tramoGraficas', tramo);
+      tramo = b.dataset.tramo; desp = 0; A.set('tramoGraficas', tramo);
       main.querySelectorAll('[data-tramo]').forEach(x => x.setAttribute('aria-pressed', x === b));
       dibujarTramo();
     });
+    U.$('.tn-ant', main).onclick = () => { desp--; dibujarTramo(); };
+    U.$('.tn-sig', main).onclick = () => { if (desp < 0) { desp++; dibujarTramo(); } };
 
     const dibujar = () => {
       if (!U.$('#gV', main)) return;

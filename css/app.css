@@ -764,5 +764,10 @@ body.en-alta #nav{display:none}
 .tramo span{color:var(--mute);font-weight:600;margin-right:4px}
 .tramo button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 .tramo button:hover{border-color:var(--acc)}
+.tramo-nav{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.tramo-nav[hidden]{display:none}
+.tramo .tramo-nav button{min-height:36px;width:40px;padding:0;font-size:20px;line-height:1}
+.tramo .tramo-nav button:disabled{opacity:.35;cursor:default;border-color:var(--line)}
+.tn-txt{font-weight:600;color:var(--ink);white-space:nowrap}
 .tramo button[aria-pressed=true]{background:var(--acc-f);border-color:var(--acc-f);color:#fff}
-@media (max-width:600px){.tramo button{flex:1 1 0;padding:0 8px}.tramo span{flex-basis:100%}}
+@media (max-width:600px){.tramo>button{flex:1 1 0;padding:0 8px}.tramo>span{flex-basis:100%}.tramo-nav{margin:6px 0 0;flex-basis:100%;justify-content:space-between}.tramo .tramo-nav button{flex:0 0 40px}}

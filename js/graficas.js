@@ -22,7 +22,7 @@
   const G = MECA.graficas = {
     COL,
     leyenda: series => `<div class="gleyenda">${series.map(s => `<span><i style="background:${s.color}${s.dash ? ';background:repeating-linear-gradient(90deg,' + s.color + ' 0 4px,transparent 4px 7px)' : ''}"></i>${U.esc(s.nombre)}</span>`).join('')}</div>`,
-    /* op: {series:[{nombre,color,puntos:[{x,y,t}],dash,sinPuntos}], ymin, ymax, yFmt, xFmt, alto, vacio} */
+    /* op: {series:[{nombre,color,puntos:[{x,y,t}],dash,sinPuntos}], ymin, ymax, yFmt, xFmt, alto, vacio, xRango:[min,max], xTicks:[{x,t}]} */
     lineas(svg, op) {
       const W = svg.clientWidth || 600, H = op.alto || 220, pad = { l: 50, r: 16, t: 14, b: 26 };
       const todos = op.series.flatMap(s => s.puntos).filter(p => p.y !== null && p.y !== undefined && !isNaN(p.y));
@@ -32,12 +32,14 @@
       if (op.ymin === undefined) ymin = Math.max(0, ymin - (ymax - ymin) * .1 - 1);
       if (op.ymax === undefined) ymax = ymax + (ymax - ymin) * .1 + 1;
       { const st = paso(ymax - ymin); if (op.ymin === undefined) ymin = Math.floor(ymin / st) * st; if (op.ymax === undefined) ymax = Math.ceil(ymax / st) * st; }
-      const xmin = Math.min(...todos.map(p => p.x)), xmax = Math.max(...todos.map(p => p.x));
+      const xmin = op.xRango ? op.xRango[0] : Math.min(...todos.map(p => p.x)), xmax = op.xRango ? op.xRango[1] : Math.max(...todos.map(p => p.x));
       const x = v => pad.l + (xmax === xmin ? .5 : (v - xmin) / (xmax - xmin)) * (W - pad.l - pad.r);
       const { y, g } = ejes(W, H, pad, ymin, ymax, yFmt);
       const nx = xmax === xmin ? 1 : Math.min(6, Math.max(2, Math.floor((W - pad.l) / 90)));
       let xl = '';
-      for (let i = 0; i < nx; i++) { const v = nx === 1 ? xmin : xmin + (xmax - xmin) * i / (nx - 1); xl += `<text x="${x(v)}" y="${H - 6}" text-anchor="${nx === 1 ? 'middle' : i === 0 ? 'start' : i === nx - 1 ? 'end' : 'middle'}" fill="var(--mute)" font-size="12">${U.esc(xFmt(v))}</text>`; }
+      /* op.xTicks: [{x, t}] etiquetas fijas del eje horizontal (p. ej. lun…dom) */
+      if (op.xTicks) xl = op.xTicks.map((k, i, l) => `<text x="${x(k.x)}" y="${H - 6}" text-anchor="${i === 0 && k.x === xmin ? 'start' : i === l.length - 1 && k.x === xmax ? 'end' : 'middle'}" fill="var(--mute)" font-size="12">${U.esc(k.t)}</text>`).join('');
+      else for (let i = 0; i < nx; i++) { const v = nx === 1 ? xmin : xmin + (xmax - xmin) * i / (nx - 1); xl += `<text x="${x(v)}" y="${H - 6}" text-anchor="${nx === 1 ? 'middle' : i === 0 ? 'start' : i === nx - 1 ? 'end' : 'middle'}" fill="var(--mute)" font-size="12">${U.esc(xFmt(v))}</text>`; }
       let marks = '';
       op.series.forEach(s => {
         const ps = s.puntos.filter(p => p.y !== null && p.y !== undefined && !isNaN(p.y));
