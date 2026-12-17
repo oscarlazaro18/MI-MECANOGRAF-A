@@ -758,3 +758,11 @@ body.en-alta #nav{display:none}
 .pa-vuelo .p-fondo{display:none}
 @media (prefers-reduced-motion:reduce){.pulpo .p-masc,.pulpo .p-aura{animation:none}}
 @media(max-width:640px){.arm-pest{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}.arm-pest .chip{flex:none}.arm-resumen{font-size:13.5px}}
+
+/* Selector Sesión / Día / Semana / Mes de las gráficas de Evolución (17/12/2026) */
+.tramo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 4px}
+.tramo span{color:var(--mute);font-weight:600;margin-right:4px}
+.tramo button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.tramo button:hover{border-color:var(--acc)}
+.tramo button[aria-pressed=true]{background:var(--acc-f);border-color:var(--acc-f);color:#fff}
+@media (max-width:600px){.tramo button{flex:1 1 0;padding:0 8px}.tramo span{flex-basis:100%}}

@@ -749,3 +749,13 @@ Petición de Oscar: «amplía la lista de objetos y personalizaciones que le pod
 | Compañero flotando y aura girando (se paran con «reducir movimiento»); el fondo no sale en el pulpo que vuela al arrastrarlo | css/app.css | — |
 
 Todo se desbloquea con los requisitos que ya había (nivel, lecciones, estrellas, niveles, finales, racha, ppm, partidas y retos), así que lo ya practicado cuenta. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/objetos.mjs` (9/9, puerto 8783; con `CAPTURAS=carpeta` guarda capturas y un catálogo con todos los dibujos). Se adaptó racha.mjs (los premios de racha están ahora en su pestaña). Capturas en capturas/17-12-armario/.
+
+## 29. Gráficas de velocidad y precisión por sesión, día, semana o mes · 17/12/2026
+Idea de Oscar del 16/12 (estaba en la lista de ideas; ya hecha): poder ver cómo evoluciona la velocidad a lo largo de días, semanas o meses, no solo sesión a sesión.
+
+| Qué | Dónde | Cómo quitarlo |
+|---|---|---|
+| Selector **Ver por: Sesión · Día · Semana · Mes** encima de las gráficas de Evolución › Gráficas y datos. Cambia las de **Velocidad** y **Precisión**: en Día/Semana/Mes cada punto es la media del tramo (ponderada por el tiempo de cada sesión), separando práctica y examen como antes; al pasar el ratón sale, p. ej., «Semana del 7/12 · práctica: 38 ppm (media de 9 sesiones)». Muestra hasta 60 días, 52 semanas o 36 meses. Sesión sigue siendo lo de antes (últimas 80) y es lo de serie | `js/vistas/evolucion.js` (`TRAMOS`, `agrupar`, `dibujarTramo`), `css/app.css` (bloque `.tramo` al final) | Borrar el `<div class="tramo">` en `graficas()`; queda fijo en «Sesión» |
+| Se recuerda la elección por perfil | clave `tramoGraficas` | — |
+
+Las demás gráficas ya eran por semana (constancia, filas) o no dependen del tiempo. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/tramos.mjs` (10/10, puerto 8784: por defecto, día, semana, mes, precisión, se recuerda, sin errores, oscuro y móvil claro/oscuro sin scroll lateral). Capturas en capturas/17-12-graficas-tramo/.
