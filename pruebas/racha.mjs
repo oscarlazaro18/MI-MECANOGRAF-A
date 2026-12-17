@@ -68,7 +68,7 @@ await prueba('R5', 'si la racha se corta, lo ganado se mantiene', async () => {
   ok(await page.evaluate(() => MECA.avatar.infoRacha(MECA.avatar.estado().h).actual) === 0, 'racha actual');
 });
 await prueba('R6', 'Perfil › Tu pulpo muestra los premios con su requisito y se pueden poner', async () => {
-  await page.goto(URL + '#/perfil/pulpo'); await page.waitForSelector('.armario-racha .obj');
+  await page.goto(URL + '#/perfil/pulpo'); await page.waitForSelector('.arm-pest .chip[data-p="racha"]'); await page.click('.arm-pest .chip[data-p="racha"]'); await page.waitForSelector('.armario-racha .obj');
   const n = await page.$$eval('.armario-racha .obj', b => b.length); ok(n >= 8, 'botones ' + n);
   const txt = await page.textContent('.armario-racha'); ok(/30 días/.test(txt) && /Practica 30 días seguidos/.test(txt), 'requisito');
   await page.click('.armario-racha .obj[data-id="marinero"]');

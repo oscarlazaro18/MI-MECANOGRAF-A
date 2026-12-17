@@ -735,3 +735,17 @@ Oscar pidió 5 historias más, de temas a mi elección y publicadas sin pregunta
 | La banda del garaje | Música, Humor, Series y cine | `data/historias/la-banda-del-garaje.js` |
 
 Cómo quitar una: borrar su archivo y su línea en `data/indice.js`. Pruebas: `pruebas/historias.mjs` 7/7 (puerto 8782; recorre cada historia tecleando hasta un final).
+
+## 28. Armario del pulpo ampliado: 109 cosas para personalizarlo · 17/12/2026
+Petición de Oscar: «amplía la lista de objetos y personalizaciones que le podemos hacer al pulpo e impleméntala directamente».
+
+| Qué | Dónde | Cómo quitarlo |
+|---|---|---|
+| 68 objetos nuevos (de 41 a 109): 9 colores, 7 gorros, 5 gafas, 5 complementos de cuello y 5 partes nuevas: **Fondo** (9), **Espalda** (7: capa, alas, globos, mochila cohete, aura), **Estampado** (7, sobre la cabeza y válidos para cualquier color), **En la mano** (10, en el último tentáculo) y **Compañero** (9: pececito, cangrejito, perrito buzo, tortuguita…) | data/avatar.js (listas y requisitos) y js/avatar.js (dibujos, mismo id) | Vaciar o borrar la lista en data/avatar.js |
+| Recompensas más vistosas cuanto más avanzas: galaxia (nivel 25), aura dorada y color diamante (nivel 30), dragoncito (28), aureola (26), alas de dragón (23); títulos nuevos en los niveles 30 y 35 | data/avatar.js | — |
+| Capas nuevas en el dibujo: `debajo` (fondo + espalda, detrás de los tentáculos) y `piel` (estampado, encima de la cabeza) | js/pulpo.js | Quitar `${debajo}` y `${piel}` |
+| Armario por pestañas (una parte cada vez, con contador «tengo/total»), resumen «X de 109 cosas · lo siguiente: …», botones 🎲 Al azar y Quitar todo | js/avatar.js (`armario`, `miniatura`, `resumenArmario`, `azar`, `quitarTodo`) y css/app.css (final) | — |
+| El botón «Ponérselo» del aviso grande se lo pone de verdad y abre su pestaña | js/avatar.js (`celebrar`) | — |
+| Compañero flotando y aura girando (se paran con «reducir movimiento»); el fondo no sale en el pulpo que vuela al arrastrarlo | css/app.css | — |
+
+Todo se desbloquea con los requisitos que ya había (nivel, lecciones, estrellas, niveles, finales, racha, ppm, partidas y retos), así que lo ya practicado cuenta. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/objetos.mjs` (9/9, puerto 8783; con `CAPTURAS=carpeta` guarda capturas y un catálogo con todos los dibujos). Se adaptó racha.mjs (los premios de racha están ahora en su pestaña). Capturas en capturas/17-12-armario/.

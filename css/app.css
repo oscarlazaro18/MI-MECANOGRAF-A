@@ -744,3 +744,17 @@ button.cp-texto{background:var(--b-card);text-align:left;cursor:pointer;font:inh
 @media(max-width:380px){.ini-accesos.grandes{grid-template-columns:1fr}.ag-cab{flex-direction:row;align-items:center}}
 /* Pruebas iniciales obligatorias (js/app.js «enAlta», 16/12/2026): sin menú de secciones hasta acabarlas */
 body.en-alta #nav{display:none}
+/* Armario del pulpo por pestañas y capas nuevas (fondo, espalda, estampado, mano, compañero) · PLAN.md §28 */
+.arm-resumen{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:10px 0 12px;padding:10px 14px;border-radius:12px;background:var(--card2);font-size:14.5px}
+.arm-bots{display:flex;gap:8px;flex-wrap:wrap}.arm-bots .btn{min-height:38px;padding:0 14px;font-size:14px}
+.arm-pest{gap:6px;margin-bottom:6px}.arm-pest .chip{min-height:38px;padding:0 12px;font-size:14px}
+.arm-pest .chip small{opacity:.75;font-size:11.5px}
+.arm-panel{min-height:120px}.arm-panel>.peq-txt{margin:6px 0 0}
+.mini-obj.mini-gr{width:56px;height:56px}
+.pulpo .p-masc{animation:pMasc 3.2s ease-in-out infinite alternate}
+@keyframes pMasc{from{transform:translate(0,0) rotate(-3deg)}to{transform:translate(2px,-6px) rotate(3deg)}}
+.pulpo .p-aura{transform-box:view-box;transform-origin:100px 76px;animation:pAura 14s linear infinite}
+@keyframes pAura{to{transform:rotate(360deg)}}
+.pa-vuelo .p-fondo{display:none}
+@media (prefers-reduced-motion:reduce){.pulpo .p-masc,.pulpo .p-aura{animation:none}}
+@media(max-width:640px){.arm-pest{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}.arm-pest .chip{flex:none}.arm-resumen{font-size:13.5px}}
