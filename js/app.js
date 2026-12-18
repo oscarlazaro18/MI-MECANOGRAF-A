@@ -99,6 +99,8 @@
       if (v) {
         limpiar = v.render(main, partes.slice(1)) || null; document.title = (v.titulo ? v.titulo + ' · ' : '') + 'Octavio';
         if (MECA.consejoAprender) MECA.consejoAprender.tras(main, r, partes.slice(1));
+        /* mini tutorial de 4 tarjetas, una sola vez al terminar el alta (js/tutorial.js) */
+        if (MECA.tutorial) MECA.tutorial.tras(r);
       }
       else if (PROXIMAMENTE[r]) {
         main.innerHTML = `<section class="band"><div class="wrap"><div class="prox">${MECA.pulpo({ animo: 'animo' })}<div><h1>${PROXIMAMENTE[r]}</h1><p class="mute">Esta sección llega en la próxima fase. Mientras tanto, puedes practicar con textos de tus temas o hacer un examen.</p><div class="acts"><a class="btn" href="#/practica">Ir a Práctica</a><a class="btn alt" href="#/inicio">Volver al inicio</a></div></div></div></div></section>`;

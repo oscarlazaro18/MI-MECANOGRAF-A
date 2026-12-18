@@ -775,3 +775,16 @@ Pedido por Oscar: su pareja empezó desde F y J y los minijuegos se le hacían c
 | **Arreglo**: algunos días el reto del día «Juega 2 partidas de…» apuntaba a un minijuego inexistente (5 días de cada 400) por un desplazamiento con signo | `js/retos.js` (`>>>`) | — |
 
 Para deshacerlo todo: `git revert` del commit de esta sección.
+
+## 32. Mini tutorial de 4 tarjetas para quien empieza · 18/12/2026
+Idea 4 de la lista de Oscar («hazla como tú quieras»). En vez de explicar las 11 pestañas una a una (eso ya lo hacen las tarjetas de Inicio, §24), las agrupa en **4 ideas** con Octavio: 1) Aprende desde cero (Aprender, Minijuegos); 2) Practica con lo que te gusta (Entrenador personal, Práctica, Crea historias); 3) Mira cuánto mejoras (Examen, Fallos, Evolución); 4) Unos minutos al día y tu pulpo crece (Objetivos, XP y ropa en Perfil y ajustes). Rama `claude/project-thread-bw878t`. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/tutorial.mjs` (9/9, puerto 8787); también pasan `alta.mjs` 9/9, `pestanas.mjs` 10/10, `guia.mjs` 10/10 y `avisos.mjs` 8/8. Capturas en `capturas/18-12-tutorial/`.
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| **Ventana con 4 tarjetas** (pulpo del perfil, «1 de 4», título, 2 frases, chips de las pestañas, puntos, Atrás/Siguiente, «¡A teclear!» al final). Mientras está abierta, las pestañas de las que habla **brillan en el menú** (en PC; en móvil el menú va plegado) y el menú no se puede pulsar. Teclas: → ← para moverse, Esc para cerrar | `js/tutorial.js` (textos en `pasos()`), bloque «Mini tutorial» al final de `css/app.css` | Borrar `js/tutorial.js`, su línea en `js/datos.js` y el bloque CSS |
+| **Cuándo sale**: una sola vez, en la primera página tras terminar las 2 pruebas iniciales y elegir objetivos (Inicio, o Aprender si empieza de cero). No sale a perfiles antiguos ni a quien se saltó las pruebas antes del 16/12. Se puede saltar («Saltar el tutorial», ✕, Esc o clic fuera) | `tras()` en `js/tutorial.js`, llamada en `ir()` de `js/app.js` | Borrar la línea `MECA.tutorial.tras(r)` de `js/app.js` (deja de salir solo, pero se puede ver desde Perfil) |
+| **Volver a verlo**: botón «🐙 Ver el mini tutorial» arriba en Perfil y ajustes, o el enlace `#/perfil/tutorial` | `js/vistas/perfil.js` (`#verTut`) | Borrar el botón y su línea |
+| Se apunta en los ajustes del perfil (`tutorialVisto: 'AAAA-MM-DD'`), así entra en exportar/importar sin tocar `js/almacen.js` | `js/tutorial.js` | — |
+| **Si se publica el Pase** (§31, rama `claude/project-thread-erkffa`): la 4.ª tarjeta lo menciona sola («y en el Pase superas retos de velocidad con premio») y lo ilumina en el menú. No hay que tocar nada; al juntar las ramas, `js/datos.js` cambia en líneas distintas | `pasos()` en `js/tutorial.js` | — |
+
+Para deshacerlo todo: `git revert` del commit de esta sección.
