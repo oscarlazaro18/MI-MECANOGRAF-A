@@ -1,4 +1,4 @@
-/* Pase de retos SEMANAL (18/12/2026, PLAN.md §31 y §32). Cada semana (de lunes a domingo, hora local) la web
+/* Pase de retos SEMANAL (18/12/2026, PLAN.md §31 y §33). Cada semana (de lunes a domingo, hora local) la web
    pregunta con un aviso grande si quieres jugar el pase. Si dices que sí, eliges Fácil, Medio o Difícil y esa
    dificultad queda FIJA hasta el lunes siguiente (cambiarla a mitad de semana le quitaría la gracia). Si dices
    que no, esa semana no hay pase (desde #/pase puedes apuntarte más tarde, pero igual con dificultad fija).
@@ -184,7 +184,9 @@
       const r = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/')[0];
       if (['hola', 'prueba', 'bienvenida', 'invitado', 'pase'].includes(r)) return;
       if (MECA.motorActivo && MECA.motorActivo.activo && MECA.motorActivo.activo()) return;
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open]') || document.getElementById('tutorial')) return;
+      const alta = A.get('alta', null); /* el mini tutorial (js/tutorial.js) va antes: el aviso sale en la siguiente sección */
+      if (MECA.tutorial && alta && alta.metas && !A.ajustes().tutorialVisto) return;
       if (alDia().pista !== null) return;
       abrirAviso();
     }, 900);
