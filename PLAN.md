@@ -16,7 +16,8 @@ Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y 
 - Ajustar los umbrales de objetivos (data/config.js) cuando haya datos reales de uso.
 - Recordatorio periódico para exportar los datos.
 - **Idea de Oscar (18/12/2026, solo anotada): explicar en la web por qué merece la pena aprender técnica correcta aunque ya escribas rápido sin ella.** Argumentos: sin técnica el techo suele estar en 40-55 ppm y con técnica en 60-80 o más; menos errores, ritmo más constante y menos cansancio. Y el ahorro de tiempo: subir 20 ppm ahorra unos 8 min por cada 1.000 palabras (~25 min al día escribiendo 3.000 palabras, unas 90-150 h al año). Sitios posibles: la bienvenida o la prueba de nivel inicial, la pantalla de resultados, o la intro de las lecciones. Va junto a la idea ya anotada de «mostrar cuánto tiempo ahorras al mejorar tu velocidad».
-- **Pase de retos con dificultades (18/12/2026): HECHO pero SIN PUBLICAR, pendiente de que Oscar decida.** Pestaña «🏁 Pase» con pistas Fácil/Medio/Difícil de 15 retos de tiempo + ppm + precisión, XP y 9 premios del armario (detalle en §31). Está solo en la rama `claude/project-thread-erkffa` (commit 3e32b9e, sobre main a255a4e), con pruebas `pruebas/pase.mjs` 10/10 y capturas en `capturas/18-12-pase/`. Para publicarlo: fusionar esa rama en `main` y subir `main` a `gh-pages`; si mientras tanto main ha avanzado, fusionar primero main en la rama y volver a pasar las pruebas.
+- **Idea de Oscar (18/12/2026, solo anotada): reducir el número de pestañas** (con el Pase hay 12; quitar 2 metiendo unas dentro de otras). Propuestas: A) Fallos dentro de Entrenador personal y Examen dentro de Práctica; B) Minijuegos dentro de Aprender y Crea historias dentro de Práctica. Pendiente de que elija.
+- **Pase de retos (18/12/2026): PUBLICADO como pase semanal (§33)** con el sí de Oscar (ese día por la noche).
 
 ### Ampliación nocturna (14-15/12/2026): qué se añadió y cómo quitar cada cosa
 Cada función va en su propio commit y en archivos separados. Para quitar una, basta con revertir su commit (`git revert <commit>`) o seguir los pasos de su línea.
@@ -787,6 +788,9 @@ Pedido por Oscar: «poner distintas dificultades a las cosas; en el pase de bata
 | **Premios**: +20 / +35 / +60 XP por reto según la pista, y en los retos 5, 10 y 15 de cada pista un objeto nuevo del armario (9 en total, solo se consiguen así): Fácil = Insignia de hoja, Brote nuevo, Pradera; Medio = Gafas deportivas, Cronómetro, Alas de rayo; Difícil = Casco de carreras, Llamas, Fondo de campeón | `data/avatar.js` (requisitos `paseFacil`/`paseMedio`/`paseDificil`), `js/avatar.js` (dibujos, XP y textos de requisito) | Borrar esos 9 objetos de `data/avatar.js` |
 | **Objetivos** muestra arriba una línea con el reto en el que vas y enlace al pase | `js/vistas/evolucion.js` | Quitar `MECA.pase.linea()` |
 | Se guarda en la clave `pase` del perfil (entra en exportar/restaurar y en «Borrar historial») | `js/almacen.js` | — |
+
+> **Cambiado el 18/12/2026 por la noche (§33):** el pase pasa a ser **semanal**, con 10 retos por semana y la dificultad fija hasta el lunes. Lo de arriba describe la primera versión.
+
 ## 32. Mini tutorial de 4 tarjetas para quien empieza · 18/12/2026
 Idea 4 de la lista de Oscar («hazla como tú quieras»). En vez de explicar las 11 pestañas una a una (eso ya lo hacen las tarjetas de Inicio, §24), las agrupa en **4 ideas** con Octavio: 1) Aprende desde cero (Aprender, Minijuegos); 2) Practica con lo que te gusta (Entrenador personal, Práctica, Crea historias); 3) Mira cuánto mejoras (Examen, Fallos, Evolución); 4) Unos minutos al día y tu pulpo crece (Objetivos, XP y ropa en Perfil y ajustes). Rama `claude/project-thread-bw878t`. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/tutorial.mjs` (9/9, puerto 8787); también pasan `alta.mjs` 9/9, `pestanas.mjs` 10/10, `guia.mjs` 10/10 y `avisos.mjs` 8/8. Capturas en `capturas/18-12-tutorial/`.
 
@@ -799,3 +803,27 @@ Idea 4 de la lista de Oscar («hazla como tú quieras»). En vez de explicar las
 | **Si se publica el Pase** (§31, rama `claude/project-thread-erkffa`): la 4.ª tarjeta lo menciona sola («y en el Pase superas retos de velocidad con premio») y lo ilumina en el menú. No hay que tocar nada; al juntar las ramas, `js/datos.js` cambia en líneas distintas | `pasos()` en `js/tutorial.js` | — |
 
 Para deshacerlo todo: `git revert` del commit de esta sección.
+
+## 33. Pase de retos semanal con la dificultad fija hasta el lunes · 18/12/2026
+Pedido por Oscar: «que sea semanal y que una vez elijas la dificultad no puedas echarte atrás, porque si no, no sirve de nada ir cambiando de dificultad. Al principio de la semana te pregunta si lo quieres jugar con un aviso y que selecciones la dificultad». Rama `claude/project-thread-mq17kq` (sobre §31 y §32). Publicado en main y gh-pages con su sí (se fue a dormir y pidió publicarlo directamente). Pruebas: `NODE_PATH=$(npm root -g) node pruebas/pase.mjs` (12/12, puerto 8786, ~1 min 30 s). Capturas en `capturas/18-12-pase-semanal/`.
+
+Decisiones tomadas (Oscar dijo «decide tú»):
+- **Semana = de lunes a domingo, hora del navegador.** El lunes empieza otra; no hace falta ninguna tarea programada: al abrir la web se nota el cambio de semana.
+- **10 retos por semana** (antes 15 de golpe): unos 2 al día cabe en una semana normal. Suben menos que antes para que se puedan acabar en 7 días: Fácil 30 s, 10→24 ppm, 88→93 %; Medio 45 s, 25→42 ppm, 92→95 %; Difícil 60 s, 45→68 ppm, 95→97 %. Quien acabe una semana puede subir de dificultad la siguiente.
+- **Lo no superado se pierde el domingo a medianoche.** La semana se guarda en un historial («La semana pasada: 7 de 10 retos en Medio», que sale en el aviso del lunes).
+- **Los 9 objetos del armario no se pierden y siguen acumulándose**: se ganan al llevar 5, 10 y 15 retos superados **en total** en cada dificultad, sumando semanas (Fácil: semana 1 da 2 objetos y la 2.ª el 3.º). Lo ya desbloqueado nunca se quita. En el camino se ve en qué reto de la semana cae cada premio.
+- **Completar los 10 retos de la semana da XP extra** (3 × la XP de un reto: +60 / +105 / +180).
+- **Aviso grande al empezar la semana** (ventana en el centro con el pulpo): «¿Quieres jugarlo esta semana?», 3 tarjetas Fácil/Medio/Difícil (con «para ti» en la recomendada), botón «Jugar esta semana en …» y «Esta semana no juego». Hay que contestar (Esc no lo cierra). Sale en la primera sección que abras en la semana, no durante las pruebas de un perfil nuevo, ni en el saludo, ni encima del mini tutorial (§32: sale en la sección siguiente), ni mientras escribes. Un perfil nuevo lo ve en cuanto termina el alta.
+- **Si dices que no**, esa semana no hay pase y las prácticas no cuentan. Desde la pestaña Pase puedes apuntarte más tarde («Me lo he pensado: quiero jugar»); entonces la dificultad también queda fija. Lo que nunca se puede es cambiar de una dificultad a otra.
+- **Sin pestañas nuevas**: todo va dentro de la pestaña «🏁 Pase» que ya existía y de la línea de Objetivos.
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| **Pase semanal**: clave `pase` con `semana` (lunes), `pista` (null = sin decidir, `'no'`, o la dificultad), `hechos` de la semana, `total` por dificultad (da los objetos) e `historial`. Convierte sola la versión de §31 (sus retos pasan a `total`). `elegir()` se niega si ya hay dificultad | `js/pase.js` (`N`, `PISTAS`, `EXTRA`, `leer`, `elegir`, `evaluar`) | Volver a la versión de §31: `git revert` de los commits de esta sección |
+| **Aviso del lunes** (`dialog.ps-dlg`). No sale con navegador automático (`navigator.webdriver`) para no tapar las pruebas de otras partes; `pase.mjs` lo activa con `MECA.pase.avisoEnPruebas = true` | `js/pase.js` (`quizaPreguntar`, `abrirAviso`, `htmlElegir`), bloque «Pase de retos» de `css/app.css` | Borrar las 3 líneas `window.addEventListener`/`quizaPreguntar()` tras `abrirAviso` (entonces se elige al entrar en la pestaña Pase) |
+| **Pestaña Pase**: sin cambiar de dificultad; arriba «⚡ Medio 🔒 fija hasta el lunes», semana, días que quedan, retos x/10 y premios conseguidos de 9; camino de 10 retos con el dibujo del premio donde toca; «¡Semana completada!» al acabar. Sin decidir o con «no», la misma elección del aviso dentro de la página | `js/pase.js` (`vistaPista`, `vistaJugar`), `css/app.css` | — |
+| **Objetivos**: la línea del pase dice el reto de la semana, «Semana nueva: elige…» o «Esta semana no juegas» | `js/pase.js` (`linea`) | — |
+| Texto de requisito de los 9 objetos: «… (se suman todas las semanas)» | `js/avatar.js` (`REQ_TXT`) | — |
+| El texto de «¡A por él!» es más largo (1.000 caracteres por minuto) para que no se acabe antes de tiempo a quien escribe muy rápido | `js/pase.js` (`texto`) | — |
+
+Para deshacerlo todo: `git revert` de los commits de esta sección.
