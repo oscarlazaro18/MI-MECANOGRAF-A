@@ -852,6 +852,30 @@ dialog.ps-dlg::backdrop{background:rgba(0,0,0,.6)}
 .ps-prox small{font-size:13px;line-height:1.35}
 .ps-actual>div:first-child{flex:1 1 380px}
 .ps-nodo.premio .ps-bola{font-size:22px}
+/* ---------- Tiempo ahorrado y técnica (js/ahorro.js) ---------- */
+.ah-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.6;font-size:15px;cursor:pointer}
+.ah-x:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.ah-frase{position:relative;display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 40px 8px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,transparent);font-size:15px;text-align:left}
+.ah-frase a{color:var(--acc);font-weight:600;white-space:nowrap}
+.ah-frase .ah-x{top:2px;right:2px}
+.ah-tec{position:relative;margin:14px 0 18px;padding:12px 44px 10px 16px;border-radius:16px;background:color-mix(in srgb,var(--acc) 10%,var(--b-card));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);color:var(--b-ink);text-align:left}
+.ah-tec>b{font-size:16px}
+.ah-tec ul{list-style:none;margin:8px 0 6px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ah-tec li{display:flex;gap:10px;font-size:14px;line-height:1.35}
+.ah-tec li>span:first-child{font-size:20px;line-height:1}
+.ah-tec small{color:var(--b-mute);font-size:13px}
+.ah-calc .ah-entrada{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-weight:600}
+.ah-calc input{width:84px;min-height:42px;font:600 18px/1 'JetBrains Mono',monospace;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;margin:0 4px}
+.ah-origen{margin:6px 0 12px;font-size:14px}
+.ah-grande{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;background:var(--card);border-radius:16px;padding:14px 18px;margin-bottom:10px}
+.ah-grande b{font-size:30px;color:var(--acc)}
+.ah-usos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ah-uso{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.ah-uso .ah-ico{font-size:26px}
+.ah-uso small{display:block;color:var(--mute);font-size:13px;line-height:1.25}
+.ah-cifras{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.ah-cifras b{font-size:18px}
+@media(max-width:760px){.ah-tec ul,.ah-usos{grid-template-columns:1fr}.ah-tec ul{gap:6px}}
 /* Mini tutorial (18/12/2026, js/tutorial.js; PLAN.md §32). Para quitarlo: borra este bloque */
 .tut-fondo{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,18,.55);backdrop-filter:blur(2px)}
 .tut{position:relative;display:flex;gap:22px;align-items:center;width:min(640px,100%);padding:26px 28px 18px;border-radius:22px;background:var(--card);color:var(--ink);border:2px solid var(--acc);box-shadow:0 24px 60px -16px var(--sombra)}

@@ -50,8 +50,10 @@
         <div class="saludo compacto" id="pIntro">${MECA.avatar ? MECA.avatar.miPulpo({ animo: 'animo', clase: 'bota' }) : MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div>
           <h1>${i === 0 ? `¡Encantado, ${U.esc(p.nombre)}! Vamos a ver cómo escribes` : '¡Una más y listo!'}</h1>
           <p class="mute">${i === 0 ? (a.principiante ? 'Son dos pruebas muy cortas de 30 segundos con palabras sencillas. Si aún no sabes escribir con todos los dedos, no pasa nada: escribe como puedas, despacio. Es solo para saber de dónde partes; después empezamos a aprender paso a paso.' : 'Son dos pruebas cortas de 30 segundos con textos de tus temas. No es un examen de verdad: escribe tranquilo, como te salga. Con esto sé de dónde partes y te propongo un objetivo a tu medida.') : 'La segunda prueba confirma tu nivel. Igual que antes: 30 segundos, a tu ritmo.'}</p>
-          <div class="acts"><button class="btn" id="pGo">Empezar la prueba ${i + 1} de ${N}</button></div></div></div>
+          <div class="acts"><button class="btn" id="pGo">Empezar la prueba ${i + 1} de ${N}</button></div>
+          ${i === 0 && !a.principiante && MECA.ahorro ? MECA.ahorro.tarjetaTecnica() : ''}</div></div>
         <div id="pEsc"></div></div></section>`;
+      if (MECA.ahorro) MECA.ahorro.enlazar(main);
       U.$('#pGo', main).onclick = () => {
         const { txt, ids } = a.principiante ? textoSencillo() : textoPrueba();
         U.$('#pIntro', main).hidden = true;
@@ -64,10 +66,12 @@
             a.pruebas = i + 1; guardarAlta(a);
             VU().mostrarResultado(esc, res, {
               titulo: 'palabras por minuto',
-              nota: i + 1 < N ? '¡Prueba hecha! Ahora la segunda.' : a.principiante ? '¡Hecho! Ya sé de dónde partes. Elige tus objetivos y empezamos a aprender.' : '¡Hecho! Ya sé tu nivel. Vamos a elegir tus objetivos.',
+              nota: (i + 1 < N ? '¡Prueba hecha! Ahora la segunda.' : a.principiante ? '¡Hecho! Ya sé de dónde partes. Elige tus objetivos y empezamos a aprender.' : '¡Hecho! Ya sé tu nivel. Vamos a elegir tus objetivos.') +
+                (MECA.ahorro && !a.principiante ? MECA.ahorro.frase(res.ppm, { enlace: false, inicio: null }) : ''),
               botones: `<button class="btn" data-a="sig">${i + 1 < N ? 'Ir a la prueba 2' : 'Elegir mis objetivos'}</button>`
             });
             esc.res.querySelector('[data-a=sig]').onclick = () => MECA.ir();
+            if (MECA.ahorro) MECA.ahorro.enlazar(esc.res);
           }
         });
         esc.motor.foco();
