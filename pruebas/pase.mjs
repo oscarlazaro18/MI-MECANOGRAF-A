@@ -91,7 +91,7 @@ await prueba('P6', 'Reto 5 de la semana = 5 en total en Fácil: se desbloquea la
   for (let i = 0; i < 4; i++) await sesion({ seccion: 'practica', modo: 'pase', titulo: 'x' }, 60, 99, 31);
   const d = await page.evaluate(() => ({ h: MECA.pase.hechosSemana(), hoja: MECA.avatar.estado().libres.has('cuello:hoja'), brote: MECA.avatar.estado().libres.has('gorros:brote') }));
   ok(d.h === 5 && d.hoja && !d.brote, JSON.stringify(d));
-  await ir('#/pase', '.ps-camino'); await sinPremio(); await page.waitForTimeout(400);
+  await ir('#/objetivos', '.ps-linea'); await ir('#/pase', '.ps-camino'); await page.waitForTimeout(500); await sinPremio(); await page.waitForTimeout(500);
   await page.screenshot({ path: '/tmp/pase-pc-claro.png' });
 });
 await prueba('P7', 'Lunes siguiente: lo no superado se pierde, los premios y el total se quedan y vuelve el aviso', async () => {

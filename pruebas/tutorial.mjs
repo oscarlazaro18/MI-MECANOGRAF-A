@@ -93,10 +93,14 @@ await prueba('T7', 'Mientras está abierto, las teclas no llegan a la página y 
   await page.keyboard.press('Escape');
 });
 await prueba('T8', 'Si existe la pestaña Pase, la 4.ª tarjeta la menciona', async () => {
-  const sin = await page.evaluate(() => MECA.tutorial.pasos()[3].txt.includes('Pase'));
+  /* desde el 18/12 el Pase está publicado: «sin» quita un momento su enlace del menú; «con» lo pone si falta */
+  const sin = await page.evaluate(() => {
+    const a = document.querySelector('#navLinks [data-r="pase"]'), li = a && a.closest('li'), padre = li && li.parentNode, sig = li && li.nextSibling;
+    if (li) li.remove(); const r = MECA.tutorial.pasos()[3].txt.includes('Pase'); if (li) padre.insertBefore(li, sig); return r;
+  });
   const con = await page.evaluate(() => {
-    const li = document.createElement('li'); li.innerHTML = '<a href="#/pase" data-r="pase">🏁 Pase</a>'; document.getElementById('navLinks').appendChild(li);
-    MECA.pase = {}; const r = MECA.tutorial.pasos()[3]; li.remove(); delete MECA.pase; return r.txt.includes('Pase') && r.tabs.some(t => t[0] === 'pase');
+    let li = null; if (!document.querySelector('#navLinks [data-r="pase"]')) { li = document.createElement('li'); li.innerHTML = '<a href="#/pase" data-r="pase">🏁 Pase</a>'; document.getElementById('navLinks').appendChild(li); }
+    const habia = !!MECA.pase; if (!habia) MECA.pase = {}; const r = MECA.tutorial.pasos()[3]; if (li) li.remove(); if (!habia) delete MECA.pase; return r.txt.includes('Pase') && r.tabs.some(t => t[0] === 'pase');
   });
   ok(!sin && con, `sin pase: ${sin}, con pase: ${con}`);
 });
