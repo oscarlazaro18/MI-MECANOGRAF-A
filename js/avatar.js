@@ -186,7 +186,7 @@
     nivel: n => `Llega al nivel ${n}`, lecciones: n => `Completa ${n} lecciones de Iniciación`, estrellas3: n => `Saca 3 estrellas en ${n} lecciones`,
     niveles: n => `Supera ${n} niveles de Intermedio o Avanzado`, finales: n => `Descubre ${n} ${n === 1 ? 'final' : 'finales'} de Historias`,
     racha: n => `Practica ${n} días seguidos`, ppm: n => `Escribe 1 minuto a ${n} ppm con 90% de precisión`, juegos: n => `Juega ${n} partidas en Minijuegos`, retos: n => `Supera ${n} retos del día`,
-    paseFacil: n => `Supera ${n} retos del pase en Fácil`, paseMedio: n => `Supera ${n} retos del pase en Medio`, paseDificil: n => `Supera ${n} retos del pase en Difícil`
+    paseFacil: n => `Supera ${n} retos del pase en Fácil (se suman todas las semanas)`, paseMedio: n => `Supera ${n} retos del pase en Medio (se suman todas las semanas)`, paseDificil: n => `Supera ${n} retos del pase en Difícil (se suman todas las semanas)`
   };
   function cumple(req, h, nv) {
     if (!req) return true;
