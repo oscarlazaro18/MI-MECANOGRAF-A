@@ -4,7 +4,7 @@
   let limpiar = null;
 
   const PROXIMAMENTE = {
-    iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado', historias: 'Crea historias'
+    iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado'
   };
 
   /* B04: versión del acento que da al menos 4,5:1 con texto blanco (#f0532d → #c43c18 aprox.) */
@@ -81,6 +81,8 @@
     MECA.teclaJuego = null;
     const partes = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/').map(decodeURIComponent);
     let r = partes[0];
+    /* 18/12/2026: «Crea historias» vive dentro de Práctica; las direcciones viejas siguen valiendo */
+    if (r === 'historias') { location.replace('#/practica/historias' + partes.slice(1).map(x => '/' + encodeURIComponent(x)).join('')); return; }
     if (!A.activo() && r !== 'bienvenida' && r !== 'invitado') { location.replace('#/bienvenida'); return; }
     /* Con un perfil ya creado, la bienvenida no vuelve a pedir el nombre (salvo «nuevo perfil») */
     if (r === 'bienvenida' && A.activo() && partes[1] !== 'nuevo') { location.replace('#/inicio'); return; }
@@ -99,6 +101,8 @@
       if (v) {
         limpiar = v.render(main, partes.slice(1)) || null; document.title = (v.titulo ? v.titulo + ' · ' : '') + 'Octavio';
         if (MECA.consejoAprender) MECA.consejoAprender.tras(main, r, partes.slice(1));
+        /* mini tutorial de 4 tarjetas, una sola vez al terminar el alta (js/tutorial.js) */
+        if (MECA.tutorial) MECA.tutorial.tras(r);
       }
       else if (PROXIMAMENTE[r]) {
         main.innerHTML = `<section class="band"><div class="wrap"><div class="prox">${MECA.pulpo({ animo: 'animo' })}<div><h1>${PROXIMAMENTE[r]}</h1><p class="mute">Esta sección llega en la próxima fase. Mientras tanto, puedes practicar con textos de tus temas o hacer un examen.</p><div class="acts"><a class="btn" href="#/practica">Ir a Práctica</a><a class="btn alt" href="#/inicio">Volver al inicio</a></div></div></div></div></section>`;

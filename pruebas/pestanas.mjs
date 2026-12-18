@@ -27,17 +27,17 @@ async function preparar(aj = {}) {
 }
 const ir = async (h, sel) => { await page.evaluate(h => { location.hash = '#/x'; location.hash = h; }, h); if (sel) await page.waitForSelector(sel, { timeout: 5000 }); else await page.waitForTimeout(150); };
 
-await prueba('P1', 'Menú en el orden nuevo, con «Entrenador personal» y «Crea historias»', async () => {
+await prueba('P1', 'Menú en el orden nuevo, con «Entrenador personal» (Crea historias está dentro de Práctica desde el 18/12)', async () => {
   await preparar(); await ir('#/inicio', '.inicio');
   const t = await page.$$eval('#navLinks > li > a', as => as.map(a => a.textContent.trim()));
-  const esperado = ['Inicio', 'Objetivos', '🐙 Aprender', '🎮 Minijuegos', 'Entrenador personal', 'Práctica', 'Crea historias', 'Examen', 'Fallos', 'Evolución', 'Perfil y ajustes'];
+  const esperado = ['Inicio', 'Objetivos', '🐙 Aprender', '🎮 Minijuegos', 'Entrenador personal', 'Práctica', 'Examen', 'Fallos', 'Evolución', 'Perfil y ajustes'];
   ok(JSON.stringify(t) === JSON.stringify(esperado), JSON.stringify(t));
   const filas = await page.$$eval('#navLinks > li', ls => new Set(ls.map(l => Math.round(l.getBoundingClientRect().top))).size);
   ok(filas === 1, 'el menú ocupa ' + filas + ' filas a 1366 px');
 });
 await prueba('P2', 'Títulos: Crea historias y Entrenador personal; la pestaña se marca al entrar', async () => {
-  await ir('#/historias', 'h1'); ok(/Crea historias/.test(await page.textContent('h1')), 'h1 historias');
-  ok(await page.evaluate(() => document.querySelector('#navLinks [data-r=historias]').classList.contains('on')), 'no marcada');
+  await ir('#/historias', '.historias'); ok(/Crea historias/.test(await page.textContent('.pr-tabs [aria-selected=true]')), 'pestaña Crea historias');
+  ok(await page.evaluate(() => document.querySelector('#navLinks [data-r=practica]').classList.contains('on')), 'Práctica no marcada');
   await ir('#/entrenar', 'h1'); ok(/Entrenador personal/.test(await page.textContent('h1')), 'h1 entrenar');
   ok(await page.evaluate(() => document.querySelector('#navLinks [data-r=entrenar]').classList.contains('on')), 'no marcada');
   ok((await page.title()).startsWith('Entrenador personal'), await page.title());

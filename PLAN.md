@@ -15,7 +15,7 @@ Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y 
 - Escribir a mano las lecciones 5-26 de Iniciación si las generadas se quedan cortas.
 - Ajustar los umbrales de objetivos (data/config.js) cuando haya datos reales de uso.
 - Recordatorio periódico para exportar los datos.
-- **Idea de Oscar (18/12/2026, solo anotada): explicar en la web por qué merece la pena aprender técnica correcta aunque ya escribas rápido sin ella.** Argumentos: sin técnica el techo suele estar en 40-55 ppm y con técnica en 60-80 o más; menos errores, ritmo más constante y menos cansancio. Y el ahorro de tiempo: subir 20 ppm ahorra unos 8 min por cada 1.000 palabras (~25 min al día escribiendo 3.000 palabras, unas 90-150 h al año). Sitios posibles: la bienvenida o la prueba de nivel inicial, la pantalla de resultados, o la intro de las lecciones. Va junto a la idea ya anotada de «mostrar cuánto tiempo ahorras al mejorar tu velocidad».
+- **HECHO el 18/12/2026 (§34).** ~~Idea de Oscar (18/12/2026, solo anotada): explicar en la web por qué merece la pena aprender técnica correcta aunque ya escribas rápido sin ella.** Argumentos: sin técnica el techo suele estar en 40-55 ppm y con técnica en 60-80 o más; menos errores, ritmo más constante y menos cansancio. Y el ahorro de tiempo: subir 20 ppm ahorra unos 8 min por cada 1.000 palabras (~25 min al día escribiendo 3.000 palabras, unas 90-150 h al año). Sitios posibles: la bienvenida o la prueba de nivel inicial, la pantalla de resultados, o la intro de las lecciones. Va junto a la idea ya anotada de «mostrar cuánto tiempo ahorras al mejorar tu velocidad».~~
 
 ### Ampliación nocturna (14-15/12/2026): qué se añadió y cómo quitar cada cosa
 Cada función va en su propio commit y en archivos separados. Para quitar una, basta con revertir su commit (`git revert <commit>`) o seguir los pasos de su línea.
@@ -775,3 +775,41 @@ Pedido por Oscar: su pareja empezó desde F y J y los minijuegos se le hacían c
 | **Arreglo**: algunos días el reto del día «Juega 2 partidas de…» apuntaba a un minijuego inexistente (5 días de cada 400) por un desplazamiento con signo | `js/retos.js` (`>>>`) | — |
 
 Para deshacerlo todo: `git revert` del commit de esta sección.
+
+## 32. Mini tutorial de 4 tarjetas para quien empieza · 18/12/2026
+Idea 4 de la lista de Oscar («hazla como tú quieras»). En vez de explicar las 11 pestañas una a una (eso ya lo hacen las tarjetas de Inicio, §24), las agrupa en **4 ideas** con Octavio: 1) Aprende desde cero (Aprender, Minijuegos); 2) Practica con lo que te gusta (Entrenador personal, Práctica, Crea historias); 3) Mira cuánto mejoras (Examen, Fallos, Evolución); 4) Unos minutos al día y tu pulpo crece (Objetivos, XP y ropa en Perfil y ajustes). Rama `claude/project-thread-bw878t`. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/tutorial.mjs` (9/9, puerto 8787); también pasan `alta.mjs` 9/9, `pestanas.mjs` 10/10, `guia.mjs` 10/10 y `avisos.mjs` 8/8. Capturas en `capturas/18-12-tutorial/`.
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| **Ventana con 4 tarjetas** (pulpo del perfil, «1 de 4», título, 2 frases, chips de las pestañas, puntos, Atrás/Siguiente, «¡A teclear!» al final). Mientras está abierta, las pestañas de las que habla **brillan en el menú** (en PC; en móvil el menú va plegado) y el menú no se puede pulsar. Teclas: → ← para moverse, Esc para cerrar | `js/tutorial.js` (textos en `pasos()`), bloque «Mini tutorial» al final de `css/app.css` | Borrar `js/tutorial.js`, su línea en `js/datos.js` y el bloque CSS |
+| **Cuándo sale**: una sola vez, en la primera página tras terminar las 2 pruebas iniciales y elegir objetivos (Inicio, o Aprender si empieza de cero). No sale a perfiles antiguos ni a quien se saltó las pruebas antes del 16/12. Se puede saltar («Saltar el tutorial», ✕, Esc o clic fuera) | `tras()` en `js/tutorial.js`, llamada en `ir()` de `js/app.js` | Borrar la línea `MECA.tutorial.tras(r)` de `js/app.js` (deja de salir solo, pero se puede ver desde Perfil) |
+| **Volver a verlo**: botón «🐙 Ver el mini tutorial» arriba en Perfil y ajustes, o el enlace `#/perfil/tutorial` | `js/vistas/perfil.js` (`#verTut`) | Borrar el botón y su línea |
+| Se apunta en los ajustes del perfil (`tutorialVisto: 'AAAA-MM-DD'`), así entra en exportar/importar sin tocar `js/almacen.js` | `js/tutorial.js` | — |
+| **Si se publica el Pase** (§31, rama `claude/project-thread-erkffa`): la 4.ª tarjeta lo menciona sola («y en el Pase superas retos de velocidad con premio») y lo ilumina en el menú. No hay que tocar nada; al juntar las ramas, `js/datos.js` cambia en líneas distintas | `pasos()` en `js/tutorial.js` | — |
+## 33. «Crea historias» pasa a ser una pestaña de Práctica (menú de 11 a 10 pestañas) · 18/12/2026
+Pedido por Oscar para reducir pestañas del menú (de las propuestas, por ahora solo esta). Rama `claude/project-thread-e77ypd`.
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| Fuera **Crea historias** del menú principal; ahora es la última pestaña de Práctica, **✨ Crea historias** (Textos, Ejercicios rápidos, Mis textos, Libros, Citas, Crea historias), con su frase de explicación debajo | `index.html`, `js/vistas/practica.js` (`cabecera`, `QUE.historias`, `render`), `js/vistas/historias.js` (`lista` recibe la cabecera de Práctica; `BASE`) | Volver a poner `<li><a href="#/historias" data-r="historias">Crea historias</a></li>` tras Práctica en `index.html` y quitar la línea de redirección de `js/app.js` |
+| Dirección nueva `#/practica/historias` y `#/practica/historias/<id>`; las viejas `#/historias…` redirigen solas (marcadores, enlaces antiguos) | `js/app.js` (`ir`) | La línea `if (r === 'historias')` |
+| Inicio (tarjeta Crea historias y «Seguir la historia»), reto del día, mini reto y «Seguimos donde lo dejamos» apuntan a la dirección nueva; la última historia se sigue guardando como `{ r: 'historias', id }` (vale para perfiles antiguos) | `js/guia.js`, `js/vistas/hola.js`, `js/retos.js`, `js/vistas/inicio.js` | Sin cambiar no se rompe nada: las viejas redirigen |
+| El consejo de Aprender cuenta Crea historias como sección aparte, igual que antes | `js/consejo-aprender.js` (`tras`) | — |
+
+**Mini tutorial (§32)**: su tarjeta 2 ahora dice «…En **Práctica** escribes textos de tus temas y, dentro de Práctica, en **Crea historias** decides cómo sigue la historia», y ya no ilumina una pestaña «Historias» (solo Entrenador y Práctica) (`js/tutorial.js`).
+
+Pruebas: `NODE_PATH=$(npm root -g) node pruebas/historias-practica.mjs` (7/7, puerto 8788); ajustadas `pestanas.mjs` P1/P2 (10/10); siguen pasando `historias.mjs`, `practica.mjs`, `guia.mjs`, `extras.mjs` (usan las direcciones viejas, así que prueban también la redirección). Capturas en `capturas/18-12-historias-practica/`.
+
+Para deshacerlo todo: `git revert` del commit de esta sección.
+
+## 34. Tiempo que ahorras al escribir más rápido y por qué merece la pena la técnica · 18/12/2026
+
+Idea 3 de Oscar. Todo en `js/ahorro.js` (clave por perfil `ahorro`). Son estimaciones: cuentan solo el tiempo tecleando.
+
+| Qué | Dónde | Cómo quitarlo |
+|---|---|---|
+| Calculadora: con tu ppm actual (media de las 5 últimas sesiones; 40 si no hay) y una meta (+20 por defecto, botones +10/+20/+30) muestra los minutos que ahorras por cada 1.000 palabras, y al día y al año con uso ligero (~1.000 palabras/día), normal (~3.000) o intenso (~6.000). Al año = de 230 días (5 a la semana) a 365. Ej.: 40→60 ppm = 8 min/1.000 palabras, 25 min/día y 96-152 h/año en uso normal. | Evolución › subpestaña «Tiempo ahorrado» (`#/evolucion/ahorro`), no es pestaña del menú | Línea `PESTANAS.push(['ahorro'…])` en `js/vistas/evolucion.js` |
+| Frase en el resultado: «Al empezar (25 ppm), 3.000 palabras te llevaban 2 h; a esta velocidad, 75 min. Ya ahorras…» o, si no has mejorado aún, «a esta velocidad 3.000 palabras te llevan 75 min; con 10 ppm más, 60». Con ✕ para no volver a verla (`ahorro.frase=false`). | Resultado del examen (con enlace a la calculadora) y de las pruebas de nivel del alta (sin enlace; no en principiantes) | Las llamadas a `MECA.ahorro.frase` en `js/vistas/examen.js` y `js/vistas/prueba.js` |
+| Tarjeta «¿Por qué aprender la técnica?»: techo 40-55 ppm sin técnica frente a 60-80 o más con ella, menos errores y ritmo constante, menos cansancio; «rangos orientativos; al principio irás algo más lento». Cerrable con ✕ (`ahorro.tecnica=false`), no vuelve a salir. | Intro de la prueba inicial (solo quien ya sabe escribir) y mapa de Iniciación | Las llamadas a `MECA.ahorro.tarjetaTecnica` en `js/vistas/prueba.js` e `js/vistas/iniciacion.js` |
+
+Quitarlo todo: borrar `js/ahorro.js` y su línea en `js/datos.js` (el resto comprueba `if (MECA.ahorro)`) y el bloque «Tiempo ahorrado» de `css/app.css`. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/ahorro.mjs` (puerto 8788, ~2 min). Capturas en `capturas/18-12-ahorro/`.

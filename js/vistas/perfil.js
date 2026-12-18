@@ -7,7 +7,7 @@
       const p = A.activo(), S = A.ajustes(), P = A.perfiles();
       const ACCS = A.COLORES;
       main.innerHTML = `<section class="band"><div class="wrap">
-        <div class="vista-hd"><div><h1>Perfil y ajustes</h1><p>Todo se guarda solo en este navegador. Exporta tus datos de vez en cuando para no perderlos o para llevarlos a otro ordenador.</p></div></div>
+        <div class="vista-hd"><div><h1>Perfil y ajustes</h1><p>Todo se guarda solo en este navegador. Exporta tus datos de vez en cuando para no perderlos o para llevarlos a otro ordenador.</p></div>${MECA.tutorial ? '<button type="button" class="btn alt peq" id="verTut">🐙 Ver el mini tutorial</button>' : ''}</div>
         <div class="panel seccion-perfil"><h2>Tu perfil</h2><div class="form">
           <div class="f"><label for="sName">Nombre</label><input type="text" id="sName" maxlength="30" value="${U.esc(p.nombre)}"></div>
           <div class="f"><label>Color del perfil</label><div class="dots" id="pCol">${ACCS.map(c => `<button class="dot" data-c="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${p.color === c}"></button>`).join('')}</div></div>
@@ -94,6 +94,8 @@
       $('#sRep').onchange = e => { const S = A.ajustes(); S.repeticion = e.target.checked; A.guardarAjustes(S); U.aviso('Guardado'); };
       $('#sAtajo').onchange = e => { const S = A.ajustes(); S.atajoReinicio = e.target.value; A.guardarAjustes(S); U.aviso('Guardado'); };
       $('#sFallo').onchange = e => { const S = A.ajustes(); S.modoFallo = e.target.value; S.stop = e.target.value === 'parar'; A.guardarAjustes(S); U.aviso('Guardado'); }; $('#sManos').value = S.manos || 'auto';
+      /* mini tutorial (js/tutorial.js): botón para volver a verlo; #/perfil/tutorial lo abre directamente */
+      if (MECA.tutorial) { $('#verTut').onclick = () => MECA.tutorial.abrir(); if (params[0] === 'tutorial') setTimeout(MECA.tutorial.abrir, 60); }
       if (MECA.avatar) { MECA.avatar.armario($('#armario')); if (params[0] === 'pulpo') setTimeout(() => $('#tuPulpo').scrollIntoView({ block: 'start' }), 30); }
       $('#sVida').onchange = e => guardar('mascotaVida', e.target.checked);
       $('#sBarras').onchange = e => guardar('pulpoBarras', e.target.checked);
