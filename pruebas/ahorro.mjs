@@ -1,14 +1,14 @@
 /* Pruebas del 18/12/2026: tiempo ahorrado (Evolución › Tiempo ahorrado), frase en el resultado y tarjeta de la técnica.
-   Uso: NODE_PATH=$(npm root -g) node pruebas/ahorro.mjs  (servidor local en el puerto 8788; CAPTURAS=carpeta para guardar capturas; ~2 min) */
+   Uso: NODE_PATH=$(npm root -g) node pruebas/ahorro.mjs  (servidor local en el puerto 8789; CAPTURAS=carpeta para guardar capturas; ~2 min) */
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const URL = 'http://127.0.0.1:8788/index.html';
+const URL = 'http://127.0.0.1:8789/index.html';
 const CAPS = process.env.CAPTURAS || '';
-const srv = spawn('python3', ['-m', 'http.server', '8788', '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn('python3', ['-m', 'http.server', '8789', '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 800));
 const resultados = [];
 async function prueba(id, nombre, fn) {
