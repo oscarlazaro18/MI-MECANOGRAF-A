@@ -775,3 +775,19 @@ Pedido por Oscar: su pareja empezó desde F y J y los minijuegos se le hacían c
 | **Arreglo**: algunos días el reto del día «Juega 2 partidas de…» apuntaba a un minijuego inexistente (5 días de cada 400) por un desplazamiento con signo | `js/retos.js` (`>>>`) | — |
 
 Para deshacerlo todo: `git revert` del commit de esta sección.
+
+## 33. «Crea historias» pasa a ser una pestaña de Práctica (menú de 11 a 10 pestañas) · 18/12/2026
+Pedido por Oscar para reducir pestañas del menú (de las propuestas, por ahora solo esta). Rama `claude/project-thread-e77ypd`. (El número 32 es el mini tutorial, en su propia rama.)
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| Fuera **Crea historias** del menú principal; ahora es la última pestaña de Práctica, **✨ Crea historias** (Textos, Ejercicios rápidos, Mis textos, Libros, Citas, Crea historias), con su frase de explicación debajo | `index.html`, `js/vistas/practica.js` (`cabecera`, `QUE.historias`, `render`), `js/vistas/historias.js` (`lista` recibe la cabecera de Práctica; `BASE`) | Volver a poner `<li><a href="#/historias" data-r="historias">Crea historias</a></li>` tras Práctica en `index.html` y quitar la línea de redirección de `js/app.js` |
+| Dirección nueva `#/practica/historias` y `#/practica/historias/<id>`; las viejas `#/historias…` redirigen solas (marcadores, enlaces antiguos) | `js/app.js` (`ir`) | La línea `if (r === 'historias')` |
+| Inicio (tarjeta Crea historias y «Seguir la historia»), reto del día, mini reto y «Seguimos donde lo dejamos» apuntan a la dirección nueva; la última historia se sigue guardando como `{ r: 'historias', id }` (vale para perfiles antiguos) | `js/guia.js`, `js/vistas/hola.js`, `js/retos.js`, `js/vistas/inicio.js` | Sin cambiar no se rompe nada: las viejas redirigen |
+| El consejo de Aprender cuenta Crea historias como sección aparte, igual que antes | `js/consejo-aprender.js` (`tras`) | — |
+
+**Ojo al juntar con el mini tutorial (§32, rama `claude/project-thread-bw878t`)**: su tarjeta 2 dice «…y en **Crea historias** decides cómo sigue la historia» y tiene el botón `['historias', '📖 Historias']`. El botón sigue funcionando (redirige), pero el texto debería decir «…y, dentro de Práctica, en **Crea historias** decides cómo sigue la historia».
+
+Pruebas: `NODE_PATH=$(npm root -g) node pruebas/historias-practica.mjs` (7/7, puerto 8788); ajustadas `pestanas.mjs` P1/P2 (10/10); siguen pasando `historias.mjs`, `practica.mjs`, `guia.mjs`, `extras.mjs` (usan las direcciones viejas, así que prueban también la redirección). Capturas en `capturas/18-12-historias-practica/`.
+
+Para deshacerlo todo: `git revert` del commit de esta sección.

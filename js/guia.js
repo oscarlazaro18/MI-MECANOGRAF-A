@@ -33,7 +33,7 @@
     const [r, id, x] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
     let u = null;
     if (r === 'iniciacion' && id) u = { r, id };
-    else if (r === 'historias' && id && D.historias[id]) u = { r, id };
+    else if (r === 'practica' && id === 'historias' && x && D.historias[x]) u = { r: 'historias', id: x };
     else if ((r === 'intermedio' || r === 'avanzado') && id) u = { r, id };
     else if (r === 'practica' && id === 'texto' && D.textos) { const t = Object.values(D.textos).flat().find(t => t.id === x); if (t) u = { r, tema: t.tema }; }
     else if (r === 'juegos' && id && MECA.juegos && MECA.juegos.info[id] && id !== 'ritmo') u = { r, id };
@@ -81,7 +81,7 @@
         if (l && (!d.pr.lecciones[l.id] || EC[l.id])) return { tipo: 'leccion', txt: `Seguimos con ${lecNombre(l)} que dejamos ${c}.`, que: U.cap(lecNombre(l)), nota: `la dejamos ${c}`, href: '#/iniciacion/' + l.id, btn: 'Seguir la lección' };
         if (l && sig) return { tipo: 'leccion', txt: `${c === 'hace un rato' ? 'Acabas de terminar' : U.cap(c) + ' terminaste'} ${lecNombre(l)}. Seguimos con ${lecNombre(sig).replace('la lección de', 'la de')}.`, que: U.cap(lecNombre(sig)), nota: `${c === 'hace un rato' ? 'acabas de terminar' : c + ' terminaste'} ${lecNombre(l).replace('la lección de', 'la de')}`, href: '#/iniciacion/' + sig.id, btn: 'Empezar la lección' };
       }
-      if (u.r === 'historias' && histAMedias(d.pr, u.id)) return { tipo: 'historia', txt: `Seguimos con la historia «${D.historias[u.id].titulo}» que dejamos ${c}.`, que: `La historia «${D.historias[u.id].titulo}»`, nota: `la dejamos ${c}`, href: '#/historias/' + u.id, btn: 'Seguir la historia' };
+      if (u.r === 'historias' && histAMedias(d.pr, u.id)) return { tipo: 'historia', txt: `Seguimos con la historia «${D.historias[u.id].titulo}» que dejamos ${c}.`, que: `La historia «${D.historias[u.id].titulo}»`, nota: `la dejamos ${c}`, href: '#/practica/historias/' + u.id, btn: 'Seguir la historia' };
       if (u.r === 'intermedio' || u.r === 'avanzado') {
         const nv = ((D.cursos[u.r] || {}).niveles || []).find(n => n.id === u.id);
         if (nv) return { tipo: u.r, txt: `Seguimos con «${nv.titulo}» de ${u.r === 'intermedio' ? 'Intermedio' : 'Avanzado'}, que dejamos ${c}.`, que: `«${nv.titulo}»`, nota: `${u.r === 'intermedio' ? 'Intermedio' : 'Avanzado'} · lo dejamos ${c}`, href: `#/${u.r}/${nv.id}`, btn: 'Seguir' };
@@ -101,7 +101,7 @@
     if (lm) return { tipo: 'leccion', txt: `Seguimos con ${lecNombre(lm)} que dejamos a medias.`, que: U.cap(lecNombre(lm)), nota: 'la dejamos a medias', href: '#/iniciacion/' + lm.id, btn: 'Seguir la lección' };
     if (sig && !d.tecnica) return { tipo: 'leccion', txt: d.hechas ? `Seguimos con ${lecNombre(sig)}.` : `Empezamos por ${lecNombre(sig).replace(/^la lección de /, '')}: cada dedo a su tecla.`, tit: d.hechas ? '' : '¡Empezamos!', que: d.hechas ? U.cap(lecNombre(sig)) : 'Tu primera lección: ' + lecNombre(sig).replace(/^la lección de /, ''), nota: d.hechas ? 'la siguiente' : 'cada dedo a su tecla', href: '#/iniciacion/' + sig.id, btn: d.hechas ? 'Seguir' : 'Empezar' };
     const h = Object.keys(d.pr.historias || {}).find(id => histAMedias(d.pr, id));
-    if (h) return { tipo: 'historia', txt: `Tienes «${D.historias[h].titulo}» a medias. ¿Vemos cómo sigue?`, que: `La historia «${D.historias[h].titulo}»`, nota: 'a medias', href: '#/historias/' + h, btn: 'Seguir la historia' };
+    if (h) return { tipo: 'historia', txt: `Tienes «${D.historias[h].titulo}» a medias. ¿Vemos cómo sigue?`, que: `La historia «${D.historias[h].titulo}»`, nota: 'a medias', href: '#/practica/historias/' + h, btn: 'Seguir la historia' };
     if (d.S.sabe === 'algo') return { tipo: 'intermedio', txt: 'Seguimos en Intermedio, por donde ibas.', que: 'Intermedio', nota: 'por donde ibas', href: '#/intermedio', btn: 'Seguir' };
     return { tipo: 'texto', txt: '¿Empezamos con un texto de tus temas?', tit: '¿Empezamos?', que: 'Un texto de tus temas', nota: '', href: '#/practica', btn: 'Practicar' };
   }
@@ -121,7 +121,7 @@
       const ultEx = d.ses.filter(h => h.seccion === 'examen').pop();
       if (!ultEx || U.diasEntre(ultEx.dia, U.hoy()) >= 7) out.push({ id: 'examen', txt: ultEx ? `Hace ${U.diasEntre(ultEx.dia, U.hoy())} días de tu último examen. ¿Vemos cuánto has mejorado?` : '¿Un examen de 1 minuto para saber tu punto de partida?', href: '#/examen', btn: 'Hacer examen', sec: 'examen' });
       const hs = Object.keys(D.historias || {}), hn = hs.find(id => histAMedias(d.pr, id)) || hs.find(id => !(d.pr.historias || {})[id]);
-      if (hn && tipoSeguir !== 'historia') out.push({ id: 'historia', txt: `¿Y si escribes la historia «${D.historias[hn].titulo}»? Tú decides cómo sigue.`, href: '#/historias/' + hn, btn: 'Leer y escribir', sec: 'historia' });
+      if (hn && tipoSeguir !== 'historia') out.push({ id: 'historia', txt: `¿Y si escribes la historia «${D.historias[hn].titulo}»? Tú decides cómo sigue.`, href: '#/practica/historias/' + hn, btn: 'Leer y escribir', sec: 'historia' });
       if (MECA.vistas.entrenar && tipoSeguir !== 'entreno') out.push({ id: 'entrenar', txt: '¿15 minutos de entrenamiento con tu tecla más floja?', href: '#/entrenar', btn: 'Entrenar', sec: 'entreno' });
     }
     /* minijuegos: valen para todos y van rotando */

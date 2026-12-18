@@ -15,7 +15,7 @@
     const sig = lec.find(l => !pr.lecciones[l.id]);
     const hist = Object.entries(pr.historias || {}).find(([id, h]) => h.nodo && MECA.datos.historias[id] && !(MECA.datos.historias[id].nodos[h.nodo] || {}).fin);
     if (sig && (S.sabe === 'no' || Object.keys(pr.lecciones).length)) return { href: '#/iniciacion/' + sig.id, txt: `Seguir con ${sig.titulo}` };
-    if (hist) return { href: '#/historias/' + hist[0], txt: `Seguir la historia «${MECA.datos.historias[hist[0]].titulo}»` };
+    if (hist) return { href: '#/practica/historias/' + hist[0], txt: `Seguir la historia «${MECA.datos.historias[hist[0]].titulo}»` };
     if (S.sabe === 'algo') return { href: '#/intermedio', txt: 'Seguir en Intermedio' };
     return { href: '#/practica', txt: 'Practicar con un texto' };
   }
