@@ -776,3 +776,47 @@ body.en-alta #nav{display:none}
 .tn-txt{font-weight:600;color:var(--ink);white-space:nowrap}
 .tramo button[aria-pressed=true]{background:var(--acc-f);border-color:var(--acc-f);color:#fff}
 @media (max-width:600px){.tramo>button{flex:1 1 0;padding:0 8px}.tramo>span{flex-basis:100%}.tramo-nav{margin:6px 0 0;flex-basis:100%;justify-content:space-between}.tramo .tramo-nav button{flex:0 0 40px}}
+
+/* ---------- Pase de retos (js/pase.js, PLAN.md §31) ---------- */
+.ps-pistas{margin:4px 0 6px}
+.ps-pistas small{opacity:.7}
+.ps-rec{font-style:normal;font-size:12px;font-weight:700;background:var(--good);color:#fff;border-radius:10px;padding:2px 8px}
+.ps-para{margin:0 0 14px}
+.ps-camino{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(15,1fr);gap:6px;position:relative}
+.ps-camino::before{content:"";position:absolute;left:3%;right:3%;top:26px;height:4px;border-radius:2px;background:var(--line);z-index:0}
+.ps-nodo{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;z-index:1}
+.ps-bola{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--card2);color:var(--mute);border:3px solid var(--line)}
+.ps-bola svg{width:40px;height:40px}
+.ps-nodo small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ps-nodo.hecho .ps-bola{background:var(--good);border-color:var(--good);color:#fff}
+.ps-nodo.hecho.premio .ps-bola{background:color-mix(in srgb,var(--good) 25%,var(--card))}
+.ps-nodo.actual .ps-bola{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 25%,transparent);animation:psLatido 1.6s ease-in-out infinite}
+.ps-nodo.actual.premio .ps-bola{background:color-mix(in srgb,var(--acc) 25%,var(--card))}
+.ps-nodo.bloq.premio .ps-bola svg{opacity:.45;filter:grayscale(.6)}
+.ps-nodo.premio .ps-bola{border-color:#e8b730}
+@keyframes psLatido{50%{box-shadow:0 0 0 11px color-mix(in srgb,var(--acc) 10%,transparent)}}
+@media (prefers-reduced-motion:reduce){.ps-nodo.actual .ps-bola{animation:none}}
+.ps-actual{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:0}
+.ps-actual h2{margin:0 0 8px}
+.ps-actual p{margin:8px 0 0;max-width:640px}
+.ps-fichas{display:flex;gap:8px;flex-wrap:wrap}
+.ps-ficha{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:16px}
+.ps-ficha b{font-size:20px}
+.ps-ir{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ps-ir .btn{font-size:20px;padding:0 30px;min-height:56px}
+.ps-titulo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ps-titulo .ps-ficha{padding:3px 10px;font-size:14px}.ps-titulo .ps-ficha b{font-size:16px}
+.ps-linea{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;max-width:560px}
+.ps-linea>span:first-child{font-size:28px}
+.ps-linea b,.ps-linea small{display:block}.ps-linea small{color:var(--mute)}
+.ps-linea .ps-flecha{margin-left:auto;font-size:22px;color:var(--acc)}
+@media (max-width:820px){
+  .ps-camino{grid-template-columns:repeat(5,1fr);row-gap:10px}
+  .ps-camino::before{display:none}
+  .ps-ir{width:100%}.ps-ir .btn{width:100%}
+}
+.ps-prox{display:flex;gap:10px;align-items:center;background:var(--bg);border:2px dashed #e8b730;border-radius:14px;padding:8px 14px}
+.ps-prox svg{width:64px;height:64px}
+.ps-prox small{font-size:13px;line-height:1.35}
+.ps-actual>div:first-child{flex:1 1 380px}
+.ps-nodo.premio .ps-bola{font-size:22px}

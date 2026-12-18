@@ -11,6 +11,7 @@
      ppm: N          → una sesión de al menos 1 minuto a N ppm con un 90% de precisión o más
      juegos: N       → jugar N partidas en la sala de minijuegos
      retos: N        → superar N retos del día
+     paseFacil / paseMedio / paseDificil: N → superar N retos de esa pista del Pase de retos (js/pase.js)
    El dibujo de cada gorro, gafas, complemento, fondo, espalda, estampado, objeto de mano o compañero
    está en js/avatar.js (mismo id). Las listas «fondos», «espalda», «estampados», «mano» y «mascotas»
    son de la ampliación del 17/12 (PLAN.md §28): para quitar una, basta con vaciar o borrar su lista. */
@@ -47,6 +48,8 @@ MECA.registrar('config', 'avatar', {
       { id: 'diamante', nombre: 'Diamante', cab: '#bff0ff', ten: '#94dcf2', man: '#ffffff', req: { nivel: 30 } }
     ],
     gorros: [
+      { id: 'brote', nombre: 'Brote nuevo', req: { paseFacil: 10 } },
+      { id: 'casco', nombre: 'Casco de carreras', req: { paseDificil: 5 } },
       { id: 'gorra', nombre: 'Gorra', req: { nivel: 3 } },
       { id: 'lana', nombre: 'Gorro de lana', req: { lecciones: 4 } },
       { id: 'auriculares', nombre: 'Auriculares', req: { nivel: 5 } },
@@ -70,6 +73,7 @@ MECA.registrar('config', 'avatar', {
       { id: 'coral', nombre: 'Corona de coral', req: { racha: 30 } }
     ],
     gafas: [
+      { id: 'deportivas', nombre: 'Gafas deportivas', req: { paseMedio: 5 } },
       { id: 'redondas', nombre: 'Gafas redondas', req: { nivel: 4 } },
       { id: 'sol', nombre: 'Gafas de sol', req: { nivel: 9 } },
       { id: 'corazon', nombre: 'Gafas de corazón', req: { juegos: 5 } },
@@ -84,6 +88,7 @@ MECA.registrar('config', 'avatar', {
       { id: 'visor', nombre: 'Visor del futuro', req: { nivel: 21 } }
     ],
     cuello: [
+      { id: 'hoja', nombre: 'Insignia de hoja', req: { paseFacil: 5 } },
       { id: 'panuelo', nombre: 'Pañuelo', req: { nivel: 2 } },
       { id: 'pajarita', nombre: 'Pajarita', req: { nivel: 6 } },
       { id: 'bufanda', nombre: 'Bufanda', req: { finales: 3 } },
@@ -102,6 +107,8 @@ MECA.registrar('config', 'avatar', {
     ],
     /* Fondo redondo detrás del pulpo */
     fondos: [
+      { id: 'pradera', nombre: 'Pradera', req: { paseFacil: 15 } },
+      { id: 'campeon', nombre: 'Fondo de campeón', req: { paseDificil: 15 } },
       { id: 'burbujas', nombre: 'Burbujas', req: { nivel: 3 } },
       { id: 'atardecer', nombre: 'Atardecer en el mar', req: { nivel: 7 } },
       { id: 'noche', nombre: 'Noche estrellada', req: { retos: 3 } },
@@ -114,6 +121,7 @@ MECA.registrar('config', 'avatar', {
     ],
     /* Lo que lleva a la espalda (se ve por detrás de la cabeza y los tentáculos) */
     espalda: [
+      { id: 'rayos', nombre: 'Alas de rayo', req: { paseMedio: 15 } },
       { id: 'capa', nombre: 'Capa de superhéroe', req: { nivel: 10 } },
       { id: 'mariposa', nombre: 'Alas de mariposa', req: { lecciones: 20 } },
       { id: 'globos', nombre: 'Ramo de globos', req: { juegos: 60 } },
@@ -124,6 +132,7 @@ MECA.registrar('config', 'avatar', {
     ],
     /* Dibujos sobre la piel de la cabeza (combinan con cualquier color) */
     estampados: [
+      { id: 'llamas', nombre: 'Llamas', req: { paseDificil: 10 } },
       { id: 'lunares', nombre: 'Lunares', req: { nivel: 5 } },
       { id: 'rayas', nombre: 'Rayas de tigre', req: { niveles: 4 } },
       { id: 'corazones', nombre: 'Corazones', req: { juegos: 40 } },
@@ -134,6 +143,7 @@ MECA.registrar('config', 'avatar', {
     ],
     /* Objeto que sujeta con el último tentáculo */
     mano: [
+      { id: 'cronometro', nombre: 'Cronómetro', req: { paseMedio: 10 } },
       { id: 'lapiz', nombre: 'Lápiz', req: { nivel: 4 } },
       { id: 'helado', nombre: 'Helado', req: { lecciones: 6 } },
       { id: 'taza', nombre: 'Taza de cacao', req: { nivel: 6 } },

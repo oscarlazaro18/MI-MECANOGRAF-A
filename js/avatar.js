@@ -38,6 +38,9 @@
       vaquero: () => `<path d="M20 38 Q100 58 180 38 Q170 52 100 54 Q30 52 20 38 Z" fill="#a8743f"/><path d="M62 42 C58 6 80 -2 100 10 C120 -2 142 6 138 42 Z" fill="#b98550"/><rect x="61" y="32" width="78" height="7" fill="#6b4423"/>`,
       punk: () => `<path d="M64 38 L66 -2 L80 28 L88 -16 L100 24 L112 -16 L120 28 L134 -2 L136 38 Z" fill="#8f6fd6" stroke="#6b4bb8" stroke-width="2.5" stroke-linejoin="round"/>`,
       vikingo: () => `${espejo('<path d="M54 30 C28 26 18 4 28 -14 C34 8 46 14 62 18 Z" fill="#f4f1ea" stroke="#cfc6b0" stroke-width="2"/>')}<path d="M48 50 C48 -2 152 -2 152 50 Z" fill="#9aa3b3"/><rect x="44" y="42" width="112" height="12" rx="6" fill="#7a5a32"/><path d="M100 4 V44" stroke="#7a5a32" stroke-width="6"/>${[60, 80, 120, 140].map(x => `<circle cx="${x}" cy="48" r="2.5" fill="#e8b730"/>`).join('')}`,
+      /* premios del pase de retos (js/pase.js) */
+      brote: () => `<path d="M100 22 C100 10 102 0 100 -8" stroke="#3f9e6a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M100 -4 C86 -20 66 -16 62 -6 C76 0 90 0 100 -4 Z" fill="#7bd389" stroke="#3f9e6a" stroke-width="2.5"/><path d="M100 0 C112 -20 134 -20 140 -10 C126 0 112 2 100 0 Z" fill="#5cc28a" stroke="#3f9e6a" stroke-width="2.5"/>`,
+      casco: () => `<path d="M44 60 C44 0 156 0 156 60 Z" fill="#e8434f"/><path d="M92 4 h16 v56 h-16 Z" fill="#fbfaf6"/><path d="M46 50 Q100 38 154 50 L154 60 Q100 48 46 60 Z" fill="#2b2e36"/><path d="M60 24 Q70 12 84 8" stroke="#fff" stroke-width="4" opacity=".5" fill="none" stroke-linecap="round"/>`,
       halo: () => `<ellipse cx="100" cy="0" rx="42" ry="10" fill="none" stroke="#ffd76a" stroke-width="14" opacity=".3"/><ellipse cx="100" cy="0" rx="42" ry="10" fill="none" stroke="#ffd23f" stroke-width="6"/>`
     },
     gafas: {
@@ -52,6 +55,7 @@
       tresd: () => `<rect x="58" y="70" width="38" height="24" rx="4" fill="#e8434f" fill-opacity=".75" stroke="#fbfaf6" stroke-width="3"/><rect x="104" y="70" width="38" height="24" rx="4" fill="#3c9be8" fill-opacity=".75" stroke="#fbfaf6" stroke-width="3"/><path d="M96 78 h8 M58 76 l-14 -4 M142 76 l14 -4" stroke="#fbfaf6" stroke-width="3"/>`,
       antifaz: () => `<path fill-rule="evenodd" d="M50 76 Q100 58 150 76 Q152 98 128 100 Q112 100 100 92 Q88 100 72 100 Q48 98 50 76 Z M69 83 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z M109 83 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z" fill="#5e3896"/><path d="M50 78 l-12 -6 M150 78 l12 -6" stroke="#5e3896" stroke-width="4"/>`,
       pixel: () => `<g fill="#111"><rect x="50" y="72" width="100" height="7"/><rect x="58" y="79" width="36" height="14"/><rect x="106" y="79" width="36" height="14"/><rect x="62" y="93" width="28" height="5"/><rect x="110" y="93" width="28" height="5"/></g><g fill="#fff"><rect x="64" y="81" width="5" height="5"/><rect x="69" y="86" width="5" height="5"/><rect x="112" y="81" width="5" height="5"/><rect x="117" y="86" width="5" height="5"/></g>`,
+      deportivas: () => `<path d="M50 74 Q100 62 150 74 L146 92 Q122 100 104 90 L96 90 Q78 100 54 92 Z" fill="#ff6a1a" fill-opacity=".4" stroke="#2b2e36" stroke-width="4" stroke-linejoin="round"/><path d="M50 78 l-10 -4 M150 78 l10 -4" stroke="#2b2e36" stroke-width="4"/><path d="M62 77 Q76 72 88 74" stroke="#fff" stroke-width="3" opacity=".7" fill="none"/>`,
       visor: () => `<path d="M48 72 Q100 58 152 72 L148 96 Q100 104 52 96 Z" fill="#39d0ff" fill-opacity=".55" stroke="#2b2e36" stroke-width="4" stroke-linejoin="round"/><path d="M60 78 Q100 68 140 78" stroke="#fff" stroke-width="2.5" opacity=".75" fill="none"/>`
     },
     cuello: {
@@ -69,6 +73,7 @@
       cascabel: () => `<path d="M62 114 Q100 132 138 114" stroke="#d6324a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="100" cy="133" r="8" fill="#f4c24f" stroke="#c99420" stroke-width="2"/><path d="M94 135 h12 M100 137 v4" stroke="#c99420" stroke-width="2"/>`,
       blanquiazul: () => `<path d="M50 112 Q100 136 150 112 L150 126 Q100 150 50 126 Z" fill="#fbfaf6"/><path d="M118 128 l8 34 l16 -4 l-8 -34 Z" fill="#2d5fb8"/><g stroke="#2d5fb8" stroke-width="7"><path d="M64 118 v14 M84 124 v14 M104 126 v14 M124 124 v14 M142 116 v12"/></g><path d="M122 158 l16 -4" stroke="#fbfaf6" stroke-width="3"/>`,
       hawai: () => `${Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (0.12 + 0.76 * i / 8), x = 100 - 46 * Math.cos(a), y = 110 + 20 * Math.sin(a), c = ['#e85d75', '#f4c24f', '#a98ae8', '#fbfaf6'][i % 4]; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${[0, 72, 144, 216, 288].map(r => `<ellipse cy="-4" rx="3.2" ry="4.5" fill="${c}" transform="rotate(${r})"/>`).join('')}<circle r="2" fill="#f4a24f"/></g>`; }).join('')}`,
+      hoja: () => `<path d="M84 116 L100 140 L116 116" fill="none" stroke="#5cc28a" stroke-width="7"/><circle cx="100" cy="146" r="12" fill="#e9f7d9" stroke="#3f9e6a" stroke-width="3"/><path d="M93 152 C92 140 102 136 108 139 C108 147 100 153 93 152 Z" fill="#5cc28a"/><path d="M94 151 L104 142" stroke="#2c7a4f" stroke-width="1.5"/>`,
       medallon: () => `<path d="M70 114 Q100 136 130 114" fill="none" stroke="#e8b730" stroke-width="3" stroke-dasharray="4 2"/><circle cx="100" cy="140" r="15" fill="#f4c24f" stroke="#c99420" stroke-width="3"/><circle cx="100" cy="140" r="9" fill="none" stroke="#c99420" stroke-width="1.5"/><path d="M100 133 l6 7 l-6 7 l-6 -7 Z" fill="#e0245e"/>`
     },
     /* ---------- ampliación 17/12 (PLAN.md §28) ---------- */
@@ -81,6 +86,8 @@
       biblioteca: () => disco('#f1e2c6') + `<g fill="#9a6b3d"><rect x="11" y="60" width="178" height="5"/><rect x="5" y="110" width="190" height="5"/><rect x="26" y="160" width="148" height="5"/></g>${[[18, 60], [156, 60], [12, 110], [158, 110], [30, 160], [148, 160]].map(([x, y], i) => [0, 1, 2].map(k => `<rect x="${x + k * 9}" y="${y - 20 + (k === 1 ? 3 : 0)}" width="7" height="${20 - (k === 1 ? 3 : 0)}" fill="${['#e85d75', '#4fb3e8', '#7bd389', '#f4c24f', '#a98ae8', '#f4a24f'][(i + k) % 6]}"/>`).join('')).join('')}`,
       arcoiris: () => disco('#dff3ff') + `<g fill="none" stroke-width="8">${['#e85d75', '#f4a24f', '#f4d24f', '#7bd389', '#4fb3e8', '#a98ae8'].map((c, i) => { const r = 82 - i * 8; return `<path d="M${100 - r} 150 A${r} ${r} 0 0 1 ${100 + r} 150" stroke="${c}"/>`; }).join('')}</g><g fill="#fff"><circle cx="22" cy="150" r="10"/><circle cx="34" cy="154" r="9"/><circle cx="178" cy="150" r="10"/><circle cx="166" cy="154" r="9"/></g>`,
       confeti: () => disco('#ffe9b8') + Array.from({ length: 22 }, (_, i) => { const a = i * 2.4, r = 30 + (i * 37 % 60); const x = 100 + r * Math.cos(a), y = 98 + r * Math.sin(a); return `<rect x="${(x - 5).toFixed(1)}" y="${(y - 2.5).toFixed(1)}" width="10" height="5" rx="1.5" fill="${['#e85d75', '#4fb3e8', '#f4c24f', '#7bd389', '#a98ae8'][i % 5]}" transform="rotate(${i * 47 % 180} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join(''),
+      pradera: () => disco('#cfefff') + `<circle cx="160" cy="40" r="14" fill="#ffd84a"/><path d="M8.4 130 Q60 104 110 124 T194.9 118 A97 97 0 0 1 8.4 130 Z" fill="#8fd17a"/><path d="M20 156 Q80 136 140 152 T188 146 A97 97 0 0 1 20 156 Z" fill="#6fbf62"/>${[[34, 150, '#fbfaf6'], [58, 166, '#f2789a'], [150, 164, '#ffd84a'], [172, 150, '#fbfaf6'], [120, 178, '#a98ae8']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#f4a24f"/>`).join('')}`,
+      campeon: () => disco('#2d3b6e') + `<g fill="#ffd23f" opacity=".6">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, d = Math.PI / 30, p = t => `${(100 + 97 * Math.cos(t)).toFixed(1)} ${(98 + 97 * Math.sin(t)).toFixed(1)}`; return `<path d="M100 98 L${p(a - d)} L${p(a + d)} Z"/>`; }).join('')}</g><g fill="#fff">${[[30, 60], [170, 56], [24, 120], [178, 128], [60, 24], [140, 22]].map(([x, y]) => `<path d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" transform="translate(${x} ${y})"/>`).join('')}</g>`,
       galaxia: () => disco('#2a1b4a') + `<ellipse cx="60" cy="140" rx="50" ry="26" fill="#6b3fa0" opacity=".6" transform="rotate(-25 60 140)"/><ellipse cx="150" cy="70" rx="40" ry="18" fill="#c04f9b" opacity=".35" transform="rotate(20 150 70)"/><g fill="#fff">${[[30, 60, 1.8], [56, 24, 1.4], [176, 112, 1.8], [140, 168, 1.5], [22, 120, 1.4], [100, 186, 1.5], [186, 70, 1.3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><circle cx="164" cy="34" r="11" fill="#f4a24f"/><ellipse cx="164" cy="34" rx="20" ry="5" fill="none" stroke="#ffe1a8" stroke-width="2.5" transform="rotate(-20 164 34)"/>`
     },
     espalda: {
@@ -90,6 +97,7 @@
       angel: () => espejo(`<path d="M52 84 C24 48 -2 52 2 70 C4 76 10 78 16 78 C2 84 4 94 18 96 C6 102 12 114 26 110 C22 120 36 124 50 110 Z" fill="#fbfaf6" stroke="#b9c3d6" stroke-width="2.5" stroke-linejoin="round"/>`),
       cohete: () => espejo(`<rect x="24" y="70" width="20" height="58" rx="9" fill="#8d96a8" stroke="#5f6676" stroke-width="2.5"/><rect x="24" y="84" width="20" height="6" fill="#e85d4a"/><path d="M27 128 L34 156 L41 128 Z" fill="#f4a24f"/><path d="M30 128 L34 144 L38 128 Z" fill="#ffe066"/>`),
       dragon: () => espejo(`<path d="M52 76 L6 18 L20 52 L-2 48 L16 80 L-4 88 L22 104 L8 120 L50 108 Z" fill="#3fa36b" stroke="#1f6b43" stroke-width="3" stroke-linejoin="round"/><path d="M50 84 L14 36 M48 94 L10 84 M48 102 L18 110" stroke="#1f6b43" stroke-width="2" opacity=".7"/>`),
+      rayos: () => espejo(`<path d="M52 80 L14 40 L30 70 L4 64 L28 92 L6 100 L50 108 Z" fill="#ffd84a" stroke="#c99420" stroke-width="3" stroke-linejoin="round"/>`),
       aura: () => `<g class="p-aura"><circle cx="100" cy="76" r="76" fill="#ffd76a" opacity=".22"/><circle cx="100" cy="76" r="74" fill="none" stroke="#ffd76a" stroke-width="5" opacity=".8"/>${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${(100 + 82 * Math.cos(a)).toFixed(1)} ${(76 + 82 * Math.sin(a)).toFixed(1)} L${(100 + 96 * Math.cos(a)).toFixed(1)} ${(76 + 96 * Math.sin(a)).toFixed(1)}" stroke="#ffc83d" stroke-width="5" stroke-linecap="round"/>`; }).join('')}</g>`
     },
     estampados: {
@@ -97,6 +105,7 @@
       rayas: () => `<g fill="none" stroke="#000" stroke-opacity=".2" stroke-width="6" stroke-linecap="round">${espejo('<path d="M43 66 Q54 72 62 64 M44 92 Q56 94 62 86 M52 114 Q60 114 66 106 M88 24 Q94 34 90 44"/>')}</g>`,
       corazones: () => `<g fill="#fff" opacity=".5">${[[66, 44, -15], [102, 30, 10], [138, 50, 20], [54, 96, -10], [148, 98, 12], [100, 122, 0]].map(([x, y, a]) => `<path d="M0 3 C-6 -2 -4 -7 0 -4 C4 -7 6 -2 0 3 Z" transform="translate(${x} ${y}) rotate(${a}) scale(1.7)"/>`).join('')}</g>`,
       brillos: () => `<g fill="#fff" opacity=".85">${[[64, 46, 1], [96, 30, .8], [138, 46, 1.1], [54, 92, .7], [148, 96, .8], [112, 122, .7]].map(([x, y, s]) => `<path d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" transform="translate(${x} ${y}) scale(${s})"/>`).join('')}</g>`,
+      llamas: () => `<g>${[[54, 116, 1.5], [146, 116, 1.5], [100, 46, .9]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0 C-12 -10 -9 -26 0 -38 C2 -26 14 -22 9 -8 C7 -3 4 0 0 0 Z" fill="#ff7a2f" opacity=".9"/><path d="M0 -2 C-6 -8 -4 -16 0 -22 C2 -15 7 -12 4 -5 C3 -3 2 -2 0 -2 Z" fill="#ffd84a"/></g>`).join('')}</g>`,
       rayo: () => `<path d="M106 24 L90 50 L100 50 L93 68 L114 40 L103 40 L110 24 Z" fill="#ffe066" stroke="#c99420" stroke-width="2.5" stroke-linejoin="round"/>`,
       escamas: () => `<g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5">${[[34, 70, 130], [46, 60, 140], [58, 52, 148]].map(([y, x0, x1]) => { let p = ''; for (let x = x0 + (y % 2 ? 6 : 0); x + 12 <= x1; x += 13) p += `M${x} ${y} q6.5 8 13 0 `; return `<path d="${p}"/>`; }).join('')}</g>`,
       constelacion: () => `<g stroke="#fff" stroke-opacity=".55" stroke-width="1.5" fill="none"><path d="M60 50 L80 34 L102 42 L122 28 L142 52 M102 42 L98 60"/></g><g fill="#fff">${[[60, 50], [80, 34], [102, 42], [122, 28], [142, 52], [98, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8"/>`).join('')}</g>`
@@ -109,6 +118,7 @@
       globo: () => `<path d="M190 172 Q186 150 196 128" fill="none" stroke="#8a8f9a" stroke-width="1.5"/><ellipse cx="198" cy="110" rx="13" ry="16" fill="#e85d75"/><path d="M196 126 l2 -2 l2 2 Z" fill="#c94770"/><ellipse cx="193" cy="104" rx="3" ry="5" fill="#fff" opacity=".5"/>`,
       varita: () => `<path d="M186 172 L198 132" stroke="#2b2e36" stroke-width="4" stroke-linecap="round"/><path d="M198 132 l-1 -2" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M200 112 l4 9 l10 1 l-7.5 6.5 l2.5 10 l-9 -5.5 l-9 5.5 l2.5 -10 l-7.5 -6.5 l10 -1 Z" fill="#f4c24f" stroke="#c99420" stroke-width="1.5" stroke-linejoin="round"/><path d="M180 118 l2 -4 l2 4 l-2 4 Z M214 146 l2 -4 l2 4 l-2 4 Z" fill="#ffe066"/>`,
       libro: () => `<path d="M190 152 q-8 -5 -17 -2 v19 q9 -3 17 2 Z" fill="#fbfaf6" stroke="#3c7bd9" stroke-width="2"/><path d="M190 152 q8 -5 17 -2 v19 q-9 -3 -17 2 Z" fill="#fbfaf6" stroke="#3c7bd9" stroke-width="2"/><path d="M177 157 h9 M177 162 h9 M194 157 h9 M194 162 h9" stroke="#b9c3d6" stroke-width="1.5"/>`,
+      cronometro: () => `<circle cx="190" cy="158" r="13" fill="#fbfaf6" stroke="#3c7bd9" stroke-width="3.5"/><rect x="186" y="140" width="8" height="5" rx="1.5" fill="#3c7bd9"/><path d="M190 158 V149 M190 158 l6 4" stroke="#2b2e36" stroke-width="2.2" stroke-linecap="round"/><path d="M201 146 l4 -4" stroke="#3c7bd9" stroke-width="3" stroke-linecap="round"/>`,
       trofeo: () => `<path d="M180 134 h20 v8 q0 12 -10 15 q-10 -3 -10 -15 Z" fill="#f4c24f" stroke="#c99420" stroke-width="2"/><path d="M180 138 q-8 0 -7 6 q1 6 8 5 M200 138 q8 0 7 6 q-1 6 -8 5" fill="none" stroke="#c99420" stroke-width="2"/><rect x="187" y="157" width="6" height="7" fill="#c99420"/><rect x="181" y="164" width="18" height="6" rx="1.5" fill="#7a5a32"/>`,
       bandera: () => `<path d="M188 178 V112" stroke="#7a5a32" stroke-width="3.5" stroke-linecap="round"/><path d="M189 113 L216 122 L189 132 Z" fill="#f47a52"/><circle cx="199" cy="122" r="4" fill="#fff"/>`,
       tridente: () => `<path d="M190 180 V114" stroke="#e8b730" stroke-width="4" stroke-linecap="round"/><path d="M178 112 v-12 M190 112 v-18 M202 112 v-12 M178 112 h24" stroke="#e8b730" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M175 102 l3 -6 l3 6 M187 96 l3 -6 l3 6 M199 102 l3 -6 l3 6" fill="#e8b730"/>`
@@ -151,14 +161,16 @@
       aprobados, niveles, finales, partidas: juegos.partidas || 0,
       racha: rachaMaxima(ses),
       ppm: MECA.validez.mejor(ses).ppm || 0,
-      retos: MECA.retos ? MECA.retos.hechos().length : 0
+      retos: MECA.retos ? MECA.retos.hechos().length : 0,
+      /* Pase de retos (js/pase.js): retos superados en cada pista */
+      paseFacil: MECA.pase ? MECA.pase.pasos('facil') : 0, paseMedio: MECA.pase ? MECA.pase.pasos('medio') : 0, paseDificil: MECA.pase ? MECA.pase.pasos('dificil') : 0
     };
   }
   function xpDe(h) {
     const X = Object.assign({ cadaCaracteres: 10, leccion: 25, estrella: 25, ejercicioAprobado: 30, nivelSuperado: 100, final: 60, partida: 8 }, cfg().xp);
     return Math.floor(h.chars / X.cadaCaracteres) + h.lecciones * X.leccion + h.estrellas * X.estrella +
       h.aprobados * X.ejercicioAprobado + h.niveles * X.nivelSuperado + h.finales * X.final + h.partidas * X.partida + (h.retos || 0) * (MECA.retos ? MECA.retos.XP_RETO : 0) +
-      (MECA.metas ? MECA.metas.xpGanada() : 0) + (MECA.mascota ? MECA.mascota.xpGanada() : 0);
+      (MECA.metas ? MECA.metas.xpGanada() : 0) + (MECA.mascota ? MECA.mascota.xpGanada() : 0) + (MECA.pase ? MECA.pase.xpGanada() : 0);
   }
   /* XP acumulada para llegar al nivel n (nivel 1 = 0) */
   const umbral = n => cfg().paso * n * (n - 1) / 2;
@@ -173,7 +185,8 @@
   const REQ_TXT = {
     nivel: n => `Llega al nivel ${n}`, lecciones: n => `Completa ${n} lecciones de Iniciación`, estrellas3: n => `Saca 3 estrellas en ${n} lecciones`,
     niveles: n => `Supera ${n} niveles de Intermedio o Avanzado`, finales: n => `Descubre ${n} ${n === 1 ? 'final' : 'finales'} de Historias`,
-    racha: n => `Practica ${n} días seguidos`, ppm: n => `Escribe 1 minuto a ${n} ppm con 90% de precisión`, juegos: n => `Juega ${n} partidas en Minijuegos`, retos: n => `Supera ${n} retos del día`
+    racha: n => `Practica ${n} días seguidos`, ppm: n => `Escribe 1 minuto a ${n} ppm con 90% de precisión`, juegos: n => `Juega ${n} partidas en Minijuegos`, retos: n => `Supera ${n} retos del día`,
+    paseFacil: n => `Supera ${n} retos del pase en Fácil`, paseMedio: n => `Supera ${n} retos del pase en Medio`, paseDificil: n => `Supera ${n} retos del pase en Difícil`
   };
   function cumple(req, h, nv) {
     if (!req) return true;
@@ -251,7 +264,7 @@
 
   /* Comprobar también justo después de guardar algo que da XP (sesiones, lecciones, partidas, retos,
      objetivos, regalos), por si esa vía no refresca la cabecera: así ningún nivel se queda sin aviso. */
-  const CLAVES_XP = ['sesiones', 'progreso', 'juegos', 'retos', 'metas', 'mascota'];
+  const CLAVES_XP = ['sesiones', 'progreso', 'juegos', 'retos', 'metas', 'mascota', 'pase'];
   const setOriginal = A.set;
   A.set = function (k, v, id) {
     const r = setOriginal.apply(A, arguments);
@@ -378,5 +391,5 @@
     return { record: Math.max(rec, puntos), nuevo: nuevo && rec > 0, anterior: rec };
   }
 
-  MECA.avatar = { TIPOS, azar, quitarTodo, celebrar, estado, deRacha, infoRacha, nivelDe, comprobar, miPulpo, opciones, tarjeta, armario, equipar, partida, DIBUJO };
+  MECA.avatar = { TIPOS, REQ_TXT, miniatura, todos, azar, quitarTodo, celebrar, estado, deRacha, infoRacha, nivelDe, comprobar, miPulpo, opciones, tarjeta, armario, equipar, partida, DIBUJO };
 })();

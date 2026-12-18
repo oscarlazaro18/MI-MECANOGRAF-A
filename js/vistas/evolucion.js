@@ -150,7 +150,7 @@
   function objetivos(cont, aviso, abrirPlan) {
     const ses = A.sesiones(), m = MECA.metas.leer();
     const hay = m.semana || m.mes;
-    cont.innerHTML = `${MECA.retos ? `<div class="obj-reto">${MECA.retos.panel()}</div>` : ''}<div class="panel"><h2>Semana y mes</h2>
+    cont.innerHTML = `${MECA.pase ? MECA.pase.linea() : ''}${MECA.retos ? `<div class="obj-reto">${MECA.retos.panel()}</div>` : ''}<div class="panel"><h2>Semana y mes</h2>
       ${hay ? `<div class="mt-par">${MECA.metas.tarjeta('semana', ses)}${MECA.metas.tarjeta('mes', ses)}</div><div class="acts"><button class="btn alt" id="mtCambiar">Cambiar objetivos</button></div>` : ''}
       <div id="mtSel"></div>
       <div id="mtLibres" class="mt-libres-box"></div>

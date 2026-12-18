@@ -29,7 +29,7 @@ const page = await pagina(1280, 800, 'claro');
 await prueba('B1', 'más de 100 objetos y todos tienen dibujo, nombre y requisito válido', async () => {
   const r = await page.evaluate(() => {
     const c = MECA.datos.config.avatar, T = MECA.avatar.TIPOS, D = MECA.avatar.DIBUJO, mal = [], ids = new Set();
-    const REQ = ['nivel', 'lecciones', 'estrellas3', 'niveles', 'finales', 'racha', 'ppm', 'juegos', 'retos'];
+    const REQ = ['nivel', 'lecciones', 'estrellas3', 'niveles', 'finales', 'racha', 'ppm', 'juegos', 'retos', 'paseFacil', 'paseMedio', 'paseDificil'];
     let n = 0;
     Object.keys(T).forEach(t => (c[t] || []).forEach(o => {
       n++; const k = t + ':' + o.id; if (ids.has(k)) mal.push('repetido ' + k); ids.add(k);

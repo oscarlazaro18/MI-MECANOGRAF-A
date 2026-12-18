@@ -775,3 +775,16 @@ Pedido por Oscar: su pareja empezó desde F y J y los minijuegos se le hacían c
 | **Arreglo**: algunos días el reto del día «Juega 2 partidas de…» apuntaba a un minijuego inexistente (5 días de cada 400) por un desplazamiento con signo | `js/retos.js` (`>>>`) | — |
 
 Para deshacerlo todo: `git revert` del commit de esta sección.
+
+## 31. Pase de retos con dificultades: superar retos de precisión y ppm · 18/12/2026
+Pedido por Oscar: «poner distintas dificultades a las cosas; en el pase de batalla, que sea ir superando retos de x precisión y x ppm». No existía un pase como tal, así que se crea sobre el sistema de XP y armario del pulpo. Rama `claude/project-thread-erkffa`. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/pase.mjs` (10/10, puerto 8786, ~45 s). Capturas en `capturas/18-12-pase/`.
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| **Pestaña «🏁 Pase»** (#/pase, tras Objetivos): tres pistas a elegir, **Fácil 🌱, Medio ⚡ y Difícil 🔥**, con 15 retos cada una que se superan en orden. Cada reto pide escribir un tiempo mínimo a una velocidad y una precisión mínimas: Fácil 30 s, de 10 a 30 ppm y de 88 a 94 %; Medio 45 s, de 25 a 50 ppm y de 92 a 96 %; Difícil 60 s, de 45 a 80 ppm y de 95 a 98 %. La pista que encaja con cómo escribe cada uno sale marcada «para ti» (y elegida de serie) | `js/pase.js` (`PISTAS`: cambiar ahí los números), `index.html` (línea del menú), `css/app.css` (bloque «Pase de retos») | Borrar `js/pase.js`, su línea en `js/datos.js`, la línea `#/pase` de `index.html` y el bloque CSS |
+| **Cómo se supera**: botón «¡A por él!» (prueba cronometrada con el tiempo del reto; Fácil usa palabras sencillas en minúscula, Medio y Difícil textos de tus temas) o cualquier práctica, examen, historia… que dure lo pedido y lo cumpla (avisa al superarlo). Como mucho un reto por sesión. Si no llega, dice exactamente qué faltó («2 ppm más», «3 puntos más de precisión»). Empieza de cero: lo practicado antes no cuenta | `js/pase.js` (`evaluar`, se engancha a `MECA.estad.registrar`) | — |
+| **Premios**: +20 / +35 / +60 XP por reto según la pista, y en los retos 5, 10 y 15 de cada pista un objeto nuevo del armario (9 en total, solo se consiguen así): Fácil = Insignia de hoja, Brote nuevo, Pradera; Medio = Gafas deportivas, Cronómetro, Alas de rayo; Difícil = Casco de carreras, Llamas, Fondo de campeón | `data/avatar.js` (requisitos `paseFacil`/`paseMedio`/`paseDificil`), `js/avatar.js` (dibujos, XP y textos de requisito) | Borrar esos 9 objetos de `data/avatar.js` |
+| **Objetivos** muestra arriba una línea con el reto en el que vas y enlace al pase | `js/vistas/evolucion.js` | Quitar `MECA.pase.linea()` |
+| Se guarda en la clave `pase` del perfil (entra en exportar/restaurar y en «Borrar historial») | `js/almacen.js` | — |
+
+Para deshacerlo todo: `git revert` del commit de esta sección.
