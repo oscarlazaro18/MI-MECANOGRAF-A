@@ -111,6 +111,8 @@
   }
 
   const PESTANAS = [['', 'Resumen'], ['uso', 'Uso'], ['graficas', 'Gráficas y datos']];
+  /* Tiempo ahorrado (js/ahorro.js): subpestaña solo si existe el módulo */
+  if (MECA.ahorro) PESTANAS.push(['ahorro', 'Tiempo ahorrado']);
   const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   const SECC_USO = Object.assign({ juegos: 'Minijuegos' }, SECC);
   const horas = s => s < 60 ? Math.round(s) + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : `${Math.floor(s / 3600)} h ${U.pad(Math.round(s % 3600 / 60))} min`;
@@ -368,6 +370,7 @@
       main.innerHTML = `<section class="band"><div class="wrap">${cabecera(main, k)}<div id="evoCont"></div></div></section>`;
       const c = U.$('#evoCont', main);
       if (k === 'uso') uso(c);
+      else if (k === 'ahorro') MECA.ahorro.calculadora(c);
       else if (k === 'graficas') return graficas(c);
       else resumen(c);
     }

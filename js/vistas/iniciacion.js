@@ -139,6 +139,7 @@
     main.innerHTML = `<section class="band oscuro mar"><div class="wrap">
       <div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Iniciación</h1><p class="mute">Aprende a escribir sin mirar, tecla a tecla, jugando con Octavio. Cada lección son 6 ejercicios cortos, casi todos minijuegos, y si la dejas a medias sigues donde te quedaste.</p>
       <div class="acts"><a class="btn" href="#/iniciacion/${siguiente.id}">${medias[siguiente.id] ? `Seguir: ${U.esc(siguiente.titulo)} · ${vaPor(siguiente)}` : `${Object.keys(pr).length ? 'Seguir' : 'Empezar'}: ${U.esc(siguiente.titulo)}`}</a>${MECA.botonSonido()}</div></div></div>
+      ${MECA.ahorro ? MECA.ahorro.tarjetaTecnica({ titulo: '¿Por qué aprender con todos los dedos si ya escribes rápido?' }) : ''}
       ${c.bloques.map(b => `<h2 class="bloque-tit">${U.esc(b.titulo)}</h2><div class="mapa-lecciones">${b.lecciones.map(l => {
         const n = ls.findIndex(x => x.id === l.id) + 1, h = pr[l.id];
         return `<a class="lec${h ? ' hecha' : ''}${l.id === siguiente.id ? ' sig' : ''}${l.repaso ? ' repaso' : ''}" href="#/iniciacion/${l.id}"><span class="lec-n">${n}</span><b>${U.esc(l.titulo)}</b><span class="lec-teclas">${l.nuevas ? [...l.nuevas].map(x => `<kbd>${U.esc(x)}</kbd>`).join('') : 'Repaso'}</span>${medias[l.id] ? `<span class="lec-medias">A medias: ${vaPor(l)}</span>` : ''}<span class="estrellas" aria-label="${h ? h.estrellas : 0} estrellas de 3">${[1, 2, 3].map(i => `<i class="${h && h.estrellas >= i ? 'on' : ''}">★</i>`).join('')}</span></a>`;
@@ -147,6 +148,7 @@
       <div class="acts"><a class="btn alt peq" href="#/tildes">✍️ Unidad piloto: tildes</a><a class="btn alt peq" href="#/unamano">✋ Escribir con una mano</a><a class="btn alt peq" href="#/cursos">🧩 Mis cursos</a></div>
       </div></section>`;
     if (MECA.demos) MECA.demos.enlazar(main);
+    if (MECA.ahorro) MECA.ahorro.enlazar(main);
     MECA.enlazarSonido(main);
   }
 

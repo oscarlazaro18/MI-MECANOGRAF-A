@@ -70,7 +70,8 @@
             const V = MECA.validez, ant = ses ? previos().filter(s => s.id !== ses.id && V.clave(s) === V.clave(ses)) : [];
             const mejor = ant.length ? Math.max(...ant.map(s => s.ppm)) : 0, g = ses ? grupo(ses) : dur + ' min';
             const nota = !ses ? 'Demasiado corto: no se guarda.' : !ant.length ? `Es tu primer examen de este tipo (${g}): ya tienes una referencia.` : res.ppm > mejor ? `¡Superas tu mejor examen de ${g} (${mejor} ppm)!` : `Tu mejor examen de ${g} es de ${mejor} ppm; la media, ${Math.round(U.media(ant.map(s => s.ppm)))} ppm.`;
-            VU().mostrarResultado(esc, res, { titulo: 'ppm en el examen', nota, facts: sinRetroceso ? [['Modo', 'sin retroceso']] : [], botones: '<button class="btn" data-a="otro">Otro examen</button>' + (ses && MECA.informe && MECA.informe.vale(ses) ? `<a class="btn alt" href="#/informe/${ses.id}">Informe imprimible</a>` : '') + '<a class="btn alt" href="#/evolucion">Ver evolución</a><a class="btn alt" href="#/fallos">Practicar mis fallos</a>' });
+            VU().mostrarResultado(esc, res, { titulo: 'ppm en el examen', nota: nota + (ses && MECA.ahorro ? MECA.ahorro.frase(res.ppm) : ''), facts: sinRetroceso ? [['Modo', 'sin retroceso']] : [], botones: '<button class="btn" data-a="otro">Otro examen</button>' + (ses && MECA.informe && MECA.informe.vale(ses) ? `<a class="btn alt" href="#/informe/${ses.id}">Informe imprimible</a>` : '') + '<a class="btn alt" href="#/evolucion">Ver evolución</a><a class="btn alt" href="#/fallos">Practicar mis fallos</a>' });
+            if (MECA.ahorro) MECA.ahorro.enlazar(esc.res);
             esc.res.querySelector('[data-a=otro]').onclick = () => { U.$('#xEsc', main).innerHTML = ''; U.$('#xConf', main).hidden = false; U.$('#xGo', main).focus(); };
             pintarHist();
           }
