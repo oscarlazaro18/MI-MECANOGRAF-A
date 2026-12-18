@@ -776,3 +776,29 @@ body.en-alta #nav{display:none}
 .tn-txt{font-weight:600;color:var(--ink);white-space:nowrap}
 .tramo button[aria-pressed=true]{background:var(--acc-f);border-color:var(--acc-f);color:#fff}
 @media (max-width:600px){.tramo>button{flex:1 1 0;padding:0 8px}.tramo>span{flex-basis:100%}.tramo-nav{margin:6px 0 0;flex-basis:100%;justify-content:space-between}.tramo .tramo-nav button{flex:0 0 40px}}
+
+/* Mini tutorial (18/12/2026, js/tutorial.js; PLAN.md §32). Para quitarlo: borra este bloque */
+.tut-fondo{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,18,.55);backdrop-filter:blur(2px)}
+.tut{position:relative;display:flex;gap:22px;align-items:center;width:min(640px,100%);padding:26px 28px 18px;border-radius:22px;background:var(--card);color:var(--ink);border:2px solid var(--acc);box-shadow:0 24px 60px -16px var(--sombra)}
+.tut.entra{animation:tutEntra .35s ease-out}
+@keyframes tutEntra{0%{opacity:.3;transform:translateY(10px) scale(.98)}100%{opacity:1;transform:none}}
+.tut-pulpo{flex:0 0 150px}.tut-pulpo svg{width:150px;height:auto;display:block}
+.tut-cuerpo{flex:1;min-width:0}
+.tut-num{margin:0;color:var(--acc);font-weight:700;font-size:14px}
+.tut h2{margin:4px 0 8px;font-size:24px;line-height:1.2}
+.tut-txt{margin:0;font-size:16px;line-height:1.5}
+.tut-nota{display:block;margin-top:6px;color:var(--mute);font-size:14px}
+.tut-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.tut-tab{padding:4px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:600}
+.tut-pie{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.tut-puntos{display:flex;gap:6px}.tut-puntos i{width:9px;height:9px;border-radius:50%;background:var(--line)}.tut-puntos i.on{background:var(--acc);width:22px;border-radius:5px}
+.tut-acts{display:flex;gap:8px}.tut-acts .btn[hidden]{display:none}
+.tut-saltar{display:block;margin:10px 0 0 auto;background:none;border:0;padding:4px 0;color:var(--mute);font-size:13px;text-decoration:underline;cursor:pointer}.tut-saltar[hidden]{display:none}
+.tut-x{position:absolute;top:8px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:16px;cursor:pointer}.tut-x:hover{background:var(--card2)}
+/* la pestaña de la que se habla brilla en el menú (detrás del velo) */
+body.con-tutorial #nav{z-index:81}
+body.con-tutorial #navLinks a.tut-luz{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px;background:color-mix(in srgb,var(--acc) 22%,transparent);animation:tutLuz 1.4s ease-in-out infinite}
+body.con-tutorial #nav a,body.con-tutorial #nav button{pointer-events:none}
+@keyframes tutLuz{50%{outline-color:transparent}}
+@media(max-width:600px){.tut{flex-direction:column;gap:6px;padding:20px 18px 14px;text-align:left}.tut-pulpo{flex-basis:auto}.tut-pulpo svg{width:96px;margin:0 auto}.tut h2{font-size:20px}.tut-txt{font-size:15px}.tut-pie{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.tut.entra,body.con-tutorial #navLinks a.tut-luz{animation:none}}
