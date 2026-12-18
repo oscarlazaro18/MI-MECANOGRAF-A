@@ -16,8 +16,8 @@ Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y 
 - Ajustar los umbrales de objetivos (data/config.js) cuando haya datos reales de uso.
 - Recordatorio periódico para exportar los datos.
 - **Idea de Oscar (18/12/2026, solo anotada): explicar en la web por qué merece la pena aprender técnica correcta aunque ya escribas rápido sin ella.** Argumentos: sin técnica el techo suele estar en 40-55 ppm y con técnica en 60-80 o más; menos errores, ritmo más constante y menos cansancio. Y el ahorro de tiempo: subir 20 ppm ahorra unos 8 min por cada 1.000 palabras (~25 min al día escribiendo 3.000 palabras, unas 90-150 h al año). Sitios posibles: la bienvenida o la prueba de nivel inicial, la pantalla de resultados, o la intro de las lecciones. Va junto a la idea ya anotada de «mostrar cuánto tiempo ahorras al mejorar tu velocidad».
-- **Idea de Oscar (18/12/2026, solo anotada): reducir el número de pestañas** (con el Pase hay 12; quitar 2 metiendo unas dentro de otras). Propuestas: A) Fallos dentro de Entrenador personal y Examen dentro de Práctica; B) Minijuegos dentro de Aprender y Crea historias dentro de Práctica. Pendiente de que elija.
-- **Pase de retos (18/12/2026): PUBLICADO como pase semanal (§33)** con el sí de Oscar (ese día por la noche).
+- **Idea de Oscar (18/12/2026, solo anotada): reducir el número de pestañas** (con el Pase hay 12; quitar 2 metiendo unas dentro de otras). Propuestas: A) Fallos dentro de Entrenador personal y Examen dentro de Práctica; B) Minijuegos dentro de Aprender y Crea historias dentro de Práctica. Ya hecha una: Crea historias dentro de Práctica (§33); falta otra.
+- **Pase de retos (18/12/2026): PUBLICADO como pase semanal (§34)** con el sí de Oscar (ese día por la noche).
 
 ### Ampliación nocturna (14-15/12/2026): qué se añadió y cómo quitar cada cosa
 Cada función va en su propio commit y en archivos separados. Para quitar una, basta con revertir su commit (`git revert <commit>`) o seguir los pasos de su línea.
@@ -789,7 +789,7 @@ Pedido por Oscar: «poner distintas dificultades a las cosas; en el pase de bata
 | **Objetivos** muestra arriba una línea con el reto en el que vas y enlace al pase | `js/vistas/evolucion.js` | Quitar `MECA.pase.linea()` |
 | Se guarda en la clave `pase` del perfil (entra en exportar/restaurar y en «Borrar historial») | `js/almacen.js` | — |
 
-> **Cambiado el 18/12/2026 por la noche (§33):** el pase pasa a ser **semanal**, con 10 retos por semana y la dificultad fija hasta el lunes. Lo de arriba describe la primera versión.
+> **Cambiado el 18/12/2026 por la noche (§34):** el pase pasa a ser **semanal**, con 10 retos por semana y la dificultad fija hasta el lunes. Lo de arriba describe la primera versión.
 
 ## 32. Mini tutorial de 4 tarjetas para quien empieza · 18/12/2026
 Idea 4 de la lista de Oscar («hazla como tú quieras»). En vez de explicar las 11 pestañas una a una (eso ya lo hacen las tarjetas de Inicio, §24), las agrupa en **4 ideas** con Octavio: 1) Aprende desde cero (Aprender, Minijuegos); 2) Practica con lo que te gusta (Entrenador personal, Práctica, Crea historias); 3) Mira cuánto mejoras (Examen, Fallos, Evolución); 4) Unos minutos al día y tu pulpo crece (Objetivos, XP y ropa en Perfil y ajustes). Rama `claude/project-thread-bw878t`. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/tutorial.mjs` (9/9, puerto 8787); también pasan `alta.mjs` 9/9, `pestanas.mjs` 10/10, `guia.mjs` 10/10 y `avisos.mjs` 8/8. Capturas en `capturas/18-12-tutorial/`.
@@ -817,7 +817,7 @@ Pruebas: `NODE_PATH=$(npm root -g) node pruebas/historias-practica.mjs` (7/7, pu
 
 Para deshacerlo todo: `git revert` del commit de esta sección.
 
-## 33. Pase de retos semanal con la dificultad fija hasta el lunes · 18/12/2026
+## 34. Pase de retos semanal con la dificultad fija hasta el lunes · 18/12/2026
 Pedido por Oscar: «que sea semanal y que una vez elijas la dificultad no puedas echarte atrás, porque si no, no sirve de nada ir cambiando de dificultad. Al principio de la semana te pregunta si lo quieres jugar con un aviso y que selecciones la dificultad». Rama `claude/project-thread-mq17kq` (sobre §31 y §32). Publicado en main y gh-pages con su sí (se fue a dormir y pidió publicarlo directamente). Pruebas: `NODE_PATH=$(npm root -g) node pruebas/pase.mjs` (12/12, puerto 8786, ~1 min 30 s). Capturas en `capturas/18-12-pase-semanal/`.
 
 Decisiones tomadas (Oscar dijo «decide tú»):

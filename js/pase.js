@@ -1,4 +1,4 @@
-/* Pase de retos SEMANAL (18/12/2026, PLAN.md §31 y §33). Cada semana (de lunes a domingo, hora local) la web
+/* Pase de retos SEMANAL (18/12/2026, PLAN.md §31 y §34). Cada semana (de lunes a domingo, hora local) la web
    pregunta con un aviso grande si quieres jugar el pase. Si dices que sí, eliges Fácil, Medio o Difícil y esa
    dificultad queda FIJA hasta el lunes siguiente (cambiarla a mitad de semana le quitaría la gracia). Si dices
    que no, esa semana no hay pase (desde #/pase puedes apuntarte más tarde, pero igual con dificultad fija).

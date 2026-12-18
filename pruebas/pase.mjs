@@ -1,4 +1,4 @@
-/* Pruebas del 18/12/2026: Pase de retos SEMANAL con dificultad fija (js/pase.js, PLAN.md §31-§32).
+/* Pruebas del 18/12/2026: Pase de retos SEMANAL con dificultad fija (js/pase.js, PLAN.md §31 y §34).
    Uso: NODE_PATH=$(npm root -g) node pruebas/pase.mjs  (servidor local en el puerto 8786, ~1 min 30 s)
    Capturas en /tmp/pase-*.png */
 import { createRequire } from 'node:module';
