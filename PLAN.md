@@ -801,6 +801,19 @@ Idea 4 de la lista de Oscar («hazla como tú quieras»). En vez de explicar las
 | **Volver a verlo**: botón «🐙 Ver el mini tutorial» arriba en Perfil y ajustes, o el enlace `#/perfil/tutorial` | `js/vistas/perfil.js` (`#verTut`) | Borrar el botón y su línea |
 | Se apunta en los ajustes del perfil (`tutorialVisto: 'AAAA-MM-DD'`), así entra en exportar/importar sin tocar `js/almacen.js` | `js/tutorial.js` | — |
 | **Si se publica el Pase** (§31, rama `claude/project-thread-erkffa`): la 4.ª tarjeta lo menciona sola («y en el Pase superas retos de velocidad con premio») y lo ilumina en el menú. No hay que tocar nada; al juntar las ramas, `js/datos.js` cambia en líneas distintas | `pasos()` en `js/tutorial.js` | — |
+## 33. «Crea historias» pasa a ser una pestaña de Práctica (menú de 11 a 10 pestañas) · 18/12/2026
+Pedido por Oscar para reducir pestañas del menú (de las propuestas, por ahora solo esta). Rama `claude/project-thread-e77ypd`.
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| Fuera **Crea historias** del menú principal; ahora es la última pestaña de Práctica, **✨ Crea historias** (Textos, Ejercicios rápidos, Mis textos, Libros, Citas, Crea historias), con su frase de explicación debajo | `index.html`, `js/vistas/practica.js` (`cabecera`, `QUE.historias`, `render`), `js/vistas/historias.js` (`lista` recibe la cabecera de Práctica; `BASE`) | Volver a poner `<li><a href="#/historias" data-r="historias">Crea historias</a></li>` tras Práctica en `index.html` y quitar la línea de redirección de `js/app.js` |
+| Dirección nueva `#/practica/historias` y `#/practica/historias/<id>`; las viejas `#/historias…` redirigen solas (marcadores, enlaces antiguos) | `js/app.js` (`ir`) | La línea `if (r === 'historias')` |
+| Inicio (tarjeta Crea historias y «Seguir la historia»), reto del día, mini reto y «Seguimos donde lo dejamos» apuntan a la dirección nueva; la última historia se sigue guardando como `{ r: 'historias', id }` (vale para perfiles antiguos) | `js/guia.js`, `js/vistas/hola.js`, `js/retos.js`, `js/vistas/inicio.js` | Sin cambiar no se rompe nada: las viejas redirigen |
+| El consejo de Aprender cuenta Crea historias como sección aparte, igual que antes | `js/consejo-aprender.js` (`tras`) | — |
+
+**Mini tutorial (§32)**: su tarjeta 2 ahora dice «…En **Práctica** escribes textos de tus temas y, dentro de Práctica, en **Crea historias** decides cómo sigue la historia», y ya no ilumina una pestaña «Historias» (solo Entrenador y Práctica) (`js/tutorial.js`).
+
+Pruebas: `NODE_PATH=$(npm root -g) node pruebas/historias-practica.mjs` (7/7, puerto 8788); ajustadas `pestanas.mjs` P1/P2 (10/10); siguen pasando `historias.mjs`, `practica.mjs`, `guia.mjs`, `extras.mjs` (usan las direcciones viejas, así que prueban también la redirección). Capturas en `capturas/18-12-historias-practica/`.
 
 Para deshacerlo todo: `git revert` del commit de esta sección.
 

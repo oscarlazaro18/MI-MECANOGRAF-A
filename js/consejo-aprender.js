@@ -38,6 +38,8 @@
   /* Se llama tras pintar cada sección (js/app.js) */
   function tras(main, r, params) {
     marcarMenu();
+    /* Crea historias es una pestaña de Práctica desde el 18/12/2026, pero cuenta como sección aparte */
+    if (r === 'practica' && params[0] === 'historias') { r = 'historias'; params = params.slice(1); }
     const vieneDeFuera = r !== ultimaSeccion; ultimaSeccion = r;
     const esLista = (r === 'historias' || r === 'practica') && !params[0];
     if (!esLista || !vieneDeFuera || !tocaAviso()) return;

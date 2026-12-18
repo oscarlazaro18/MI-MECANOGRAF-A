@@ -1,5 +1,5 @@
 /* Práctica: textos en carpetas por tema + «Texto al azar» (entrada principal), ejercicios rápidos,
-   Mis textos, Libros y Citas. Los temas se eligen solo en Perfil (16/12/2026). */
+   Mis textos, Libros, Citas y Crea historias (desde el 18/12/2026, js/vistas/historias.js). Los temas se eligen solo en Perfil (16/12/2026). */
 (function () {
   const U = MECA.util, A = MECA.alm, D = MECA.datos, VU = () => MECA.vistaUtil;
   const LONG = { corto: 'Corto', medio: 'Medio', largo: 'Largo' };
@@ -23,7 +23,8 @@
     rapidos: 'Calentamientos cortos: palabras sueltas, frases, tildes, números… Elige uno y empieza a escribir.',
     mistextos: 'Escribe o pega tus propios textos (apuntes, recetas, lo que quieras) y practica con ellos.',
     libros: 'Un libro entero, párrafo a párrafo. Octavio recuerda por dónde vas para seguir otro día.',
-    citas: 'Frases cortas con su autor. Al terminar una, sale otra distinta.'
+    citas: 'Frases cortas con su autor. Al terminar una, sale otra distinta.',
+    historias: 'Escribe una historia por partes y tú decides cómo sigue. Cada una tiene varios finales: ¿los descubrirás todos?'
   };
   function cabecera(tab) {
     return `<div class="pr-hd">${MECA.pulpo({ animo: 'feliz', clase: 'mini' })}<div><h1>Práctica</h1><p class="mute">Elige un texto de tus temas o deja que Octavio lo elija por ti.</p></div></div>
@@ -32,7 +33,8 @@
         <button role="tab" aria-selected="${tab === 'rapidos'}" data-tab="rapidos">⚡ Ejercicios rápidos</button>
         <button role="tab" aria-selected="${tab === 'mistextos'}" data-tab="mistextos">✍️ Mis textos</button>
         <button role="tab" aria-selected="${tab === 'libros'}" data-tab="libros">📖 Libros</button>
-        <button role="tab" aria-selected="${tab === 'citas'}" data-tab="citas">💬 Citas</button></div>${QUE[tab] ? `<p class="pr-que mute">${QUE[tab]}</p>` : ''}`;
+        <button role="tab" aria-selected="${tab === 'citas'}" data-tab="citas">💬 Citas</button>
+        <button role="tab" aria-selected="${tab === 'historias'}" data-tab="historias">✨ Crea historias</button></div>${QUE[tab] ? `<p class="pr-que mute">${QUE[tab]}</p>` : ''}`;
   }
   function enlazarPestanas(main) { main.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => location.hash = '#/practica' + (b.dataset.tab ? '/' + b.dataset.tab : '')); }
   /* Mejor marca por texto */
@@ -238,6 +240,7 @@
       if (p[0] === 'rapidos') return vistaRapidos(main);
       if (p[0] === 'mistextos') return vistaMisTextos(main);
       if (p[0] === 'libros') return MECA.libros.vista(main, p.slice(1), cabecera, enlazarPestanas);
+      if (p[0] === 'historias') return MECA.vistas.historias.render(main, p.slice(1), cabecera, enlazarPestanas);
       if (p[0] === 'citas') return MECA.citas.vista(main, cabecera, enlazarPestanas);
       return vistaTextos(main);
     }

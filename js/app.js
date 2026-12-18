@@ -4,7 +4,7 @@
   let limpiar = null;
 
   const PROXIMAMENTE = {
-    iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado', historias: 'Crea historias'
+    iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado'
   };
 
   /* B04: versión del acento que da al menos 4,5:1 con texto blanco (#f0532d → #c43c18 aprox.) */
@@ -81,6 +81,8 @@
     MECA.teclaJuego = null;
     const partes = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/').map(decodeURIComponent);
     let r = partes[0];
+    /* 18/12/2026: «Crea historias» vive dentro de Práctica; las direcciones viejas siguen valiendo */
+    if (r === 'historias') { location.replace('#/practica/historias' + partes.slice(1).map(x => '/' + encodeURIComponent(x)).join('')); return; }
     if (!A.activo() && r !== 'bienvenida' && r !== 'invitado') { location.replace('#/bienvenida'); return; }
     /* Con un perfil ya creado, la bienvenida no vuelve a pedir el nombre (salvo «nuevo perfil») */
     if (r === 'bienvenida' && A.activo() && partes[1] !== 'nuevo') { location.replace('#/inicio'); return; }
