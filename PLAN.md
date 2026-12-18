@@ -15,6 +15,7 @@ Estado actual: **proyecto completo y publicado** (14/12/2026): fases 1, 2 y 3 y 
 - Escribir a mano las lecciones 5-26 de Iniciación si las generadas se quedan cortas.
 - Ajustar los umbrales de objetivos (data/config.js) cuando haya datos reales de uso.
 - Recordatorio periódico para exportar los datos.
+- **Idea de Oscar (18/12/2026, solo anotada): explicar en la web por qué merece la pena aprender técnica correcta aunque ya escribas rápido sin ella.** Argumentos: sin técnica el techo suele estar en 40-55 ppm y con técnica en 60-80 o más; menos errores, ritmo más constante y menos cansancio. Y el ahorro de tiempo: subir 20 ppm ahorra unos 8 min por cada 1.000 palabras (~25 min al día escribiendo 3.000 palabras, unas 90-150 h al año). Sitios posibles: la bienvenida o la prueba de nivel inicial, la pantalla de resultados, o la intro de las lecciones. Va junto a la idea ya anotada de «mostrar cuánto tiempo ahorras al mejorar tu velocidad».
 
 ### Ampliación nocturna (14-15/12/2026): qué se añadió y cómo quitar cada cosa
 Cada función va en su propio commit y en archivos separados. Para quitar una, basta con revertir su commit (`git revert <commit>`) o seguir los pasos de su línea.
