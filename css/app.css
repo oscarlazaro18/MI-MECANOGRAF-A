@@ -410,6 +410,11 @@ h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:12px}
 .jg-tarjetas .acceso{padding:12px 14px}
 .jg-tarjetas .acceso>span:not(.ico):not(.mas){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px}
 .jg-tarjetas .acceso .mas{margin-top:2px;font-size:14px}
+/* etiqueta de dificultad de cada minijuego en la sala (Fácil/Medio/Difícil) */
+.jg-dif{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.jg-dif1{background:color-mix(in srgb,#2fa36b 22%,transparent)}
+.jg-dif2{background:color-mix(in srgb,#e0a800 24%,transparent)}
+.jg-dif3{background:color-mix(in srgb,#e2574c 24%,transparent)}
 .jg-opciones{margin:10px 0 4px;gap:10px 24px}
 .jg-opciones .chip,.controles .chip{min-height:38px;padding:0 13px}
 .historias{gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}

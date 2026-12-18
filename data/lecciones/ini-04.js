@@ -6,8 +6,8 @@ MECA.registrar('leccion', 'ini-04', {
     { tipo: 'presenta', tecla: 'ñ', texto: 'La Ñ se pulsa con el meñique derecho, justo a la derecha de la L.' },
     { tipo: 'carriles', letras: 'añ', n: 12 },
     { tipo: 'escalada', nuevas: 'añ', conocidas: 'fjdksl', plataformas: 7 },
-    { tipo: 'pesca', letras: 'asdfjklñ', n: 8, palabras: ['sala', 'falda', 'ala', 'la', 'las', 'salsa', 'sal', 'faja', 'da', 'dad', 'lada', 'fallas'] },
-    { tipo: 'rocas', letras: 'asdfjklñ', n: 10 },
+    { tipo: 'burbujas', letras: 'asdfjklñ', n: 12 },
+    { tipo: 'cangrejos', letras: 'asdfjklñ', n: 12 },
     { tipo: 'practica', titulo: 'Palabras con la fila central', texto: 'sala falda ala da las salsa sal lada' },
     { tipo: 'repaso', titulo: 'Repaso de la fila central', texto: 'asdf jklñ sala falda las alas da sal dada' },
     { tipo: 'cierre' }

@@ -6,7 +6,7 @@ MECA.registrar('leccion', 'ini-02', {
     { tipo: 'presenta', tecla: 'k', texto: 'La K se pulsa con el dedo corazón derecho.' },
     { tipo: 'carriles', letras: 'dk', n: 12 },
     { tipo: 'practica', titulo: 'D y K', texto: 'ddd kkk dk kd dkd kdk ddk kkd' },
-    { tipo: 'cangrejos', letras: 'dkfj', n: 16 },
+    { tipo: 'burbujas', letras: 'dkfj', n: 10 },
     { tipo: 'escalada', nuevas: 'dk', conocidas: 'fj', plataformas: 6 },
     { tipo: 'memoria', letras: 'dkfj', n: 8 },
     { tipo: 'repaso', titulo: 'Repaso de la lección', texto: 'dfk jdk fkd kjd dfjk kjfd fdk djk' },

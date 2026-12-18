@@ -29,6 +29,18 @@
     return [...new Set([...s])].join('');
   }
   const MIN_SPRINT = 8; /* letras conocidas (acumuladas) para que salga el Contrarreloj en una lección */
+  /* Minijuegos por dificultad real (prisa, teclas a la vez y si hay que escribir palabras):
+     1 = fáciles, sin reloj o muy lentos; 2 = con algo de prisa o de memoria; 3 = palabras enteras o reloj.
+     DESDE = a partir de qué lección (índice desde 0) entran en Iniciación: 1 desde la 1.ª, 2 desde la 4.ª
+     (A y Ñ) y 3 desde la 7.ª (E e I, con la fila central ya dominada). Para volver a lo de antes: DESDE = {1:0, 2:0, 3:0}. */
+  const DIFICULTAD = { carriles: 1, escalada: 1, memoria: 1, burbujas: 1, eco: 2, cangrejos: 2, rocas: 3, pesca: 3, sprint: 3, ritmo: 3 };
+  const DESDE = { 1: 0, 2: 3, 3: 6 };
+  const nivelJuego = id => DIFICULTAD[id] || 2;
+  /* Principiante: no sabe mecanografía y aún no ha hecho 6 lecciones (la fila central) */
+  const principiante = () => (A.ajustes().sabe || '') !== 'si' && Object.keys(P.get().lecciones || {}).filter(k => /^ini-/.test(k)).length < 6;
+  /* Velocidad de burbujas y cangrejos según la lección: muy suave al principio (0,6) hasta la 6.ª
+     y después sube poco a poco hasta 1,5. Antes: Math.min(1.5, 0.95 + idx * 0.025) */
+  const velLeccion = idx => Math.min(1.5, idx < 6 ? 0.6 + idx * 0.07 : 0.95 + (idx - 5) * 0.03);
   const minus = s => [...new Set([...s].filter(c => /[a-zñ]/.test(c)))].join('');
   const animo = () => U.pick((D.cursos.iniciacion || {}).animos || ['¡Muy bien!']);
   const nombreTecla = c => c === ' ' ? 'espacio' : c === ',' ? 'coma' : c === '.' ? 'punto' : c === '-' ? 'guion' : c.toUpperCase() === c && /[A-ZÑ]/.test(c) ? c + ' mayúscula' : c.toUpperCase();
@@ -61,7 +73,7 @@
        «Al compás» (ritmo) no entra en las lecciones porque puede marear; sigue en la sala de Minijuegos. */
     const nIdx = lista().findIndex(l => l.id === lec.id);
     const hay = t => (t === 'escalada' || (MECA.juegos && MECA.juegos[t] && MECA.juegos.info && MECA.juegos.info[t]));
-    const ROT = ['escalada', 'burbujas', 'rocas', 'cangrejos', 'pesca', 'memoria', 'eco', 'sprint'].filter(hay);
+    const ROT = ['escalada', 'burbujas', 'rocas', 'cangrejos', 'pesca', 'memoria', 'eco', 'sprint'].filter(hay).filter(t => nIdx < 0 || nIdx >= DESDE[nivelJuego(t)]);
     const base = lec.repaso ? (letrasPrev || 'fj') : planas;
     const mezcla = () => lec.repaso ? base : planas + U.barajar([...letrasPrev]).slice(0, 4).join('');
     const juego = t => {
@@ -74,7 +86,7 @@
         /* Contrarreloj solo cuando ya conoces bastantes letras (fila central completa): con 2-4 letras
            es repetir lo mismo deprisa y no se entiende. Si no toca, la rotación pasa al siguiente minijuego. */
         case 'sprint': return letrasTodo.length >= MIN_SPRINT ? { tipo: t, letras, segundos: 30 } : null;
-        default: return { tipo: t, letras, n: 16 };
+        default: return { tipo: t, letras, n: nIdx < DESDE[2] ? 10 : 16 };
       }
     };
     const rot = [];
@@ -159,8 +171,7 @@
     if (g && !retomar) EC.guardar(id, null);
     const pantallas = retomar ? g.pantallas : nuevas;
     const S = A.ajustes();
-    /* velocidad de burbujas y cangrejos según la lección: ágil desde la primera y más rápida en cada una */
-    const nivelVel = Math.min(1.5, 0.95 + idx * 0.025);
+    const nivelVel = velLeccion(idx);
     main.innerHTML = `<section class="band oscuro mar leccion"><div class="wrap">
       <div class="lec-barra"><a href="#/iniciacion" class="mute">← Iniciación</a><b>Lección ${idx + 1}: ${U.esc(lec.titulo)}</b><div class="puntos" aria-label="Progreso de la lección">${pantallas.map(() => '<i></i>').join('')}</div>${MECA.botonSonido()}</div>
       ${retomar ? `<div class="lec-retoma" role="status">${MECA.pulpo({ animo: 'feliz' })}<p>Seguimos donde lo dejaste${hechos(pantallas, g.n) ? `: llevas ${hechos(pantallas, g.n)} de ${ejercicios(pantallas)} ejercicios` : ''}.</p><button class="btn alt" data-cero>Empezar de cero</button></div>` : ''}
@@ -279,5 +290,5 @@
     titulo: 'Iniciación',
     render(main, p) { return p[0] ? leccion(main, p[0]) : mapa(main); }
   };
-  MECA.iniciacion = { lista, generar, textoGenerado, MIN_SPRINT };
+  MECA.iniciacion = { lista, generar, textoGenerado, MIN_SPRINT, DIFICULTAD, DESDE, nivelJuego, principiante, velLeccion };
 })();

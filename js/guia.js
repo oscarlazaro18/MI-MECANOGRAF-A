@@ -126,7 +126,7 @@
     }
     /* minijuegos: valen para todos y van rotando */
     const J = (MECA.juegos && MECA.juegos.info) || {};
-    Object.keys(J).filter(id => MECA.juegos[id] && !['ritmo', 'carriles', 'escalada'].includes(id) && (d.tecnica || id !== 'sprint')).forEach(id =>
+    Object.keys(J).filter(id => MECA.juegos[id] && !['ritmo', 'carriles', 'escalada'].includes(id) && (d.tecnica || id !== 'sprint') && !(MECA.iniciacion && MECA.iniciacion.principiante && MECA.iniciacion.principiante() && MECA.iniciacion.nivelJuego(id) > 1)).forEach(id =>
       out.push({ id: 'j-' + id, txt: `¿Echamos una partida a ${J[id].nombre} ${J[id].icono || ''}?${d.tecnica ? '' : ' Solo con las letras que ya sabes.'}`, href: '#/juegos/' + id, btn: 'Jugar', sec: 'juegos', modo: id }));
     return out;
   }

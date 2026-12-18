@@ -761,3 +761,17 @@ Idea de Oscar del 16/12 (estaba en la lista de ideas; ya hecha). Primera versió
 | Se recuerda la elección por perfil (el periodo vuelve siempre al actual) | clave `tramoGraficas` | — |
 
 Pruebas: `NODE_PATH=$(npm root -g) node pruebas/tramos.mjs` (11/11, puerto 8784: por defecto, día por horas, ayer y día vacío, semana lun-dom y semana pasada, mes 1-31 y mes anterior, precisión, se recuerda, sin errores, oscuro y móvil claro/oscuro sin scroll lateral). Capturas en capturas/17-12-graficas-tramo/.
+
+## 30. Minijuegos fáciles al principio de Iniciación y los difíciles más adelante · 18/12/2026
+Pedido por Oscar: su pareja empezó desde F y J y los minijuegos se le hacían complicados al principio. Se ordenan por dificultad real (prisa, cuántas teclas a la vez y si hay que escribir palabras enteras) y entran en las lecciones según el avance. Rama `claude/project-thread-hgup6n`. Pruebas: `NODE_PATH=$(npm root -g) node pruebas/juegos-faciles.mjs` (8/8, puerto 8785); también pasan `fase3.mjs` (13/13) y `guia.mjs` (10/10). Captura en `capturas/18-12-minijuegos/`.
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| **Dificultad de cada minijuego** en un solo sitio: Fácil = Carriles, Escalada, ¿Qué tecla es?, Burbujas (lenta); Medio = Cangrejos, Eco; Difícil = Salta rocas, Pesca de palabras, Contrarreloj, Al compás | `js/vistas/iniciacion.js` (`DIFICULTAD`, `DESDE`) | — |
+| **Lecciones 1-3 solo con fáciles, 4-6 añaden Cangrejos y Eco, y desde la 7 (E e I) entran los difíciles.** Las lecciones siguen con 6 ejercicios; desde la 7 el reparto es el mismo de antes. Las 4 lecciones escritas a mano cambian: 1 = Carriles, Escalada, ¿Qué tecla es?, Burbujas (fuera Contrarreloj); 2 = Burbujas en vez de Cangrejos; 3 = ¿Qué tecla es? en vez de Eco; 4 = Burbujas y Cangrejos en vez de Pesca y Salta rocas | `js/vistas/iniciacion.js` (`generar`), `data/lecciones/ini-01…04.js` | `DESDE = {1:0, 2:0, 3:0}` y `git checkout 6a0add6 -- data/lecciones` |
+| **Más lento al principio**: Burbujas y Cangrejos en las lecciones empiezan a 0,6 (antes 0,95) y llegan a 0,95 en la 6.ª; después suben como antes hasta 1,5. En las 3 primeras, 10 burbujas por partida (antes 14-18) | `js/vistas/iniciacion.js` (`velLeccion`) | Volver a `Math.min(1.5, 0.95 + idx * 0.025)` |
+| **Quien empieza** (no ha dicho que ya sabe y lleva menos de 6 lecciones): la sala de Minijuegos sale de serie en «Tranquilo», y el reto del día y el mini reto de Octavio solo le proponen minijuegos fáciles | `js/vistas/juegos.js` (`pref`), `js/retos.js`, `js/guia.js` (`MECA.iniciacion.principiante`) | Quitar la condición `principiante()` en esos 3 sitios |
+| **Sala de Minijuegos de fácil a difícil** con etiqueta Fácil/Medio/Difícil en cada tarjeta (nada se bloquea en la sala) | `js/vistas/juegos.js` (`ORDEN`, `NIVEL`), `css/app.css` (`.jg-dif`) | Orden anterior anotado en el código |
+| **Arreglo**: algunos días el reto del día «Juega 2 partidas de…» apuntaba a un minijuego inexistente (5 días de cada 400) por un desplazamiento con signo | `js/retos.js` (`>>>`) | — |
+
+Para deshacerlo todo: `git revert` del commit de esta sección.

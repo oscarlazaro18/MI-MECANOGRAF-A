@@ -19,7 +19,9 @@
     if (t === 'ppm' && !media) t = 'minutos';
     switch (t) {
       case 'juego': {
-        const j = JUEGOS[(n >> 3) % JUEGOS.length], inf = (MECA.juegos && MECA.juegos.info && MECA.juegos.info[j]) || { nombre: j };
+        /* quien empieza solo recibe retos de minijuegos fáciles */
+        const I = MECA.iniciacion, lista = I && I.principiante && I.principiante() ? JUEGOS.filter(x => I.nivelJuego(x) <= 1) : JUEGOS;
+        const j = lista[(n >>> 3) % lista.length], inf = (MECA.juegos && MECA.juegos.info && MECA.juegos.info[j]) || { nombre: j };
         const v = hoy.filter(s => s.seccion === 'juegos' && s.modo === j).length;
         return { t, txt: `Juega 2 partidas de ${inf.nombre}`, v, meta: 2, href: '#/juegos/' + j };
       }

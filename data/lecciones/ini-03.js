@@ -7,8 +7,8 @@ MECA.registrar('leccion', 'ini-03', {
     { tipo: 'carriles', letras: 'sl', n: 12 },
     { tipo: 'practica', titulo: 'S y L', texto: 'sss lll sl ls sls lsl ssl lls' },
     { tipo: 'escalada', nuevas: 'sl', conocidas: 'fjdk', plataformas: 6 },
-    { tipo: 'eco', letras: 'slfjdk', n: 6 },
-    { tipo: 'burbujas', letras: 'slfjdk', n: 18 },
+    { tipo: 'memoria', letras: 'slfjdk', n: 8 },
+    { tipo: 'burbujas', letras: 'slfjdk', n: 12 },
     { tipo: 'repaso', titulo: 'Repaso de la lección', texto: 'lfs dlk sjk fls kds jdl slkd fjsl' },
     { tipo: 'cierre' }
   ]
