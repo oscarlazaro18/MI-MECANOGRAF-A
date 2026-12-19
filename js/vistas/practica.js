@@ -20,8 +20,9 @@
 
   /* Una frase bajo las pestañas para que se entienda qué es cada una */
   const QUE = {
+    calentamiento: 'Un texto largo para entrar en calor, sin tiempo, sin velocidad ni precisión. Puedes corregir lo que quieras. No se guarda nada en tus estadísticas.',
     examen: 'Una prueba cronometrada para medirte: texto nuevo de tus temas, sin pausa. El resultado se guarda en tu historial como examen.',
-    rapidos: 'Calentamientos cortos: palabras sueltas, frases, tildes, números… Elige uno y empieza a escribir.',
+    rapidos: 'Ejercicios cortos: palabras sueltas, frases, tildes, números… Elige uno y empieza a escribir.',
     mistextos: 'Escribe o pega tus propios textos (apuntes, recetas, lo que quieras) y practica con ellos.',
     libros: 'Un libro entero, párrafo a párrafo. Octavio recuerda por dónde vas para seguir otro día.',
     citas: 'Frases cortas con su autor. Al terminar una, sale otra distinta.',
@@ -30,6 +31,7 @@
   function cabecera(tab) {
     return `<div class="pr-hd">${MECA.miPulpo({ animo: 'feliz', clase: 'mini' })}<div><h1>Práctica</h1><p class="mute">Elige un texto de tus temas o deja que Octavio lo elija por ti.</p></div></div>
       <div class="pestanas pr-tabs" role="tablist">
+        <button role="tab" aria-selected="${tab === 'calentamiento'}" data-tab="calentamiento">🔥 Calentamiento</button>
         <button role="tab" aria-selected="${tab === 'examen'}" data-tab="examen">⏱️ Examen</button>
         <button role="tab" aria-selected="${tab === 'textos'}" data-tab="">📁 Textos</button>
         <button role="tab" aria-selected="${tab === 'rapidos'}" data-tab="rapidos">⚡ Ejercicios rápidos</button>
@@ -244,6 +246,7 @@
       if (p[0] === 'libros') return MECA.libros.vista(main, p.slice(1), cabecera, enlazarPestanas);
       if (p[0] === 'historias') return MECA.vistas.historias.render(main, p.slice(1), cabecera, enlazarPestanas);
       /* 19/12/2026: el Examen es una pestaña de Práctica (#/practica/examen); #/examen redirige en js/app.js */
+      if (p[0] === 'calentamiento') return MECA.vistas.calentamiento.render(main, p.slice(1), cabecera, enlazarPestanas);
       if (p[0] === 'examen') return MECA.vistas.examen.render(main, p.slice(1), cabecera, enlazarPestanas);
       if (p[0] === 'citas') return MECA.citas.vista(main, cabecera, enlazarPestanas);
       return vistaTextos(main);

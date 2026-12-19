@@ -901,3 +901,6 @@ body.con-tutorial #nav a,body.con-tutorial #nav button{pointer-events:none}
 @keyframes tutLuz{50%{outline-color:transparent}}
 @media(max-width:600px){.tut{flex-direction:column;gap:6px;padding:20px 18px 14px;text-align:left}.tut-pulpo{flex-basis:auto}.tut-pulpo svg{width:96px;margin:0 auto}.tut h2{font-size:20px}.tut-txt{font-size:15px}.tut-pie{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){.tut.entra,body.con-tutorial #navLinks a.tut-luz{animation:none}}
+/* Calentamiento (19/12/2026): sin cifras en vivo (ni tiempo, ni ppm, ni precisión) */
+.calent .live>div:not(.hint){display:none}
+.calent .live{min-height:0;justify-content:flex-end}

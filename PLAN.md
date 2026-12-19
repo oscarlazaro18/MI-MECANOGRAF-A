@@ -885,3 +885,11 @@ Pedido por Oscar: que quede clarísimo que las cifras son ahorro y que cada perf
 - Bajo el nombre de cada perfil, primero el uso estimado de ordenador y luego las palabras: ligero «~1 h de ordenador al día», normal «~3-4 h», intenso «~6-8 h» (estimación mía: teclear es una parte del tiempo de ordenador, el resto es leer, buscar, pensar).
 - Dónde: `js/ahorro.js` (`USOS`, campo `pc`, y la plantilla de `.ah-uso`). Cómo quitarlo: `git revert` del commit.
 - Pruebas: `NODE_PATH=$(npm root -g) node pruebas/ahorro.mjs` (11/11). Capturas en capturas/19-12-ahorro-etiqueta/.
+
+## 39. Pestaña «Calentamiento» en Práctica (no cuenta para estadísticas) · 19/12/2026
+Pedido por Oscar: un modo de práctica para entrar en calor, porque los primeros intentos del día salen mal y no deberían contar. Colocado como **primera pestaña de Práctica** (orden: Calentamiento, Examen, Textos, Ejercicios rápidos, Crea historias, Mis textos, Libros, Citas). Publicado en main y gh-pages con su sí.
+- Texto largo (unas 220 palabras o más, uniendo textos de tus temas), **sin cronómetro, sin ppm y sin precisión** a la vista (solo la barra de progreso); los fallos se corrigen con retroceso y no frenan.
+- **No guarda nada**: no llama a `MECA.estad.registrar`, así que no entra en estadísticas, rachas, retos, pase ni XP (todo eso se calcula a partir de las sesiones guardadas). Solo el contador de «tiempo de uso de la web» sigue sumando minutos abiertos, como en cualquier pantalla.
+- Al terminar: mensaje de ánimo de Octavio (con tu pulpo personalizado) y botones «Pasar al Examen», «Ir a Textos» y «Seguir calentando».
+- Dónde: `js/vistas/calentamiento.js` (nuevo), pestaña y frase en `js/vistas/practica.js`, línea en `js/datos.js`, 3 líneas de CSS al final de `css/app.css`. Cómo quitarlo: borra el archivo, su línea en datos.js y la pestaña/`QUE` en practica.js.
+- Pruebas en navegador (PC claro y móvil oscuro): cifras en vivo ocultas, el final aparece y `sesiones` queda igual. Capturas en capturas/19-12-calentamiento/.
