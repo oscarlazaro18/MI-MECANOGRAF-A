@@ -878,3 +878,10 @@ Antes solo velocidad y precisión cambiaban con «Ver por»; ahora las seis grá
 - «Leer más: más estadísticas» no cambia (sigue siendo semanal).
 - Cómo quitarlo: en js/vistas/evolucion.js borra la llamada `dibujarOtras(...)` al final de `dibujarTramo` y la función `dibujarOtras` (las gráficas quedarían vacías: habría que recuperar el bloque anterior del commit 71eea48).
 - Pruebas: `NODE_PATH=$(npm root -g) node pruebas/tramos-todas.mjs` (11/11, puerto 8791); pruebas/tramos.mjs sigue 11/11. Capturas en capturas/19-12-graficas-todas/.
+
+## 38. Calculadora de tiempo ahorrado: etiqueta «Ahorras» y uso diario del ordenador · 19/12/2026
+Pedido por Oscar: que quede clarísimo que las cifras son ahorro y que cada perfil de uso indique también cuánto ordenador se usa al día. Rama `claude/project-thread-5fkqcg` (sobre main b51b5d1), publicado en main y gh-pages con su sí.
+- Cada tarjeta de Evolución › Tiempo ahorrado muestra «Ahorras **9 min** al día» y «Ahorras **35-55 h** al año» (antes solo «9 min al día»).
+- Bajo el nombre de cada perfil, primero el uso estimado de ordenador y luego las palabras: ligero «~1 h de ordenador al día», normal «~3-4 h», intenso «~6-8 h» (estimación mía: teclear es una parte del tiempo de ordenador, el resto es leer, buscar, pensar).
+- Dónde: `js/ahorro.js` (`USOS`, campo `pc`, y la plantilla de `.ah-uso`). Cómo quitarlo: `git revert` del commit.
+- Pruebas: `NODE_PATH=$(npm root -g) node pruebas/ahorro.mjs` (11/11). Capturas en capturas/19-12-ahorro-etiqueta/.

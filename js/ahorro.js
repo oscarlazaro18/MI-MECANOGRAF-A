@@ -13,9 +13,9 @@
 (function () {
   const U = MECA.util, A = MECA.alm;
   const USOS = [
-    { k: 'ligero', ico: '✉️', nombre: 'Uso ligero', palabras: 1000, ej: 'unos correos y mensajes' },
-    { k: 'normal', ico: '💼', nombre: 'Uso normal', palabras: 3000, ej: 'trabajo o estudio con ordenador' },
-    { k: 'intenso', ico: '🚀', nombre: 'Uso intenso', palabras: 6000, ej: 'escribes muchísimo cada día' }
+    { k: 'ligero', ico: '✉️', nombre: 'Uso ligero', palabras: 1000, ej: 'unos correos y mensajes', pc: '~1 h de ordenador al día' },
+    { k: 'normal', ico: '💼', nombre: 'Uso normal', palabras: 3000, ej: 'trabajo o estudio con ordenador', pc: '~3-4 h de ordenador al día' },
+    { k: 'intenso', ico: '🚀', nombre: 'Uso intenso', palabras: 6000, ej: 'escribes muchísimo cada día', pc: '~6-8 h de ordenador al día' }
   ];
   /* días al año: escribiendo 5 días a la semana (sin vacaciones) o todos los días */
   const DIAS_ANO = [230, 365];
@@ -93,8 +93,8 @@
       g.innerHTML = `<b>${fmtMin(por1000)}</b><span>menos por cada 1.000 palabras (de ${fmtMin(min(1000, a))} a ${fmtMin(min(1000, m))})</span>`;
       u.innerHTML = USOS.map(x => {
         const dia = min(x.palabras, a) - min(x.palabras, m);
-        return `<div class="ah-uso"><span class="ah-ico">${x.ico}</span><div><b>${x.nombre}</b><small>~${miles(x.palabras)} palabras al día · ${x.ej}</small></div>
-          <div class="ah-cifras"><span><b>${fmtMin(dia)}</b> al día</span><span><b>${fmtH(dia * DIAS_ANO[0])}-${fmtH(dia * DIAS_ANO[1])} h</b> al año</span></div></div>`;
+        return `<div class="ah-uso"><span class="ah-ico">${x.ico}</span><div><b>${x.nombre}</b><small>${x.pc} · ~${miles(x.palabras)} palabras al día · ${x.ej}</small></div>
+          <div class="ah-cifras"><span>Ahorras <b>${fmtMin(dia)}</b> al día</span><span>Ahorras <b>${fmtH(dia * DIAS_ANO[0])}-${fmtH(dia * DIAS_ANO[1])} h</b> al año</span></div></div>`;
       }).join('');
     };
     iA.oninput = iM.oninput = pintar;
