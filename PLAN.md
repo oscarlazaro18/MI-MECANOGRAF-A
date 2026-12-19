@@ -901,3 +901,11 @@ Aviso de Oscar: a veces, tras escribir a 40 y pico ppm, el reto del pase (p. ej.
 - **Arreglos:** (1) `js/motor.js`: con el reloj en marcha, Tab no saca el foco del texto; (2) `js/app.js`: casillas, botones y deslizadores ya no impiden que la letra vuelva al texto (solo los campos de texto); (3) `js/motor.js`: `reiniciar()` con `onReiniciar` destruye el motor viejo, `destruir()` marca la sesión como terminada y `tick()` se detiene si la vista ya no está en pantalla.
 - Otros modos: el motor es el mismo en Práctica, Examen, Fallos, lecciones e Historias, así que el arreglo les alcanza a todos (el fallo solo era visible en pruebas con reloj).
 - Prueba: `NODE_PATH=$(npm root -g) node pruebas/pase-sin-teclas-perdidas.mjs` (servidor en :8123); además, reto de 45 s completo en navegador: 62 ppm, 100 %, reto superado.
+
+## 41. Banco de textos: lote 1 de la ampliación (Real Zaragoza, zar-10 a zar-39) · 19/12/2026
+Primer lote de los 20 de PROMPT-AMPLIAR-TEXTOS.md, generado por otra IA y pegado por Oscar. Archivo `data/textos/futbol-zaragoza-4.js` (30 textos: 12 cortos, 10 medios, 8 largos), registrado en `data/indice.js`. El tema Real Zaragoza pasa de 9 a 39 textos.
+- El mensaje llegó con entidades HTML (`&#39;` = apóstrofo) solo en los delimitadores; ningún texto llevaba apóstrofos, así que se decodificaron sin más.
+- Validación con `herramientas/validar-lote.js` (carpeta del proyecto): la IA entregó 11 cortos y 11 medios, y `zar-23` medía 470 (mínimo 480). Ajustes mínimos: `zar-23` ampliado con «entre un recibo y una tarjeta»; `zar-39` recortado a texto corto (280 caracteres) para cuadrar 12/10/8. Resto sin cambios.
+- Comprobado en navegador (Playwright, file://): carga sin errores y `MECA.datos.textos` de futbol-zaragoza tiene 39.
+- Cómo quitarlo: borra el archivo y su línea en `data/indice.js`.
+- Para los 19 lotes siguientes: `node herramientas/validar-lote.js data/textos/<archivo>.js --corto N --medio N --largo N --desde NN --prefijo xxx` (`--decodificar` limpia entidades HTML).
