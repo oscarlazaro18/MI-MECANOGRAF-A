@@ -250,17 +250,89 @@
         <div class="tile"><b>${E().racha(ses)}</b><span>Días de racha</span></div>
       </div>
       ${ses.length < 2 ? '<p class="alerta">Las gráficas se llenarán a medida que practiques. Empieza por un texto o un examen.</p>' : ''}
-      <div class="tramo" role="group" aria-label="Ver la velocidad y la precisión por"><span>Ver por:</span>${TRAMOS.map(([k, t]) => `<button type="button" data-tramo="${k}" aria-pressed="${k === tramo}">${t}</button>`).join('')}
+      <div class="tramo" role="group" aria-label="Ver las gráficas por"><span>Ver por:</span>${TRAMOS.map(([k, t]) => `<button type="button" data-tramo="${k}" aria-pressed="${k === tramo}">${t}</button>`).join('')}
         <div class="tramo-nav" hidden><button type="button" class="tn-ant" aria-label="Anterior">‹</button><b class="tn-txt"></b><button type="button" class="tn-sig" aria-label="Siguiente">›</button></div></div>
       <div class="grid2">
         <div class="panel"><h3>Velocidad en el tiempo <small class="sub-tramo" data-u="ppm"></small></h3><div id="lV"></div><svg class="g" id="gV"></svg></div>
         <div class="panel"><h3>Precisión en el tiempo <small class="sub-tramo" data-u="%"></small></h3><div id="lA"></div><svg class="g" id="gA"></svg></div>
-        <div class="panel"><h3>Constancia por semana <small>minutos practicados</small></h3><svg class="g" id="gC"></svg><p class="note" id="nC"></p></div>
-        <div class="panel"><h3>Textos largos frente a cortos <small>ppm medios</small></h3><svg class="g" id="gL"></svg><p class="note" id="nL"></p></div>
-        <div class="panel"><h3>Mejora por fila <small>% de error por semana</small></h3><div id="lF"></div><svg class="g" id="gF"></svg></div>
-        <div class="panel"><h3>Mejora por tecla <small>% de error: primeras semanas frente a últimas</small></h3><div id="tT"></div></div>
+        <div class="panel"><h3><span id="hC">Constancia</span> <small id="sC"></small></h3><svg class="g" id="gC"></svg><p class="note" id="nC"></p></div>
+        <div class="panel"><h3>Textos largos frente a cortos <small id="sL"></small></h3><svg class="g" id="gL"></svg><p class="note" id="nL"></p></div>
+        <div class="panel"><h3>Mejora por fila <small id="sF"></small></h3><div id="lF"></div><svg class="g" id="gF"></svg></div>
+        <div class="panel"><h3>Mejora por tecla <small id="sT"></small></h3><div id="tT"></div></div>
       </div>
       <div class="panel" style="margin-top:20px"><h3>Últimas sesiones</h3><div class="tabla" id="tS"></div></div>`;
+
+    /* El resto de gráficas (constancia, largos/cortos, filas y teclas) siguen el mismo tramo (19/12/2026).
+       Sesión = las últimas sesiones; Día = ese día por horas o sesiones; Semana/Mes = cada día del periodo. */
+    const dibujarOtras = (w) => {
+      const tr = w.tramo, cual = tr === 'sesion' ? 'de las últimas 80 sesiones' : tr === 'dia' ? (w.desp === 0 ? 'de hoy' : w.desp === -1 ? 'de ayer' : 'de ese día') : tr === 'semana' ? (w.desp === 0 ? 'de esta semana' : 'de esa semana') : (w.desp === 0 ? 'de este mes' : 'de ese mes');
+      const dentro = tr === 'sesion' ? w.ult : ses.filter(h => { const d = diaDe(h); return d >= w.per.desde && d <= w.per.hasta; });
+      const dias = tr === 'semana' || tr === 'mes' ? Array.from({ length: U.diasEntre(w.per.desde, w.per.hasta) + 1 }, (_, i) => U.sumarDias(w.per.desde, i)) : [];
+      const horaDe = h => { const f = new Date(h.t); return f.getHours() + f.getMinutes() / 60 + f.getSeconds() / 3600; };
+      const minTxt = s => `${Math.round(s / 60)} min`;
+      const setTxt = (id, t) => { const e = U.$(id, main); if (e) e.textContent = t; };
+
+      /* constancia: minutos practicados */
+      let datosC, notaC, vacioC;
+      const totS = dentro.reduce((a, h) => a + h.s, 0);
+      if (tr === 'sesion') {
+        const u = w.ult.slice(-30);
+        datosC = u.map(h => ({ etiqueta: U.fechaCorta(h.t), valor: h.s / 60, t: `${U.fechaCorta(h.t)} ${U.hora(h.t)} · ${SECC[h.seccion] || h.seccion}: ${h.s < 120 ? h.s + ' s' : minTxt(h.s)}` }));
+        setTxt('#hC', 'Constancia por sesión'); setTxt('#sC', 'minutos de cada sesión (las últimas 30)');
+        notaC = u.length ? `Media: ${U.num(u.reduce((a, h) => a + h.s, 0) / 60 / u.length, 1)} min por sesión.` : ''; vacioC = 'Aún no hay sesiones';
+      } else if (tr === 'dia') {
+        const hs = dentro.map(h => new Date(h.t).getHours());
+        let h0 = hs.length ? Math.min(...hs) : 8, h1 = hs.length ? Math.max(...hs) : 13;
+        while (h1 - h0 < 5) { if (h0 > 0) h0--; if (h1 - h0 < 5 && h1 < 23) h1++; }
+        datosC = []; for (let hr = h0; hr <= h1; hr++) { const l = dentro.filter(h => new Date(h.t).getHours() === hr), sg = l.reduce((a, h) => a + h.s, 0); datosC.push({ etiqueta: hr + ' h', valor: sg / 60, t: `De ${hr}:00 a ${hr}:59: ${minTxt(sg)} en ${l.length} ${l.length === 1 ? 'sesión' : 'sesiones'}` }); }
+        setTxt('#hC', 'Constancia del día'); setTxt('#sC', 'minutos por hora');
+        notaC = dentro.length ? `${U.cap(cual.slice(3))}: ${minTxt(totS)} en ${dentro.length} ${dentro.length === 1 ? 'sesión' : 'sesiones'}.` : ''; vacioC = 'Este día no practicaste';
+      } else {
+        datosC = dias.map((d, i) => { const sg = dentro.filter(h => diaDe(h) === d).reduce((a, h) => a + h.s, 0); return { etiqueta: tr === 'semana' ? DSEM[i] : String(i + 1), valor: sg / 60, t: `${U.cap(DIAS_SEM[U.deDia(d).getDay()])} ${U.fechaCorta(d)}: ${minTxt(sg)}` }; });
+        const nd = new Set(dentro.map(diaDe)).size;
+        setTxt('#hC', tr === 'semana' ? 'Constancia de la semana' : 'Constancia del mes'); setTxt('#sC', 'minutos por día');
+        notaC = dentro.length ? `${U.cap(cual.slice(3))}: ${minTxt(totS)} en ${nd} ${nd === 1 ? 'día' : 'días'}.` : ''; vacioC = tr === 'semana' ? 'No practicaste esa semana' : 'No practicaste ese mes';
+      }
+      G().barras(U.$('#gC', main), { datos: datosC, vacio: vacioC });
+      setTxt('#nC', notaC);
+
+      /* largos frente a cortos */
+      setTxt('#sL', 'ppm medios ' + cual);
+      const L = { corto: [], medio: [], largo: [] };
+      E().medibles(dentro, 10).forEach(h => L[h.longitud] && L[h.longitud].push(h));
+      G().barras(U.$('#gL', main), { datos: [['corto', 'Cortos'], ['medio', 'Medios'], ['largo', 'Largos']].map(([k, l], i) => ({ etiqueta: l, valor: L[k].length ? U.media(L[k].map(h => h.ppm)) : 0, color: ['var(--acc)', 'var(--serie2)', 'var(--serie3)'][i], t: L[k].length ? `${l}: ${Math.round(U.media(L[k].map(h => h.ppm)))} ppm y ${U.num(U.media(L[k].map(h => h.prec)), 1)}% en ${L[k].length} sesiones` : `${l}: sin sesiones` })), vacio: tr === 'sesion' ? 'Practica textos de distinta longitud' : 'Sin textos en este periodo' });
+      setTxt('#nL', ['corto', 'medio', 'largo'].map(k => L[k].length ? `${k === 'corto' ? 'Cortos' : k === 'medio' ? 'Medios' : 'Largos'}: ${U.num(U.media(L[k].map(h => h.prec)), 1)}% de precisión` : '').filter(Boolean).join(' · '));
+
+      /* filas: % de error de cada sesión (fl, desde el 19/12/2026) o de cada día (teclasDia) */
+      const nombres = ['Fila de números', 'Fila superior', 'Fila central', 'Fila inferior'], cols = ['var(--serie4)', 'var(--serie2)', 'var(--acc)', 'var(--serie3)'];
+      let ptsF, xF = w.xFmt, opF = {};
+      if (tr === 'sesion' || tr === 'dia') {
+        const lista = tr === 'sesion' ? w.ult.map((h, i) => ({ h, x: i })) : dentro.map(h => ({ h, x: horaDe(h) }));
+        ptsF = lista.filter(({ h }) => h.fl).map(({ h, x }) => ({ x, v: E().errorFilas(h.fl, 8), d: tr === 'sesion' ? `${U.fechaCorta(h.t)} ${U.hora(h.t)}` : U.hora(h.t) }));
+        setTxt('#sF', tr === 'sesion' ? '% de error por sesión' : '% de error de cada sesión del día');
+      } else {
+        ptsF = dias.map((d, i) => ({ x: i, v: E().errorFilas(E().filasDe(E().teclasDias([d])), 20), d: `${DIAS_SEM[U.deDia(d).getDay()]} ${U.fechaCorta(d)}` })).filter(p => p.v.some(v => v !== null));
+        opF = { xRango: w.xRango, xTicks: w.xTicks };
+        setTxt('#sF', '% de error de cada día');
+      }
+      const seriesF = [0, 1, 2, 3].map(f => ({ nombre: nombres[f], color: cols[f], puntos: ptsF.filter(p => p.v[f] !== null).map(p => ({ x: p.x, y: p.v[f], t: `${nombres[f]}, ${p.d}: ${U.num(p.v[f], 1)}%` })) })).filter(s => s.puntos.length);
+      U.$('#lF', main).innerHTML = seriesF.length ? G().leyenda(seriesF) : '';
+      G().lineas(U.$('#gF', main), Object.assign({ series: seriesF.length ? seriesF : [{ puntos: [] }], ymin: 0, yFmt: v => U.num(v, 0) + '%', xFmt: xF, vacio: tr === 'sesion' || tr === 'dia' ? 'Hacen falta dos sesiones con datos' : 'Hacen falta dos días con datos' }, opF));
+
+      /* teclas: este periodo frente al anterior (o todo el historial en «Sesión») */
+      let T, cab;
+      if (tr === 'sesion') { T = E().mejoraTeclas(); cab = ['Antes', 'Ahora']; setTxt('#sT', '% de error: primeras semanas frente a últimas'); }
+      else {
+        const ahora = tr === 'dia' ? [w.per.desde] : dias;
+        const antes = tr === 'dia' ? Array.from({ length: 7 }, (_, i) => U.sumarDias(w.per.desde, -7 + i)) : tr === 'semana' ? dias.map(d => U.sumarDias(d, -7)) : (() => { const p = periodo('mes', w.desp - 1); return Array.from({ length: U.diasEntre(p.desde, p.hasta) + 1 }, (_, i) => U.sumarDias(p.desde, i)); })();
+        T = E().compararTeclas(E().teclasDias(antes), E().teclasDias(ahora), tr === 'dia' ? 10 : 15);
+        cab = tr === 'dia' ? ['7 días antes', U.cap(cual.slice(3))] : tr === 'semana' ? ['Semana anterior', U.cap(cual.slice(3))] : ['Mes anterior', U.cap(cual.slice(3))];
+        setTxt('#sT', `% de error ${cual} frente ${tr === 'dia' ? 'a los 7 días anteriores' : tr === 'semana' ? 'a la semana anterior' : 'al mes anterior'}`);
+      }
+      T = T.filter(x => Math.abs(x.antes - x.ahora) >= 0.5);
+      U.$('#tT', main).innerHTML = T.length ? `<div class="tabla"><table><thead><tr><th>Tecla</th><th>${cab[0]}</th><th>${cab[1]}</th><th>Cambio</th></tr></thead><tbody>${T.slice(0, 6).concat(T.length > 9 ? T.slice(-3) : []).map(x => `<tr><td class="n"><b>${U.esc(x.c)}</b></td><td class="n">${U.num(x.antes, 1)}%</td><td class="n">${U.num(x.ahora, 1)}%</td><td class="n" style="color:${x.ahora <= x.antes ? 'var(--good)' : 'var(--bad)'}">${x.ahora <= x.antes ? '▼' : '▲'} ${U.num(Math.abs(x.antes - x.ahora), 1)}</td></tr>`).join('')}</tbody></table></div>`
+        : `<div class="empty">${tr === 'sesion' ? 'Cuando lleves al menos dos semanas practicando, verás aquí qué teclas han mejorado.' : `Aún no hay bastantes pulsaciones ${cual} y del periodo anterior para comparar teclas (se guardan por día desde el 19/12/2026).`}</div>`;
+    };
 
     /* velocidad y precisión según el tramo elegido */
     const dibujarTramo = () => {
@@ -300,6 +372,7 @@
       const seriesA = [{ nombre: 'Práctica y aprendizaje', color: 'var(--acc)', puntos: pts(sPr, 'prec', fA) }, { nombre: 'Examen', color: 'var(--serie2)', puntos: pts(sEx, 'prec', fA) }].filter(s => s.puntos.length);
       U.$('#lA', main).innerHTML = seriesA.length > 1 ? G().leyenda(seriesA) : '';
       G().lineas(U.$('#gA', main), { series: seriesA.length ? seriesA : [{ puntos: [] }], xFmt, ymax: 100, yFmt: v => Math.round(v) + '%', vacio, xRango, xTicks });
+      dibujarOtras(tramo === 'sesion' ? { tramo, desp, ult: ses.slice(-80), xFmt } : { tramo, desp, per: periodo(tramo, desp), xFmt, xRango, xTicks });
     };
     main.querySelectorAll('[data-tramo]').forEach(b => b.onclick = () => {
       tramo = b.dataset.tramo; desp = 0; A.set('tramoGraficas', tramo);
@@ -312,30 +385,6 @@
     const dibujar = () => {
       if (!U.$('#gV', main)) return;
       dibujarTramo();
-
-      /* constancia: últimas 12 semanas, incluidas las vacías */
-      const sem = E().porSemana(ses); const mapa = Object.fromEntries(sem.map(w => [w.semana, w]));
-      const lun = U.lunes(U.hoy()); const datosC = [];
-      for (let i = 11; i >= 0; i--) { const k = U.sumarDias(lun, -7 * i); const w = mapa[k]; datosC.push({ etiqueta: U.fechaCorta(k), valor: w ? w.min : 0, t: `Semana del ${U.fechaCorta(k)}: ${w ? Math.round(w.min) : 0} min en ${w ? w.dias : 0} días` }); }
-      G().barras(U.$('#gC', main), { datos: datosC, vacio: 'Aún no hay semanas con práctica' });
-      const estaSem = mapa[lun]; U.$('#nC', main).textContent = estaSem ? `Esta semana: ${Math.round(estaSem.min)} min en ${estaSem.dias} ${estaSem.dias === 1 ? 'día' : 'días'}.` : 'Esta semana aún no has practicado.';
-
-      /* largos frente a cortos */
-      const L = { corto: [], medio: [], largo: [] };
-      E().medibles(ses, 10).forEach(h => L[h.longitud] && L[h.longitud].push(h));
-      G().barras(U.$('#gL', main), { datos: [['corto', 'Cortos'], ['medio', 'Medios'], ['largo', 'Largos']].map(([k, l], i) => ({ etiqueta: l, valor: L[k].length ? U.media(L[k].map(h => h.ppm)) : 0, color: ['var(--acc)', 'var(--serie2)', 'var(--serie3)'][i], t: L[k].length ? `${l}: ${Math.round(U.media(L[k].map(h => h.ppm)))} ppm y ${U.num(U.media(L[k].map(h => h.prec)), 1)}% en ${L[k].length} sesiones` : `${l}: sin sesiones` })), vacio: 'Practica textos de distinta longitud para comparar' });
-      U.$('#nL', main).textContent = ['corto', 'medio', 'largo'].map(k => L[k].length ? `${k === 'corto' ? 'Cortos' : k === 'medio' ? 'Medios' : 'Largos'}: ${U.num(U.media(L[k].map(h => h.prec)), 1)}% de precisión` : '').filter(Boolean).join(' · ');
-
-      /* filas */
-      const F = E().filasPorSemana();
-      const nombres = ['Fila de números', 'Fila superior', 'Fila central', 'Fila inferior'], cols = ['var(--serie4)', 'var(--serie2)', 'var(--acc)', 'var(--serie3)'];
-      const seriesF = [0, 1, 2, 3].map(f => ({ nombre: nombres[f], color: cols[f], puntos: F.map((w, i) => ({ x: i, y: w.filas[f], t: `${nombres[f]}, semana del ${U.fechaCorta(w.semana)}: ${w.filas[f] === null ? '-' : U.num(w.filas[f], 1) + '%'}` })) })).filter(s => s.puntos.some(p => p.y !== null));
-      U.$('#lF', main).innerHTML = seriesF.length ? G().leyenda(seriesF) : '';
-      G().lineas(U.$('#gF', main), { series: seriesF.length ? seriesF : [{ puntos: [] }], ymin: 0, yFmt: v => U.num(v, 0) + '%', xFmt: v => F[Math.round(v)] ? U.fechaCorta(F[Math.round(v)].semana) : '', vacio: 'Necesitas al menos dos semanas de práctica' });
-
-      /* teclas */
-      const T = E().mejoraTeclas().filter(x => Math.abs(x.antes - x.ahora) >= 0.5);
-      U.$('#tT', main).innerHTML = T.length ? `<div class="tabla"><table><thead><tr><th>Tecla</th><th>Antes</th><th>Ahora</th><th>Cambio</th></tr></thead><tbody>${T.slice(0, 6).concat(T.length > 9 ? T.slice(-3) : []).map(x => `<tr><td class="n"><b>${U.esc(x.c)}</b></td><td class="n">${U.num(x.antes, 1)}%</td><td class="n">${U.num(x.ahora, 1)}%</td><td class="n" style="color:${x.ahora <= x.antes ? 'var(--good)' : 'var(--bad)'}">${x.ahora <= x.antes ? '▼' : '▲'} ${U.num(Math.abs(x.antes - x.ahora), 1)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Cuando lleves al menos dos semanas practicando, verás aquí qué teclas han mejorado.</div>';
 
       /* tabla de sesiones */
       const filas = ses.slice(-25).reverse();

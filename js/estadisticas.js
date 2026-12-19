@@ -18,6 +18,7 @@
         longitud: meta.longitud || longitudDe(res.chars), chars: res.chars, s: res.s, ppm: res.ppm, bruto: res.bruto,
         prec: res.prec, err: res.err, ks: res.ks
       });
+      const fl = E.filasDe(res.teclas); if (fl) ses.fl = fl;
       const lista = A.sesiones(); lista.push(ses); A.guardarSesiones(lista);
       E.sumarTeclas(res.teclas);
       E.sumarTiempos(res.tiempos);
@@ -39,6 +40,34 @@
         const b = KW[c] || (KW[c] = [0, 0]); b[0] += h; b[1] += m;
       });
       A.set('teclas', K); A.set('semanas', W);
+      /* Lo mismo por día (19/12/2026), para que las gráficas de filas y teclas sigan el tramo
+         Día/Semana/Mes de Evolución. Clave «teclasDia» {dia: {c: [h, m]}}; se guardan 190 días. */
+      const D = A.get('teclasDia', {}), hoy = U.hoy(), KD = D[hoy] = D[hoy] || {};
+      Object.entries(delta).forEach(([c, [h, m]]) => { const k = c.toLowerCase(); const a = KD[k] || (KD[k] = [0, 0]); a[0] += h; a[1] += m; });
+      Object.keys(D).sort().slice(0, -190).forEach(k => delete D[k]);
+      A.set('teclasDia', D);
+    },
+    /* Aciertos y fallos por fila del teclado [[h, m] × 4] a partir de {c: [h, m]} (null si no hay datos).
+       Se guarda en cada sesión como «fl» desde el 19/12/2026. */
+    filasDe(teclas) {
+      if (!teclas) return null;
+      const f = [[0, 0], [0, 0], [0, 0], [0, 0]]; let n = 0;
+      Object.entries(teclas).forEach(([c, [h, m]]) => { const i = MECA.tecla.info(c); if (i && i.fila < 4) { f[i.fila][0] += h; f[i.fila][1] += m; n += h + m; } });
+      return n ? f : null;
+    },
+    /* % de error por fila con un mínimo de pulsaciones por fila */
+    errorFilas(f, min = 20) { return f ? f.map(([h, m]) => h + m >= min ? m / (h + m) * 100 : null) : [null, null, null, null]; },
+    /* Suma de las teclas de varios días de «teclasDia» */
+    teclasDias(dias) {
+      const D = A.get('teclasDia', {}), o = {};
+      dias.forEach(d => Object.entries(D[d] || {}).forEach(([c, [h, m]]) => { const a = o[c] || (o[c] = [0, 0]); a[0] += h; a[1] += m; }));
+      return o;
+    },
+    /* Compara la tasa de error de cada tecla entre dos sumas {c: [h, m]} */
+    compararTeclas(a, b, min = 15) {
+      return Object.keys(b).filter(c => c !== ' ' && a[c] && a[c][0] + a[c][1] >= min && b[c][0] + b[c][1] >= min)
+        .map(c => ({ c, antes: a[c][1] / (a[c][0] + a[c][1]) * 100, ahora: b[c][1] / (b[c][0] + b[c][1]) * 100 }))
+        .sort((x, y) => (y.antes - y.ahora) - (x.antes - x.ahora));
     },
     /* Tiempo medio hasta acertar cada tecla (ms), total y por semana. Clave «lentitud»:
        { total: {c: [ms, n]}, semanas: {lunes: {c: [ms, n]}} } (se guardan 26 semanas) */
@@ -95,10 +124,7 @@
       if (sems.length < 2) return [];
       const mitad = Math.ceil(sems.length / 2);
       const sumar = ss => { const o = {}; ss.forEach(s => Object.entries(W[s].teclas).forEach(([c, [h, m]]) => { const k = c.toLowerCase(); const a = o[k] || (o[k] = [0, 0]); a[0] += h; a[1] += m; })); return o; };
-      const a = sumar(sems.slice(0, mitad)), b = sumar(sems.slice(mitad));
-      return Object.keys(b).filter(c => c !== ' ' && a[c] && a[c][0] + a[c][1] >= 15 && b[c][0] + b[c][1] >= 15)
-        .map(c => ({ c, antes: a[c][1] / (a[c][0] + a[c][1]) * 100, ahora: b[c][1] / (b[c][0] + b[c][1]) * 100 }))
-        .sort((x, y) => (y.antes - y.ahora) - (x.antes - x.ahora));
+      return E.compararTeclas(sumar(sems.slice(0, mitad)), sumar(sems.slice(mitad)));
     }
   };
 })();
