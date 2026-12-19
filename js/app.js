@@ -139,7 +139,7 @@
       if (MECA.teclaJuego) { MECA.teclaJuego(e); return; }
       const M = MECA.motorActivo; const t = e.target;
       if (!M || !M.activo() || t.classList.contains('hid')) return;
-      if (t.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]),textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
       if (t.matches('button,a') && (e.key === ' ' || e.key === 'Enter')) return;
       if (e.key.length === 1 || e.key === 'Dead') M.foco();
     });

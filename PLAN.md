@@ -893,3 +893,11 @@ Pedido por Oscar: un modo de práctica para entrar en calor, porque los primeros
 - Al terminar: mensaje de ánimo de Octavio (con tu pulpo personalizado) y botones «Pasar al Examen», «Ir a Textos» y «Seguir calentando».
 - Dónde: `js/vistas/calentamiento.js` (nuevo), pestaña y frase en `js/vistas/practica.js`, línea en `js/datos.js`, 3 líneas de CSS al final de `css/app.css`. Cómo quitarlo: borra el archivo, su línea en datos.js y la pestaña/`QUE` en practica.js.
 - Pruebas en navegador (PC claro y móvil oscuro): cifras en vivo ocultas, el final aparece y `sesiones` queda igual. Capturas en capturas/19-12-calentamiento/.
+
+## 40. Reto del pase con «0 ppm, sesión demasiado corta» sin motivo (teclas perdidas) · 19/12/2026
+Aviso de Oscar: a veces, tras escribir a 40 y pico ppm, el reto del pase (p. ej. Reto 10 de 10, Medio) salía con 0 ppm, 0 % y 1 error, y «Esta vez no… la sesión ha sido demasiado corta».
+- **Causa principal (reproducida en el navegador):** tras fallar la primera letra, pulsar **Tab** (el antiguo atajo de reiniciar de la v1) movía el foco del campo de escritura a una casilla de debajo del teclado («Colores por dedo»…). El reloj seguía en marcha pero **todas las pulsaciones se perdían** (el manejador global no devolvía el foco si estaba en un `input`, casillas incluidas). Al acabar el tiempo salía una sesión de 1 pulsación y 45 s.
+- **Causa secundaria:** al reiniciar (↻ o atajo) en vistas con `onReiniciar` (pase, etc.) el motor viejo seguía con su reloj y, al cumplirse el tiempo, llamaba a `onFin` con su sesión de 1 pulsación, tapando el resultado real.
+- **Arreglos:** (1) `js/motor.js`: con el reloj en marcha, Tab no saca el foco del texto; (2) `js/app.js`: casillas, botones y deslizadores ya no impiden que la letra vuelva al texto (solo los campos de texto); (3) `js/motor.js`: `reiniciar()` con `onReiniciar` destruye el motor viejo, `destruir()` marca la sesión como terminada y `tick()` se detiene si la vista ya no está en pantalla.
+- Otros modos: el motor es el mismo en Práctica, Examen, Fallos, lecciones e Historias, así que el arreglo les alcanza a todos (el fallo solo era visible en pruebas con reloj).
+- Prueba: `NODE_PATH=$(npm root -g) node pruebas/pase-sin-teclas-perdidas.mjs` (servidor en :8123); además, reto de 45 s completo en navegador: 62 ppm, 100 %, reto superado.

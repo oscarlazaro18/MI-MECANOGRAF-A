@@ -113,6 +113,7 @@
     function terminarPor(motivo) { T.motivoFin = motivo; fin(); }
     function tick() {
       if (!T.corriendo) return;
+      if (!cont.isConnected && !op.replay) { M.destruir(); return; } /* la vista ya no está: nadie debe recibir un onFin fantasma */
       const e = elapsed(), s = Math.floor(e);
       if (RETO && RETO.tipo === 'minimos' && e >= GRACIA && !op.replay) {
         if (RETO.ppm && ppm() < RETO.ppm) { terminarPor(`Bajaste de ${RETO.ppm} ppm (ibas a ${ppm()}).`); return; }
@@ -282,6 +283,8 @@
       else if (MECA.atajo.es(e)) { e.preventDefault(); M.reiniciar(); }
       else if (e.key === 'Escape') { if (pausaEsc && T.corriendo) { e.preventDefault(); pausar(false); } }
       else if (e.key === 'Enter') { e.preventDefault(); }
+      /* con el reloj en marcha, Tab no saca el foco del texto (las pulsaciones se perdían mientras el tiempo corría) */
+      else if (e.key === 'Tab' && !e.shiftKey && T && T.corriendo && !op.replay) { e.preventDefault(); }
     });
     /* al salir del campo: la práctica se pausa conservando el avance; en pruebas con reloj el tiempo sigue y se avisa */
     hid.addEventListener('blur', () => {
@@ -302,12 +305,14 @@
 
     const M = {
       foco() { hid.focus({ preventScroll: true }); },
-      reiniciar() { if (op.onReiniciar) op.onReiniciar(); else { nuevo(); M.foco(); } },
+      /* Con onReiniciar la vista crea un motor nuevo: el viejo se para del todo (si no, su reloj seguía
+         y al cumplirse el tiempo llamaba a onFin con una sesión de 1 pulsación: «0 ppm, demasiado corta») */
+      reiniciar() { if (op.onReiniciar) { M.destruir(); op.onReiniciar(); } else { nuevo(); M.foco(); } },
       terminar: () => T && !T.done && (T.start || T.acum) && fin(),
       estado: () => T,
       modoFallo: FALLO,
       activo: () => T && !T.done,
-      destruir() { clearInterval(timer); concentra(false); if (MECA.motorActivo === M) MECA.motorActivo = null; },
+      destruir() { clearInterval(timer); if (T) { T.done = true; T.corriendo = false; } concentra(false); if (MECA.motorActivo === M) MECA.motorActivo = null; },
       pausar: () => T && T.corriendo && pausar(false),
       /* para la repetición: aplica una entrada grabada */
       simular(tipo, x) { if (tipo === 'k') teclear(x); else if (tipo === 'b') atras(!!x); else if (tipo === 'p') pausar(!!x); },
