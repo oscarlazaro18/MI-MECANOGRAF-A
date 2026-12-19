@@ -58,7 +58,7 @@
     const nivelId = params[0];
     if (!nivelId) {
       main.innerHTML = `<section class="band oscuro mar"><div class="wrap">
-        <div class="saludo">${MECA.pulpo({ animo: 'feliz' })}<div><h1>${U.esc(curso.titulo)}</h1><p class="mute">${U.esc(curso.descripcion)}</p>
+        <div class="saludo">${MECA.miPulpo({ animo: 'feliz' })}<div><h1>${U.esc(curso.titulo)}</h1><p class="mute">${U.esc(curso.descripcion)}</p>
         <div class="acts"><a class="btn" href="#/${cursoId}/${sig.id}">Seguir: ${U.esc(sig.titulo)}</a></div></div></div>
         <div class="niveles">${curso.niveles.map((nv, i) => {
           const e = estado(nv.id), ok = e.aprobados >= nv.ejercicios;

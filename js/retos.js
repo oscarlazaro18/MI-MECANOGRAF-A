@@ -26,8 +26,8 @@
         return { t, txt: `Juega 2 partidas de ${inf.nombre}`, v, meta: 2, href: '#/juegos/' + j };
       }
       case 'minutos': { const v = Math.floor(MECA.estad.segundosDia(dia, ses) / 60); return { t, txt: 'Practica 10 minutos hoy', v, meta: 10, href: '#/practica', unidad: 'min' }; }
-      case 'examen': { const v = hoy.some(s => s.seccion === 'examen' && s.prec >= 95) ? 1 : 0; return { t, txt: 'Haz un examen con un 95% de precisión o más', v, meta: 1, href: '#/examen' }; }
-      case 'ppm': { const obj = media + 2; const v = MECA.validez.mejor(hoy).ppm || 0; return { t, txt: `Supera tu media: una sesión de 1 minuto o más a ${obj} ppm`, v: Math.min(v, obj), meta: obj, href: '#/examen', unidad: 'ppm' }; }
+      case 'examen': { const v = hoy.some(s => s.seccion === 'examen' && s.prec >= 95) ? 1 : 0; return { t, txt: 'Haz un examen con un 95% de precisión o más', v, meta: 1, href: '#/practica/examen' }; }
+      case 'ppm': { const obj = media + 2; const v = MECA.validez.mejor(hoy).ppm || 0; return { t, txt: `Supera tu media: una sesión de 1 minuto o más a ${obj} ppm`, v: Math.min(v, obj), meta: obj, href: '#/practica/examen', unidad: 'ppm' }; }
       case 'historia': { const v = hoy.filter(s => s.seccion === 'historia').length; return { t, txt: 'Escribe 2 tramos de una historia', v, meta: 2, href: '#/practica/historias' }; }
       case 'leccion': { const v = hoy.filter(s => ['leccion', 'intermedio', 'avanzado'].includes(s.seccion)).length; return { t, txt: 'Haz 3 ejercicios de Aprender (lecciones o niveles)', v, meta: 3, href: '#/iniciacion' }; }
       default: { const v = hoy.filter(s => s.seccion === 'practica').length; return { t: 'textos', txt: 'Haz 3 ejercicios en Práctica', v, meta: 3, href: '#/practica' }; }

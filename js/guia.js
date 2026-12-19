@@ -117,9 +117,9 @@
       const deb = MECA.estad.debiles(1).filter(x => x.r > .06)[0];
       if (deb) out.push({ id: 'fallos', txt: `La «${deb.c}» se te resiste. ¿La domamos en cinco minutos?`, href: '#/fallos', btn: 'Repasar', sec: 'fallos' });
       if (d.prec !== null && d.prec < 97 && t) out.push({ id: 'precision', txt: 'Sin prisa: ¿un texto con un 97 % de aciertos o más?', href: '#/practica/texto/' + (texto(temas) || t).id, btn: 'Acepto', sec: 'practica', prec: 97 });
-      if (d.ppm) { const m = Math.round(d.ppm) + 2; out.push({ id: 'ppm', txt: `¿Superas las ${m} ppm en un examen de 1 minuto?`, href: '#/examen', btn: 'Probar', sec: 'examen', ppm: m }); }
+      if (d.ppm) { const m = Math.round(d.ppm) + 2; out.push({ id: 'ppm', txt: `¿Superas las ${m} ppm en un examen de 1 minuto?`, href: '#/practica/examen', btn: 'Probar', sec: 'examen', ppm: m }); }
       const ultEx = d.ses.filter(h => h.seccion === 'examen').pop();
-      if (!ultEx || U.diasEntre(ultEx.dia, U.hoy()) >= 7) out.push({ id: 'examen', txt: ultEx ? `Hace ${U.diasEntre(ultEx.dia, U.hoy())} días de tu último examen. ¿Vemos cuánto has mejorado?` : '¿Un examen de 1 minuto para saber tu punto de partida?', href: '#/examen', btn: 'Hacer examen', sec: 'examen' });
+      if (!ultEx || U.diasEntre(ultEx.dia, U.hoy()) >= 7) out.push({ id: 'examen', txt: ultEx ? `Hace ${U.diasEntre(ultEx.dia, U.hoy())} días de tu último examen. ¿Vemos cuánto has mejorado?` : '¿Un examen de 1 minuto para saber tu punto de partida?', href: '#/practica/examen', btn: 'Hacer examen', sec: 'examen' });
       const hs = Object.keys(D.historias || {}), hn = hs.find(id => histAMedias(d.pr, id)) || hs.find(id => !(d.pr.historias || {})[id]);
       if (hn && tipoSeguir !== 'historia') out.push({ id: 'historia', txt: `¿Y si escribes la historia «${D.historias[hn].titulo}»? Tú decides cómo sigue.`, href: '#/practica/historias/' + hn, btn: 'Leer y escribir', sec: 'historia' });
       if (MECA.vistas.entrenar && tipoSeguir !== 'entreno') out.push({ id: 'entrenar', txt: '¿15 minutos de entrenamiento con tu tecla más floja?', href: '#/entrenar', btn: 'Entrenar', sec: 'entreno' });

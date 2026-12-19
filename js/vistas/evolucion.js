@@ -9,7 +9,7 @@
   function formMeta(cont, alGuardar, previa) {
     const ses = A.sesiones(); const base = O().nivelActual(ses);
     if (!base) {
-      cont.innerHTML = `<div class="alerta"><p>Para calcular tu plan necesito saber de dónde partes: haz al menos ${O().config().minSesiones} sesiones de práctica o examen (llevas ${E().medibles(ses, 20).length}). Lo más rápido es un examen de 3 minutos.</p></div><div class="acts"><a class="btn" href="#/examen">Hacer un examen</a><a class="btn alt" href="#/practica">Ir a Práctica</a></div>`;
+      cont.innerHTML = `<div class="alerta"><p>Para calcular tu plan necesito saber de dónde partes: haz al menos ${O().config().minSesiones} sesiones de práctica o examen (llevas ${E().medibles(ses, 20).length}). Lo más rápido es un examen de 3 minutos.</p></div><div class="acts"><a class="btn" href="#/practica/examen">Hacer un examen</a><a class="btn alt" href="#/practica">Ir a Práctica</a></div>`;
       return;
     }
     const manana = U.sumarDias(U.hoy(), 1);

@@ -1,4 +1,4 @@
-/* Arranque, enrutador por almohadilla (#/practica, #/examen…), cabecera y menú. */
+/* Arranque, enrutador por almohadilla (#/practica, #/evolucion…), cabecera y menú. */
 (function () {
   const U = MECA.util, A = MECA.alm, $ = U.$;
   let limpiar = null;
@@ -82,7 +82,8 @@
     const partes = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/').map(decodeURIComponent);
     let r = partes[0];
     /* 18/12/2026: «Crea historias» vive dentro de Práctica; las direcciones viejas siguen valiendo */
-    if (r === 'historias') { location.replace('#/practica/historias' + partes.slice(1).map(x => '/' + encodeURIComponent(x)).join('')); return; }
+    /* 19/12/2026: lo mismo con el Examen (#/examen → #/practica/examen) */
+    if (r === 'historias' || r === 'examen') { location.replace('#/practica/' + r + partes.slice(1).map(x => '/' + encodeURIComponent(x)).join('')); return; }
     if (!A.activo() && r !== 'bienvenida' && r !== 'invitado') { location.replace('#/bienvenida'); return; }
     /* Con un perfil ya creado, la bienvenida no vuelve a pedir el nombre (salvo «nuevo perfil») */
     if (r === 'bienvenida' && A.activo() && partes[1] !== 'nuevo') { location.replace('#/inicio'); return; }

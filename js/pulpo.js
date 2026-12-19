@@ -37,4 +37,10 @@
   }
   MECA.pulpo = pulpo;
   MECA.pulpo.colores = COL;
+  /* 19/12/2026: el pulpo del perfil activo (color, ropa y accesorios de js/avatar.js) allí donde se cargue;
+     sin perfil o sin avatar, el básico. Usarlo en vez de MECA.pulpo() en las cabeceras de las vistas. */
+  MECA.miPulpo = function (op = {}) {
+    try { if (MECA.avatar && MECA.alm && MECA.alm.activo()) return MECA.avatar.miPulpo(op); } catch (e) { console.error(e); }
+    return pulpo(op);
+  };
 })();

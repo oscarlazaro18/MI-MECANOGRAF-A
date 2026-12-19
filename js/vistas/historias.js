@@ -22,7 +22,7 @@
         <small>${estado} · Finales descubiertos: ${(p?.finales || []).length} de ${nf}</small></a>`;
     };
     main.innerHTML = `<section class="band oscuro"><div class="wrap${cabecera ? ' pr-wrap' : ''}">
-      ${cabecera ? cabecera('historias') : `<div class="saludo">${MECA.pulpo({ animo: 'feliz' })}<div><h1>Crea historias</h1><p class="mute">Escribe una historia y tú decides cómo sigue. Cada una tiene varios finales: ¿los descubrirás todos?</p></div></div>`}
+      ${cabecera ? cabecera('historias') : `<div class="saludo">${MECA.miPulpo({ animo: 'feliz' })}<div><h1>Crea historias</h1><p class="mute">Escribe una historia y tú decides cómo sigue. Cada una tiene varios finales: ¿los descubrirás todos?</p></div></div>`}
       <h2 class="bloque-tit">${gustos.length ? 'De tus temas' : 'Todas las historias'}</h2><div class="historias">${tuyas.map(tarjeta).join('') || '<p class="mute">Todavía no hay historias de tus temas. Mira las demás o añade temas en tu perfil.</p>'}</div>
       ${otras.length ? `<h2 class="bloque-tit">Otras historias</h2><div class="historias">${otras.map(tarjeta).join('')}</div>` : ''}
       </div></section>`;
@@ -41,7 +41,7 @@
     const zona = U.$('#hZona', main);
     function pintarEst() { U.$('#hEst', main).textContent = `Tramo ${p.camino.length + 1} · finales descubiertos: ${p.finales.length} de ${finales(h).length}`; }
     function mostrarFinal(n) {
-      zona.innerHTML = `<div class="final"><div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><p class="mute">Final ${p.finales.indexOf(p.nodo) + 1} de ${finales(h).length} descubierto</p><h2>${U.esc(n.final || 'Fin')}</h2>
+      zona.innerHTML = `<div class="final"><div class="saludo">${MECA.miPulpo({ animo: 'animo', clase: 'bota' })}<div><p class="mute">Final ${p.finales.indexOf(p.nodo) + 1} de ${finales(h).length} descubierto</p><h2>${U.esc(n.final || 'Fin')}</h2>
         <p>${p.finales.length < finales(h).length ? 'Hay más finales por descubrir. ¿Pruebas otro camino?' : '¡Has descubierto todos los finales de esta historia!'}</p>
         <div class="acts"><button class="btn" data-a="otra">Empezar otra vez</button><a class="btn alt" href="${BASE}">Elegir otra historia</a></div></div></div></div>`;
       zona.querySelector('[data-a=otra]').onclick = () => { p = { nodo: h.inicio, camino: [], finales: p.finales }; guardarH(id, p); tramo(); };

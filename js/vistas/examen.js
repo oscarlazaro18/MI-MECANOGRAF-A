@@ -25,12 +25,13 @@
 
   MECA.vistas.examen = {
     titulo: 'Modo examen',
-    render(main) {
+    /* Lo llama Práctica (js/vistas/practica.js) con su cabecera de pestañas */
+    render(main, params, cabecera, enlazar) {
       if (temas === null) temas = A.get('gustos', []).filter(id => D.textos[id]);
       const durs = (D.config.examen || {}).duraciones || [1, 3, 5];
       const previos = () => A.sesiones().filter(s => s.seccion === 'examen');
       main.innerHTML = `<section class="band stage pegado"><div class="wrap">
-        <div class="vista-hd"><div><h1>Modo examen</h1><p>Una prueba cronometrada para medirte: texto nuevo de tus temas, sin pausa. El resultado se guarda en tu historial como examen.</p></div></div>
+        ${cabecera ? cabecera('examen') : '<div class="vista-hd"><div><h1>Modo examen</h1><p>Una prueba cronometrada para medirte: texto nuevo de tus temas, sin pausa. El resultado se guarda en tu historial como examen.</p></div></div>'}
         <div id="xConf">
           <div class="controles"><span class="lbl">Duración:</span><div class="chips" id="xDur">${durs.map(d => `<button class="chip" data-d="${d}" aria-pressed="${dur === d}">${d} min</button>`).join('')}</div>
           <span class="sep"></span><label class="sw" style="color:var(--b-mute)"><input type="checkbox" id="xBack"${sinRetroceso ? ' checked' : ''}> Sin retroceso (no se puede borrar)</label></div>
@@ -49,6 +50,7 @@
           <div class="tabla"><table><thead><tr><th>Fecha</th><th>Duración</th><th>Ppm</th><th>Precisión</th><th>Errores</th></tr></thead><tbody>${p.slice(-15).reverse().map(s => `<tr><td>${U.fechaCorta(s.t)} ${U.hora(s.t)}</td><td>${U.esc(grupo(s))}</td><td class="n">${s.ppm}</td><td class="n">${U.num(s.prec, 1)}%</td><td class="n">${s.err}</td></tr>`).join('')}</tbody></table></div>`;
       };
       pintarHist();
+      if (enlazar) enlazar(main);
       main.querySelectorAll('#xDur .chip').forEach(b => b.onclick = () => { dur = +b.dataset.d; main.querySelectorAll('#xDur .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); });
       U.$('#xBack', main).onchange = e => sinRetroceso = e.target.checked;
       main.querySelectorAll('#xIdi .chip').forEach(b => b.onclick = () => { idioma = b.dataset.i; main.querySelectorAll('#xIdi .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); });

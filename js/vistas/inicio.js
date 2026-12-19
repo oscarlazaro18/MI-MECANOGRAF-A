@@ -11,7 +11,7 @@
     ['#/entrenar', '💪', 'Entrenador personal', '#ef4444', 'Mira en qué teclas fallas o vas más lento y te prepara una sesión a tu medida. En unos 15 minutos trabajas justo lo que más te cuesta.'],
     ['#/practica', '⌨️', 'Práctica', '#3b82f6', 'Textos de verdad sobre los temas que te gustan, ordenados en carpetas. Si no sabes cuál elegir, pide uno al azar.'],
     ['#/practica/historias', '📖', 'Crea historias', '#14b8a6', 'Escribe una historia por partes y, al acabar cada una, decide qué pasa después. Cada historia tiene varios finales: ¿los descubrirás todos?'],
-    ['#/examen', '⏱️', 'Examen', '#64748b', 'Una prueba con reloj para saber tu velocidad y tu precisión de verdad. Repítela de vez en cuando y comprueba cuánto has mejorado.'],
+    ['#/practica/examen', '⏱️', 'Examen', '#64748b', 'Una prueba con reloj para saber tu velocidad y tu precisión de verdad. Repítela de vez en cuando y comprueba cuánto has mejorado.'],
     ['#/fallos', '🎯', 'Mis fallos', '#e11d48', 'Aquí se juntan las letras y palabras que más se te resisten. Repásalas con ejercicios cortos hasta que dejen de costarte.'],
     ['#/evolucion', '📈', 'Evolución', '#22c55e', 'Gráficas sencillas de tu velocidad, tu precisión y el tiempo que practicas. Así ves de un vistazo todo lo que has avanzado.'],
     ['#/perfil/pulpo', '🎩', 'Mi pulpo', '#ec4899', 'Viste a tu pulpo con ropa, colores y accesorios. Cuanto más practicas, más sube de nivel y más cosas desbloqueas.']

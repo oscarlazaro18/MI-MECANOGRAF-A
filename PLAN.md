@@ -852,3 +852,12 @@ Decisiones tomadas (Oscar dijo «decide tú»):
 | El texto de «¡A por él!» es más largo (1.000 caracteres por minuto) para que no se acabe antes de tiempo a quien escribe muy rápido | `js/pase.js` (`texto`) | — |
 
 Para deshacerlo todo: `git revert` de los commits de esta sección.
+
+## 36. El pulpo de Práctica y Aprender lleva tu personalización, y el Examen pasa a ser una pestaña de Práctica · 19/12/2026
+Pedido por Oscar: «El pulpo en las pestañas de práctica y de aprender aparece con la configuración básica… Vamos a incluir dentro de la pestaña de práctica la subpestaña de examen. Así nos queda una pestaña menos arriba. Dentro de práctica, el orden de las subpestañas quiero que sea examen, textos, ejercicios rápidos, crea historias, mis textos, libros y citas». Rama `claude/project-thread-xttbjw`, publicado en main y gh-pages sin preguntar (Oscar lo pidió así). Pruebas: `NODE_PATH=$(npm root -g) node pruebas/examen-practica.mjs` (9/9, puerto 8790; con `CAPTURAS=carpeta` guarda capturas móvil/PC claro/oscuro). Capturas en `capturas/19-12-examen-practica/`.
+
+| Cambio | Archivos | Cómo quitarlo |
+|---|---|---|
+| `MECA.miPulpo(op)`: el pulpo del perfil activo (color, ropa, accesorios) o el básico si no hay perfil. Lo usan la cabecera de Práctica (y sus pestañas), Crea historias, Iniciación (portada, «seguimos», presentaciones de tecla, cierre), Intermedio y el consejo de Aprender | `js/pulpo.js`, `js/vistas/practica.js`, `historias.js`, `iniciacion.js`, `intermedio.js`, `js/consejo-aprender.js` | Cambiar `MECA.miPulpo(` por `MECA.pulpo(` |
+| **Examen dentro de Práctica**, primera pestaña (⏱️ Examen, Textos, Ejercicios rápidos, Crea historias, Mis textos, Libros, Citas). `#/practica` sigue abriendo Textos; el Examen está en `#/practica/examen`. Menú de 11 a 10 pestañas | `js/vistas/practica.js` (`cabecera`, `QUE`, `render`), `js/vistas/examen.js` (recibe `cabecera`/`enlazar`), `index.html` | Volver a poner `<li><a href="#/examen" data-r="examen">Examen</a></li>` y quitar la redirección |
+| `#/examen` redirige a `#/practica/examen`; los enlaces internos (Inicio, bocadillo, reto del día, Objetivos sin datos) ya apuntan a la dirección nueva; el tutorial dice «Examen (dentro de Práctica)» | `js/app.js`, `js/guia.js`, `js/retos.js`, `js/vistas/inicio.js`, `js/vistas/evolucion.js`, `js/tutorial.js` | — |

@@ -49,7 +49,7 @@
     const href = sig.href.indexOf('#/iniciacion') === 0 ? sig.href : '#/iniciacion';
     const div = document.createElement('div');
     div.className = 'consejo-apr'; div.setAttribute('role', 'note');
-    div.innerHTML = `${MECA.pulpo({ animo: 'animo', clase: 'mini' })}<div><b>Un consejo de Octavio</b>
+    div.innerHTML = `${MECA.miPulpo({ animo: 'animo', clase: 'mini' })}<div><b>Un consejo de Octavio</b>
       <p>Lo que mejor funciona es aprender primero a teclear con cada dedo en su tecla y después practicar con ${r === 'historias' ? 'historias' : 'textos'}. Así no se cogen malos hábitos y luego vas mucho más rápido.${hechas ? ` Llevas ${hechas} de ${total} lecciones.` : ''}</p>
       <div class="chips"><a class="btn peq" href="${href}">🐙 Ir a Aprender</a><button type="button" class="btn alt peq" data-c="luego">Ahora no</button></div></div>`;
     wrap.prepend(div);

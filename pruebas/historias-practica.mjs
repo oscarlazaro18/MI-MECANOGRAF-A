@@ -25,15 +25,15 @@ await page.reload(); await listo();
 const ir = async (h, sel) => { await page.evaluate(h => { location.hash = '#/x'; location.hash = h; }, h); if (sel) await page.waitForSelector(sel, { timeout: 5000 }); else await page.waitForTimeout(200); };
 const hash = () => page.evaluate(() => location.hash);
 
-await prueba('HP1', 'El menú tiene 10 pestañas y ya no sale «Crea historias»', async () => {
+await prueba('HP1', 'El menú tiene 10 pestañas con el Pase (Examen también va en Práctica desde el 19/12) y ya no sale «Crea historias»', async () => {
   await ir('#/inicio', '.inicio');
   const t = await page.$$eval('#navLinks > li > a', as => as.map(a => a.textContent.trim()));
   ok(t.length === 10 && !t.includes('Crea historias'), JSON.stringify(t));
 });
-await prueba('HP2', 'Práctica tiene la pestaña «✨ Crea historias» al final y lleva a la lista de historias', async () => {
+await prueba('HP2', 'Práctica tiene la pestaña «✨ Crea historias» y lleva a la lista de historias', async () => {
   await ir('#/practica', '.carpetas');
   const tabs = await page.$$eval('.pr-tabs [data-tab]', b => b.map(x => x.textContent.trim()));
-  ok(tabs[tabs.length - 1] === '✨ Crea historias', JSON.stringify(tabs));
+  ok(tabs.includes('✨ Crea historias'), JSON.stringify(tabs));
   await page.click('.pr-tabs [data-tab=historias]'); await page.waitForSelector('.historias');
   ok((await hash()) === '#/practica/historias', await hash());
   const r = await page.evaluate(() => ({ sel: document.querySelector('.pr-tabs [aria-selected=true]').dataset.tab, tarj: document.querySelectorAll('a.historia').length, on: document.querySelector('#navLinks [data-r=practica]').classList.contains('on'), que: document.querySelector('.pr-que')?.textContent || '' }));

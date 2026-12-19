@@ -18,8 +18,8 @@
         tabs: [['aprender', '🐙 Aprender'], ['juegos', '🎮 Minijuegos']], animo: 'animo' },
       { ic: '⌨️', tit: 'Practica con lo que te gusta', txt: 'El <b>Entrenador personal</b> te prepara la sesión de hoy. En <b>Práctica</b> escribes textos de tus temas y, dentro de Práctica, en <b>Crea historias</b> decides cómo sigue la historia.',
         tabs: [['entrenar', '💪 Entrenador'], ['practica', '⌨️ Práctica']], animo: 'feliz' },
-      { ic: '📈', tit: 'Mira cuánto mejoras', txt: 'El <b>Examen</b> mide tu velocidad de verdad, <b>Fallos</b> te repasa las teclas que se te resisten y <b>Evolución</b> te enseña tus gráficas.',
-        tabs: [['examen', '⏱️ Examen'], ['fallos', '🎯 Fallos'], ['evolucion', '📈 Evolución']], animo: 'sorpresa' },
+      { ic: '📈', tit: 'Mira cuánto mejoras', txt: 'El <b>Examen</b> (dentro de Práctica) mide tu velocidad de verdad, <b>Fallos</b> te repasa las teclas que se te resisten y <b>Evolución</b> te enseña tus gráficas.',
+        tabs: [['practica', '⏱️ Examen'], ['fallos', '🎯 Fallos'], ['evolucion', '📈 Evolución']], animo: 'sorpresa' },
       { ic: '🎩', tit: 'Unos minutos al día y tu pulpo crece', txt: `En <b>Objetivos</b> ves lo que llevas hoy y el reto del día${pase ? ', y en el <b>Pase</b> superas retos de velocidad con premio' : ''}. Todo lo que practicas da puntos: Octavio sube de nivel y desbloquea ropa en <b>Perfil y ajustes</b>.`,
         tabs: [['objetivos', '🏁 Objetivos']].concat(pase ? [['pase', '🏁 Pase']] : [], [['perfil', '🎩 Tu pulpo']]), animo: 'feliz' }
     ];

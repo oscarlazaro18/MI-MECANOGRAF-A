@@ -137,7 +137,7 @@
     const siguiente = ultMedia || ls.find(l => !pr[l.id]) || ls[0];
     const vaPor = l => { const g = medias[l.id]; return g ? `${hechos(g.pantallas, g.n)} de ${ejercicios(g.pantallas)}` : ''; };
     main.innerHTML = `<section class="band oscuro mar"><div class="wrap">
-      <div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Iniciación</h1><p class="mute">Aprende a escribir sin mirar, tecla a tecla, jugando con Octavio. Cada lección son 6 ejercicios cortos, casi todos minijuegos, y si la dejas a medias sigues donde te quedaste.</p>
+      <div class="saludo">${MECA.miPulpo({ animo: 'animo', clase: 'bota' })}<div><h1>Iniciación</h1><p class="mute">Aprende a escribir sin mirar, tecla a tecla, jugando con Octavio. Cada lección son 6 ejercicios cortos, casi todos minijuegos, y si la dejas a medias sigues donde te quedaste.</p>
       <div class="acts"><a class="btn" href="#/iniciacion/${siguiente.id}">${medias[siguiente.id] ? `Seguir: ${U.esc(siguiente.titulo)} · ${vaPor(siguiente)}` : `${Object.keys(pr).length ? 'Seguir' : 'Empezar'}: ${U.esc(siguiente.titulo)}`}</a>${MECA.botonSonido()}</div></div></div>
       ${MECA.ahorro ? MECA.ahorro.tarjetaTecnica({ titulo: '¿Por qué aprender con todos los dedos si ya escribes rápido?' }) : ''}
       ${c.bloques.map(b => `<h2 class="bloque-tit">${U.esc(b.titulo)}</h2><div class="mapa-lecciones">${b.lecciones.map(l => {
@@ -176,7 +176,7 @@
     const nivelVel = velLeccion(idx);
     main.innerHTML = `<section class="band oscuro mar leccion"><div class="wrap">
       <div class="lec-barra"><a href="#/iniciacion" class="mute">← Iniciación</a><b>Lección ${idx + 1}: ${U.esc(lec.titulo)}</b><div class="puntos" aria-label="Progreso de la lección">${pantallas.map(() => '<i></i>').join('')}</div>${MECA.botonSonido()}</div>
-      ${retomar ? `<div class="lec-retoma" role="status">${MECA.pulpo({ animo: 'feliz' })}<p>Seguimos donde lo dejaste${hechos(pantallas, g.n) ? `: llevas ${hechos(pantallas, g.n)} de ${ejercicios(pantallas)} ejercicios` : ''}.</p><button class="btn alt" data-cero>Empezar de cero</button></div>` : ''}
+      ${retomar ? `<div class="lec-retoma" role="status">${MECA.miPulpo({ animo: 'feliz' })}<p>Seguimos donde lo dejaste${hechos(pantallas, g.n) ? `: llevas ${hechos(pantallas, g.n)} de ${ejercicios(pantallas)} ejercicios` : ''}.</p><button class="btn alt" data-cero>Empezar de cero</button></div>` : ''}
       <div class="lec-zona"></div>
       <div class="kbwrap${S.kb ? '' : ' nokb'}"><div class="lec-kb"></div></div>
     </div></section>`;
@@ -199,7 +199,7 @@
         if (res.teclas && !res.registrado) MECA.estad.registrar({ seccion: 'leccion', modo: 'iniciacion', titulo: `Iniciación ${idx + 1}: ${lec.titulo}`, textoId: id }, res);
       }
     };
-    const bocadillo = (txt, op = {}) => `<div class="bocadillo">${MECA.pulpo(Object.assign({ animo: 'feliz' }, op))}<p>${txt}</p></div>`;
+    const bocadillo = (txt, op = {}) => `<div class="bocadillo">${MECA.miPulpo(Object.assign({ animo: 'feliz' }, op))}<p>${txt}</p></div>`;
     const resumenMini = (res, titulo) => `<div class="mini-res"><h3>${titulo}</h3><div class="facts"><div>Precisión<b>${U.num(res.prec, res.prec % 1 ? 1 : 0)}%</b></div><div>Velocidad<b>${res.ppm} ppm</b></div><div>Fallos<b>${res.err}</b></div></div><p class="mute">${res.prec >= 95 ? animo() : res.prec >= 85 ? 'Bien. Si quieres, repite para afinar la precisión.' : 'Cuesta, ¿verdad? Repite despacio: la precisión es lo primero.'}</p><div class="acts"><button class="btn" data-sig>Continuar (Intro)</button><button class="btn alt" data-rep>Repetir</button></div></div>`;
     function puntos() { main.querySelectorAll('.puntos i').forEach((p, i) => p.className = i < n ? 'hecho' : i === n ? 'act' : ''); }
     function esperarBotones(alRepetir) {
@@ -225,7 +225,7 @@
         const info = MECA.tecla.info(p.tecla) || { dedo: 8, nombreDedo: 'pulgar' };
         const veces = 3;
         const extra = info.sh ? ` Mantén pulsada la Mayús ${info.dedo <= 3 ? 'derecha' : 'izquierda'} con el otro meñique.` : info.dead ? ' Primero la tecla de la tilde y después la letra.' : info.ag ? ' Mantén pulsada AltGr con el pulgar derecho.' : '';
-        zona.innerHTML = `<div class="presenta">${MECA.pulpo({ dedo: info.dedo < 8 ? info.dedo : null, animo: 'animo' })}<div><span class="tecla-gigante">${p.tecla === ' ' ? 'espacio' : U.esc(p.tecla.length === 1 && /[a-zñ]/.test(p.tecla) ? p.tecla.toUpperCase() : p.tecla)}</span>
+        zona.innerHTML = `<div class="presenta">${MECA.miPulpo({ dedo: info.dedo < 8 ? info.dedo : null, animo: 'animo' })}<div><span class="tecla-gigante">${p.tecla === ' ' ? 'espacio' : U.esc(p.tecla.length === 1 && /[a-zñ]/.test(p.tecla) ? p.tecla.toUpperCase() : p.tecla)}</span>
           <p class="presenta-txt">${U.esc(p.texto || `La ${nombreTecla(p.tecla)} se pulsa con el ${info.nombreDedo}.`)}${extra}</p>
           <p class="mute">Púlsala ${veces} veces sin mirar el teclado. El dedo y el tentáculo que tocan están iluminados.</p></div></div><div class="pres-motor"></div>`;
         if (p.tecla === ' ') { /* el espacio: se cuenta directamente la barra espaciadora */
@@ -272,7 +272,7 @@
         P.guardar(pr); EC.guardar(id, null);
         MECA.sonido.fin();
         const sig = ls[idx + 1];
-        zona.innerHTML = `<div class="cierre">${MECA.pulpo({ animo: 'animo', dedo: [0, 1, 2, 3, 4, 5, 6, 7], clase: 'bota' })}<div>
+        zona.innerHTML = `<div class="cierre">${MECA.miPulpo({ animo: 'animo', dedo: [0, 1, 2, 3, 4, 5, 6, 7], clase: 'bota' })}<div>
           <h2>¡Lección completada!</h2>
           <p class="estrellas grandes" aria-label="${estrellas} estrellas de 3">${[1, 2, 3].map(i => `<i class="${estrellas >= i ? 'on' : ''}">★</i>`).join('')}</p>
           <div class="facts"><div>Precisión<b>${U.num(prec, 1)}%</b></div><div>Velocidad media<b>${ppm} ppm</b></div><div>Tiempo<b>${U.minutos(stats.s)}</b></div></div>
