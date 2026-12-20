@@ -18,6 +18,7 @@ window.MECA_INDICE = [
   'data/textos/futbol-zaragoza-4.js',
   'data/textos/futbol-liga.js',
   'data/textos/futbol-liga-2.js',
+  'data/textos/futbol-liga-3.js',
   'data/textos/futbol-europa.js',
   'data/textos/futbol-europa-2.js',
   'data/textos/perros.js',

@@ -909,3 +909,9 @@ Primer lote de los 20 de PROMPT-AMPLIAR-TEXTOS.md, generado por otra IA y pegado
 - Comprobado en navegador (Playwright, file://): carga sin errores y `MECA.datos.textos` de futbol-zaragoza tiene 39.
 - Cómo quitarlo: borra el archivo y su línea en `data/indice.js`.
 - Para los 19 lotes siguientes: `node herramientas/validar-lote.js data/textos/<archivo>.js --corto N --medio N --largo N --desde NN --prefijo xxx` (`--decodificar` limpia entidades HTML).
+
+## 42. Banco de textos: lote 2 de la ampliación (Fútbol español y Liga, liga-07 a liga-36) · 20/12/2026
+Segundo lote, generado por otra IA y pegado por Oscar. Archivo `data/textos/futbol-liga-3.js` (30 textos: 11 cortos, 11 medios, 8 largos), registrado en `data/indice.js`. El tema Fútbol español y Liga pasa de 6 a 36 textos (liga-01 a 06 intactos).
+- Entidades HTML solo en los delimitadores (`&#39;`); ningún texto llevaba apóstrofos.
+- Validado con `validar-lote.js --desde 7 --prefijo liga`: sin ids ni títulos repetidos contra el banco. Único ajuste: `liga-32` medía 479 (mínimo 480), se añadió «en voz alta». No se rebalanceó a 12/10/8.
+- Cómo quitarlo: borra el archivo y su línea en `data/indice.js`.
