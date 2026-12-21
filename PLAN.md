@@ -915,3 +915,9 @@ Segundo lote, generado por otra IA y pegado por Oscar. Archivo `data/textos/futb
 - Entidades HTML solo en los delimitadores (`&#39;`); ningún texto llevaba apóstrofos.
 - Validado con `validar-lote.js --desde 7 --prefijo liga`: sin ids ni títulos repetidos contra el banco. Único ajuste: `liga-32` medía 479 (mínimo 480), se añadió «en voz alta». No se rebalanceó a 12/10/8.
 - Cómo quitarlo: borra el archivo y su línea en `data/indice.js`.
+
+## 43. Calentamiento con modo de fallo y aviso ocasional del tiempo ahorrado · 21/12/2026
+- **Calentamiento** (`js/vistas/calentamiento.js`): ya no fuerza `fallo: 'seguir'`; usa el mismo modo que la práctica (ajuste `modoFallo`, de serie «2.º error seguido bloquea sin contar error»). Sigue sin guardar nada.
+- **Aviso ocasional de ahorro** (`MECA.ahorro.aviso(ses)` en `js/ahorro.js`, bloque 4): tras una práctica de texto (`practica.js`, nota del resultado) sale «si subes de X a X+10 ppm ahorrarías ~N min en 3.000 palabras» con enlace a `#/evolucion/ahorro`. Solo 1 de cada `INTERVALO` = 5 sesiones válidas (validez.js, ≥20 s, ≥10 ppm); nunca en el alta ni a principiantes (`MECA.iniciacion.principiante`). ✕ lo cierra (solo ese); «No más avisos» pone `ahorro.ocasional=false`. Contadores en la clave `ahorro` (`n`, `ult`). El examen y las pruebas de nivel ya traían su frase propia (§34).
+- Pruebas: `pruebas/calent-ahorro.mjs` 8/8 (puerto 8792). Captura: `capturas/21-12-ahorro-aviso/`.
+- Quitarlo: borrar el bloque 4 de `ahorro.js` y la llamada en `practica.js`; en calentamiento no hay nada que quitar.

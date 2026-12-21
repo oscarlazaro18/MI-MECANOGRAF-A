@@ -47,6 +47,27 @@
     return `<span class="ah-frase" data-ahorro-frase>⏱️ <span>${t}${op.enlace === false ? '' : ' <a href="#/evolucion/ahorro">Calcula cuánto ahorras</a>'}</span><button type="button" class="ah-x" data-ah-cerrar="frase" aria-label="No volver a mostrar esta frase" title="No volver a mostrar">✕</button></span>`;
   }
 
+  /* ---------- 4) Aviso ocasional tras prácticas y pruebas (21/12/2026) ----------
+     Sale como mucho 1 de cada INTERVALO sesiones válidas y medibles (≥20 s, validez.js), nunca a quien
+     aún es principiante ni durante el alta. ✕ lo cierra (y retrasa el siguiente); «No más avisos» lo apaga
+     (clave ahorro.ocasional=false). Devuelve '' si no toca. Para quitarlo: borra este bloque y las
+     llamadas a MECA.ahorro.aviso (js/vistas/practica.js y examen.js). */
+  const INTERVALO = 5;
+  function aviso(ses) {
+    try {
+      if (!ses || est().ocasional === false || est().frase === false) return '';
+      if (MECA.alta && MECA.alta.pendiente && MECA.alta.pendiente()) return '';
+      if (MECA.iniciacion && MECA.iniciacion.principiante && MECA.iniciacion.principiante()) return '';
+      if (!MECA.validez.vale(ses, 'entrenamiento') || !(ses.s >= 20) || !(ses.ppm >= 10)) return '';
+      const n = (est().n || 0) + 1, ult = est().ult || 0;
+      guardar({ n });
+      if (n - ult < INTERVALO) return '';
+      guardar({ ult: n });
+      const ppm = Math.round(ses.ppm), ahorro = Math.round(min(3000, ppm) - min(3000, ppm + 10));
+      return `<span class="ah-frase" data-ahorro-frase>⏱️ <span>Si subes de ${ppm} a ${ppm + 10} ppm, en un día normal escribiendo (3.000 palabras) ahorrarías unos <b>${fmtMin(ahorro)}</b>. <a href="#/evolucion/ahorro">Calcula cuánto ahorras</a> · <a href="#" data-ah-cerrar="ocasional">No más avisos</a></span><button type="button" class="ah-x" data-ah-cerrar="aviso" aria-label="Cerrar" title="Cerrar">✕</button></span>`;
+    } catch (e) { return ''; }
+  }
+
   /* ---------- 3) Tarjeta de la técnica ---------- */
   function tarjetaTecnica(op = {}) {
     if (est().tecnica === false) return '';
@@ -63,7 +84,7 @@
     if (!cont) return;
     cont.querySelectorAll('[data-ah-cerrar]').forEach(b => b.onclick = e => {
       e.preventDefault();
-      const k = b.dataset.ahCerrar; guardar({ [k]: false });
+      const k = b.dataset.ahCerrar; if (k === 'aviso') { /* solo cierra este */ } else guardar({ [k]: false });
       const caja = b.closest('[data-ahorro-frase],[data-ahorro-tec]'); if (caja) caja.remove();
     });
   }
@@ -102,5 +123,5 @@
     pintar();
   }
 
-  MECA.ahorro = { frase, tarjetaTecnica, enlazar, calculadora, velocidades, minutos: min };
+  MECA.ahorro = { frase, aviso, INTERVALO, tarjetaTecnica, enlazar, calculadora, velocidades, minutos: min };
 })();

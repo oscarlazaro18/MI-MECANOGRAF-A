@@ -1,5 +1,5 @@
 /* Calentamiento (19/12/2026): pestaña de Práctica para entrar en calor. Texto largo sin cronómetro,
-   sin ppm ni precisión, con fallos corregibles. NO llama a MECA.estad.registrar: no guarda nada en
+   sin ppm ni precisión; respeta el modo de fallo del perfil (de serie, 2.º error seguido bloquea). NO llama a MECA.estad.registrar: no guarda nada en
    estadísticas, rachas, retos, pase ni XP (todo eso sale de las sesiones guardadas).
    Para quitarlo: borra este archivo, su línea en js/datos.js y la pestaña/QUE en js/vistas/practica.js. */
 (function () {
@@ -24,7 +24,7 @@
       let esc;
       const empezar = () => {
         esc = VU().escenario(cont, {
-          modo: 'texto', texto: textoLargo(), pausable: false, inactividad: 0, retroceso: true, fallo: 'seguir',
+          modo: 'texto', texto: textoLargo(), pausable: false, inactividad: 0, retroceso: true, /* fallo: sin opción propia → mismo modo que la práctica (ajuste modoFallo; 2.º error seguido bloquea) */
           etiqueta: 'Calentamiento: escribe aquí', onReiniciar: empezar,
           onFin: () => {
             MECA.sonido && MECA.sonido.fin && MECA.sonido.fin();

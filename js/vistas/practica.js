@@ -57,10 +57,11 @@
           VU().mostrarResultado(esc, res, {
             titulo: best ? '¡Nueva mejor marca en este texto!' : 'palabras por minuto',
             facts: [['Texto', res.completo ? 'completo' : Math.round(res.chars / U.limpiarTexto(op.texto).length * 100) + '%']],
-            nota: (op.notaFin ? op.notaFin + ' ' : '') + (res.ks < 10 ? 'Sesión demasiado corta: no se guarda en tu historial.' : ''),
+            nota: (op.notaFin ? op.notaFin + ' ' : '') + (res.ks < 10 ? 'Sesión demasiado corta: no se guarda en tu historial.' : '') + (ses && MECA.ahorro ? MECA.ahorro.aviso(ses) : ''),
             botones: (op.siguiente ? '<button class="btn" data-a="sig">Siguiente texto</button>' : '') + '<button class="btn alt" data-a="rep">Repetir</button>' + (op.volver ? `<a class="btn alt" href="${op.volver}">Elegir otro</a>` : '') + '<a class="btn alt" href="#/fallos">Practicar mis fallos</a>'
           });
           esc.res.querySelector('[data-a=rep]').onclick = empezar;
+          if (MECA.ahorro) MECA.ahorro.enlazar(esc.res);
           const s = esc.res.querySelector('[data-a=sig]'); if (s) s.onclick = op.siguiente;
         }
       });
