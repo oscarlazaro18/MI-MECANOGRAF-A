@@ -933,3 +933,9 @@ Idea pendiente nº2. La web se guarda en el dispositivo, funciona sin internet y
 - **Pruebas** (Chromium, `NODE_PATH=$(npm root -g) node pruebas/sin-conexion.mjs`, servidor en :8793): 153 archivos guardados; recarga sin red sin fallos de carga ni errores; `meca2.*` intacto; chip visible y oculto al volver; `requiere()` avisa; panel «Lista para usar sin conexión»; file:// carga sin service worker. Capturas del panel y la barra en PC y móvil, claro y oscuro, en `capturas/24-12-sin-conexion/`.
 - **Cómo quitarlo:** revertir los commits, o borrar `sw.js`, `manifest.webmanifest`, `js/conexion.js` y los iconos, y sus líneas en `index.html`, `js/datos.js`, el panel en `js/vistas/perfil.js` y el bloque final «Sin conexión» de `css/app.css`. Quien ya la tenga instalada: `navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister()))`.
 - **Sin publicar:** pendiente del sí de Oscar para main y gh-pages.
+
+## Multijugador: código completo y APAGADO (24/12/2026)
+Rama `claude/project-thread-etd431`, **sin fusionar ni publicar** (orden de Oscar). Fases 1–5 programadas en `social/` (cliente) y `supabase/` (SQL 001–008 + 2 Edge Functions). Activar = `social/LEEME.md`; servidor = `supabase/LEEME.md`.
+- Apagado: la web es idéntica y sin peticiones (comprobado en navegador). Se toca solo `index.html` (2 líneas) al activar.
+- Pruebas: 81 + 58 comprobaciones de seguridad RLS en Postgres local; 53/53 en navegador contra un servidor simulado (`social/pruebas/`).
+- Pendiente (necesita a Oscar): proyecto Supabase real y clave publishable; prueba con servidor real y gente; ajuste de umbrales anti trampas; revisión de privacidad; opcional Realtime en carreras; cachear `social/` en el modo sin conexión; pulir columna ancha de la Liga.
