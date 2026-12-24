@@ -948,3 +948,6 @@ Archivo `data/textos/otros-deportes-padel-3.js` (24 textos: 10 cortos, 8 medios,
 
 ## 50. Banco de textos: lote 8 de la ampliación (Símbolos y fórmulas, sim-07 a sim-24) · 24/12/2026
 Archivo `data/textos/simbolos-formulas-3.js` (18 textos: 8 cortos, 6 medios, 4 largos) registrado en `data/indice.js`. simbolos-formulas pasa de 6 a 24 textos. Validado con `validar-lote.js data/textos/simbolos-formulas-3.js --corto 8 --medio 6 --largo 4 --desde 7 --prefijo sim`. Los avisos del validador sobre cifras de 4 dígitos son números de cálculo (1000, 1024), no años. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
+
+## 51. Banco de textos: lote 9 de la ampliación (Cine y series, cin-07 a cin-30) · 24/12/2026
+Archivo `data/textos/cine-series-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. cine-series pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/cine-series-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo cin`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
