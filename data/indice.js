@@ -72,6 +72,7 @@ window.MECA_INDICE = [
   'data/textos/videojuegos-3.js',
   'data/textos/ciencia.js',
   'data/textos/ciencia-2.js',
+  'data/textos/ciencia-3.js',
 
   /* Aprender: lecciones */
   'data/lecciones/iniciacion.js',
