@@ -3,7 +3,7 @@
    index.html con doble clic (file://) que desde un alojamiento estático. */
 window.MECA = {
   version: 2,
-  datos: { temas: [], textos: {}, palabras: {}, lecciones: {}, cursos: {}, historias: {}, config: {} },
+  datos: { temas: [], textos: {}, palabras: {}, lecciones: {}, cursos: {}, historias: {}, config: {}, libros: {}, citas: [], textosEn: [] },
   vistas: {},
   util: {}
 };
@@ -20,6 +20,10 @@ MECA.registrar = function (tipo, id, valor) {
     case 'curso': D.cursos[id] = Object.assign({ id }, valor); break;
     case 'historia': D.historias[id] = Object.assign({ id }, valor); break;
     case 'config': Object.assign(D.config, valor); break;
+    /* fase 3: libros por capítulos (K09), citas con autor y procedencia (M12), textos en inglés (R02) */
+    case 'libro': D.libros[id] = Object.assign({ id }, valor); break;
+    case 'citas': D.citas.push(...valor); break;
+    case 'textos-en': D.textosEn.push(...valor); break;
     default: console.warn('Tipo de contenido desconocido:', tipo);
   }
 };
@@ -61,6 +65,9 @@ MECA.registrar = function (tipo, id, valor) {
   U.aviso = (msg) => {
     let el = document.getElementById('toast');
     if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.textContent = msg; el.classList.add('on'); clearTimeout(U.aviso.t); U.aviso.t = setTimeout(() => el.classList.remove('on'), 3200);
+    /* si ya hay un aviso a la vista, este espera su turno (cola corta) en vez de taparlo */
+    if (el.classList.contains('on')) { const c = U.aviso.cola = U.aviso.cola || []; if (c.length < 4 && !c.includes(msg) && el.textContent !== msg) c.push(msg); return; }
+    el.textContent = msg; el.classList.add('on'); clearTimeout(U.aviso.t);
+    U.aviso.t = setTimeout(() => { el.classList.remove('on'); const sig = (U.aviso.cola || []).shift(); if (sig) setTimeout(() => U.aviso(sig), 300); }, 3200);
   };
 })(MECA.util);

@@ -8,10 +8,20 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { U.aviso('No se ha podido guardar: el almacenamiento del navegador está lleno o bloqueado.'); return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { } }
   };
-  const CLAVES = ['ajustes', 'gustos', 'sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'mistextos', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'alta', 'lentitud', 'mascota'];
+  const CLAVES = ['ajustes', 'gustos', 'sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'mistextos', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'alta', 'lentitud', 'mascota', 'enCurso', 'ritmo', 'entreno', 'libros', 'biblioteca', 'cursosPropios', 'ultima', 'miniReto', 'pase', 'teclasDia'];
   const COLORES = ['#f0532d', '#2d6cf0', '#d6246e', '#d99a00', '#0aa5a0', '#8a5cf6'];
   const AJUSTES_DEF = {
     size: 28, caret: 'l', acc: '#f0532d', caps: false, punct: false, stop: false, blind: false,
+    /* modo de fallo (js/motor.js): 'segundo' (de serie), 'parar' o 'seguir' */
+    modoFallo: 'segundo',
+    /* atajo para reiniciar ejercicios (js/motor.js, MECA.atajo): 'ctrl-enter', 'esc' o 'no' */
+    atajoReinicio: 'ctrl-enter',
+    /* unidad de velocidad (ppm o cpm) y modo concentración (js/motor.js) */
+    unidad: 'ppm', concentracion: false,
+    /* fase 2: repetición temporal de la última sesión y cursor de ritmo ('no', 'meta', 'media', 'anterior') */
+    repeticion: true, ritmoCursor: 'no',
+    /* M07 Mayús contraria, M09 desplazamiento ('lineas' o 'continuo') y próximas palabras, T03 voz */
+    mayusOpuesta: false, desplaza: 'lineas', proximas: false, voz: false,
     sound: false, kb: true, fing: true, heat: false, tema: 'auto', minutosDia: 0,
     rapMode: 'palabras', rapLen: 't60', sabe: null, manos: 'auto', manosKb: false,
     /* objetivo diario: minutosDia > 0 = propio; 0 = automático (semanal ÷ 7); diaNo = sin objetivo diario */
@@ -22,6 +32,8 @@
     avisoAprender: null,
     /* Octavio con vida (js/mascota.js) y consejos de Octavio en Inicio (js/guia.js) */
     mascotaVida: true, guia: true,
+    /* barritas de energía, limpieza y alegría bajo el pulpo de Inicio: apagadas de serie (16/12/2026) */
+    pulpoBarras: false,
     /* sonidos opcionales (js/sonido.js): volumen 0-100, grupos y estilo del clic */
     sVol: 40, sTeclas: true, sJuegos: true, sPulpo: true, sTipo: 'suave'
   };
@@ -36,7 +48,12 @@
     clave(k, id) { return PRE + 'p.' + (id || A.activoId()) + '.' + k; },
     get(k, d, id) { return raw.get(A.clave(k, id), d); },
     set(k, v, id) { return raw.set(A.clave(k, id), v); },
-    ajustes() { return Object.assign({}, AJUSTES_DEF, A.get('ajustes', {})); },
+    ajustes() {
+      const g = A.get('ajustes', {}), S = Object.assign({}, AJUSTES_DEF, g);
+      /* perfiles de antes del modo de fallo: quien marcó «parar en cada error» lo conserva; el resto pasa al nuevo de serie */
+      if (!g.modoFallo) S.modoFallo = g.stop ? 'parar' : 'segundo';
+      return S;
+    },
     guardarAjustes(S) { A.set('ajustes', S); },
 
     crear(nombre, extra = {}) {
@@ -59,7 +76,7 @@
       if (p.activo === id) p.activo = p.lista[0]?.id || null;
       A.guardarPerfiles(p);
     },
-    borrarHistorial() { ['sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'lentitud', 'mascota'].forEach(k => raw.del(A.clave(k))); },
+    borrarHistorial() { ['sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'lentitud', 'mascota', 'enCurso', 'ritmo', 'entreno', 'libros', 'ultima', 'miniReto', 'pase', 'teclasDia'].forEach(k => raw.del(A.clave(k))); },
 
     /* Sesiones: se recortan a MAX_SES conservando las más recientes. */
     sesiones() { return A.get('sesiones', []); },
@@ -79,7 +96,7 @@
       const limpio = nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
       const blob = new Blob([JSON.stringify(obj)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = `mi-mecanografia-${limpio}-${U.hoy()}.json`;
+      a.href = URL.createObjectURL(blob); a.download = `octavio-${limpio}-${U.hoy()}.json`;
       document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     },
     /* Convierte cualquier formato aceptado a una lista de {info, datos} */
@@ -87,7 +104,7 @@
       let o; try { o = JSON.parse(txt); } catch (e) { throw new Error('El archivo no es un JSON válido.'); }
       if (o && o.formato === 'mi-mecanografia' && Array.isArray(o.perfiles)) return o.perfiles.filter(p => p && p.datos);
       if (o && (o.hist || o.settings)) return [A.desdeV1(o.settings || {}, o.hist || [], o.keys || {}, o.custom || '')];
-      throw new Error('El archivo no parece una copia de Mi mecanografía.');
+      throw new Error('El archivo no parece una copia de Octavio (o de Mi mecanografía).');
     },
     /* modo: 'nuevo' crea perfiles nuevos; 'reemplazar' sustituye los datos del perfil activo por el primero */
     importar(lista, modo) {

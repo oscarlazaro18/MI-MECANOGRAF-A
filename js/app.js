@@ -1,15 +1,22 @@
-/* Arranque, enrutador por almohadilla (#/practica, #/examen…), cabecera y menú. */
+/* Arranque, enrutador por almohadilla (#/practica, #/evolucion…), cabecera y menú. */
 (function () {
   const U = MECA.util, A = MECA.alm, $ = U.$;
   let limpiar = null;
 
   const PROXIMAMENTE = {
-    iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado', historias: 'Historias'
+    iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado'
   };
 
+  /* B04: versión del acento que da al menos 4,5:1 con texto blanco (#f0532d → #c43c18 aprox.) */
+  function fondoAcento(hex) {
+    let c = (hex || '#f0532d').replace('#', '').match(/../g).map(x => parseInt(x, 16));
+    const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    for (let i = 0; i < 30 && 1.05 / (lum(c) + 0.05) < 4.6; i++) c = c.map(v => Math.round(v * 0.96));
+    return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
   function aplicarAjustes() {
     const S = A.ajustes(), r = document.documentElement;
-    r.style.setProperty('--acc', S.acc); r.style.setProperty('--size', S.size + 'px');
+    r.style.setProperty('--acc', S.acc); r.style.setProperty('--acc-f', fondoAcento(S.acc)); r.style.setProperty('--size', S.size + 'px');
     if (MECA.aspecto) MECA.aspecto.aplicar(S);
     /* Modo claro/oscuro (js/tema.js): manda el ajuste del perfil activo; sin perfil, el del navegador */
     if (window.MecaTema) { if (A.activo()) MecaTema.guardar(S.tema); else MecaTema.aplicar(); }
@@ -25,8 +32,8 @@
   /* Cabecera: saludo, minutos de hoy (solo si hay meta o minutos elegidos), racha y perfil */
   function refrescarCabecera() {
     const p = A.activo(); const S = A.ajustes(); const ses = A.sesiones();
-    $('#hello').textContent = p ? `Hola, ${p.nombre}` : 'Mi mecanografía';
-    $('#sub').textContent = p ? 'Mi mecanografía · teclado español' : 'Teclado español · tildes, ñ y signos incluidos';
+    $('#hello').textContent = p ? `Hola, ${p.nombre}` : 'Octavio';
+    $('#sub').textContent = p ? 'Octavio · teclado español' : 'Teclado español · tildes, ñ y signos incluidos';
     if (p && MECA.retos) MECA.retos.comprobar();
     if (p && MECA.avatar) { MECA.avatar.comprobar(); const nv = MECA.avatar.estado().nv; $('#sub').textContent = `Nivel ${nv.n}${nv.titulo ? ' · ' + nv.titulo : ''}`; }
     $('#avatar').textContent = p ? p.nombre.charAt(0).toUpperCase() : '?';
@@ -74,11 +81,18 @@
     MECA.teclaJuego = null;
     const partes = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/').map(decodeURIComponent);
     let r = partes[0];
-    if (!A.activo() && r !== 'bienvenida') { location.replace('#/bienvenida'); return; }
+    /* 18/12/2026: «Crea historias» vive dentro de Práctica; las direcciones viejas siguen valiendo */
+    /* 19/12/2026: lo mismo con el Examen (#/examen → #/practica/examen) */
+    if (r === 'historias' || r === 'examen') { location.replace('#/practica/' + r + partes.slice(1).map(x => '/' + encodeURIComponent(x)).join('')); return; }
+    if (!A.activo() && r !== 'bienvenida' && r !== 'invitado') { location.replace('#/bienvenida'); return; }
     /* Con un perfil ya creado, la bienvenida no vuelve a pedir el nombre (salvo «nuevo perfil») */
     if (r === 'bienvenida' && A.activo() && partes[1] !== 'nuevo') { location.replace('#/inicio'); return; }
     /* perfil nuevo: primero las 2 pruebas de nivel y los objetivos (js/vistas/prueba.js) */
-    if (['inicio', 'hola'].includes(r) && MECA.alta && MECA.alta.pendiente()) { location.replace('#/prueba'); return; }
+    /* Desde el 16/12/2026 son obligatorias: mientras falten, cualquier sección (menú o URL) vuelve a #/prueba.
+       Solo se deja crear otro perfil (#/bienvenida/nuevo). Para volver a lo de antes: deja solo ['inicio', 'hola']. */
+    const enAlta = !!(A.activo() && MECA.alta && MECA.alta.pendiente());
+    document.body.classList.toggle('en-alta', enAlta);
+    if (enAlta && r !== 'prueba' && !(r === 'bienvenida' && partes[1] === 'nuevo')) { location.replace('#/prueba'); return; }
     const main = $('#app');
     $('#aprMenu').hidden = true; $('#aprBtn').setAttribute('aria-expanded', 'false');
     $('#nav').classList.remove('abierto'); $('#navToggle').setAttribute('aria-expanded', 'false');
@@ -86,8 +100,10 @@
     const v = MECA.vistas[r];
     try {
       if (v) {
-        limpiar = v.render(main, partes.slice(1)) || null; document.title = (v.titulo ? v.titulo + ' · ' : '') + 'Mi mecanografía';
+        limpiar = v.render(main, partes.slice(1)) || null; document.title = (v.titulo ? v.titulo + ' · ' : '') + 'Octavio';
         if (MECA.consejoAprender) MECA.consejoAprender.tras(main, r, partes.slice(1));
+        /* mini tutorial de 4 tarjetas, una sola vez al terminar el alta (js/tutorial.js) */
+        if (MECA.tutorial) MECA.tutorial.tras(r);
       }
       else if (PROXIMAMENTE[r]) {
         main.innerHTML = `<section class="band"><div class="wrap"><div class="prox">${MECA.pulpo({ animo: 'animo' })}<div><h1>${PROXIMAMENTE[r]}</h1><p class="mute">Esta sección llega en la próxima fase. Mientras tanto, puedes practicar con textos de tus temas o hacer un examen.</p><div class="acts"><a class="btn" href="#/practica">Ir a Práctica</a><a class="btn alt" href="#/inicio">Volver al inicio</a></div></div></div></div></section>`;
@@ -112,12 +128,18 @@
     });
     $('#aprBtn').onclick = () => { const m = $('#aprMenu'); m.hidden = !m.hidden; $('#aprBtn').setAttribute('aria-expanded', !m.hidden); };
     $('#navToggle').onclick = () => { const n = $('#nav'); n.classList.toggle('abierto'); $('#navToggle').setAttribute('aria-expanded', n.classList.contains('abierto')); };
+    /* El espacio nunca pulsa botones ni enlaces (resúmenes, «Siguiente»…): mucha gente lo da sin querer al
+       acabar la última palabra y se saltaba el resumen. Para avanzar: clic o Intro. Las teclas siguen
+       llegando a juegos y motor; solo se anula la acción por defecto del navegador. */
+    const espacioEnBoton = e => (e.key === ' ' || e.key === 'Spacebar') && e.target.closest &&
+      e.target.closest('button,a[href],[role=button],input[type=button],input[type=submit],summary');
+    ['keydown', 'keyup', 'keypress'].forEach(t => document.addEventListener(t, e => { if (espacioEnBoton(e)) e.preventDefault(); }, true));
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') { menuPerfiles(false); $('#aprMenu').hidden = true; }
       if (MECA.teclaJuego) { MECA.teclaJuego(e); return; }
       const M = MECA.motorActivo; const t = e.target;
       if (!M || !M.activo() || t.classList.contains('hid')) return;
-      if (t.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]),textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
       if (t.matches('button,a') && (e.key === ' ' || e.key === 'Enter')) return;
       if (e.key.length === 1 || e.key === 'Dead') M.foco();
     });
@@ -153,6 +175,7 @@
       const reac = MECA.mascota ? MECA.mascota.reaccion(res) : '';
       if (reac) { const r = esc.res.querySelector('.res'); if (r) r.insertAdjacentHTML('afterbegin', reac); }
       MECA.motorUI.dibujarSpark(esc.res.querySelector('.spark'), res.secs);
+      MECA.motorUI.enlazarResultado(esc.res, res);
       esc.teclado.calor();
       const b = esc.res.querySelector('.acts .btn'); b && b.focus();
       MECA.refrescarCabecera();

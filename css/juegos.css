@@ -10,6 +10,7 @@
 .lec-n{position:absolute;right:14px;top:12px;color:var(--b-pend);font:600 14px 'JetBrains Mono',monospace}
 .lec b{font-size:16px;padding-right:22px}
 .lec-teclas{display:flex;gap:4px;flex-wrap:wrap;color:var(--b-mute);font-size:14px}
+.lec-medias{align-self:flex-start;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--b-ink)}
 kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:6px;background:var(--b-line);border-bottom:2px solid var(--kb-bg);font:600 14px 'JetBrains Mono',monospace;color:var(--b-ink)}
 .estrellas{margin-top:auto;letter-spacing:2px;color:var(--b-line3);font-size:18px}
 .estrellas i{font-style:normal}.estrellas i.on{color:#f5c542}
@@ -20,6 +21,11 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .lec-barra{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
 .lec-barra a{text-decoration:none}
 .lec-barra b{font-size:17px}
+/* aviso «Seguimos donde lo dejaste» al retomar una lección a medias */
+.lec-retoma{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 12px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--acc) 12%,var(--b-card));border:1px solid var(--b-line)}
+.lec-retoma .pulpo{width:38px;height:38px;flex:none}
+.lec-retoma p{margin:0;flex:1;min-width:180px}
+.lec-retoma .btn{padding:6px 12px;font-size:14px}
 .puntos{display:flex;gap:6px;margin-left:auto}
 .puntos i{width:12px;height:12px;border-radius:50%;background:var(--b-line)}
 .puntos i.hecho{background:var(--good)}
@@ -33,7 +39,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .presenta{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
 .presenta .pulpo{width:170px}
 .presenta>div{flex:1 1 300px}
-.tecla-gigante{display:inline-grid;place-items:center;min-width:110px;height:110px;padding:0 18px;border-radius:20px;background:var(--acc);color:#fff;font:700 64px 'JetBrains Mono',monospace;box-shadow:0 8px 0 #9c2f15}
+.tecla-gigante{display:inline-grid;place-items:center;min-width:110px;height:110px;padding:0 18px;border-radius:20px;background:var(--acc-f);color:#fff;font:700 64px 'JetBrains Mono',monospace;box-shadow:0 8px 0 #9c2f15}
 .presenta-txt{font-size:20px;margin-top:18px}
 .pres-motor.mini .live,.pres-motor.mini .pbar{display:none}
 .pres-motor.mini .box{max-width:320px}
@@ -148,7 +154,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .ec-zona{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 10px;border-radius:18px;background:var(--card)}
 .ec-serie{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .ec-c{width:56px;height:64px;border-radius:12px;display:grid;place-items:center;font:700 30px 'JetBrains Mono',monospace;background:var(--card2);border:2px solid var(--line)}
-.ec-c.vista{background:var(--acc);color:#fff;border-color:var(--acc);animation:aparece .2s}
+.ec-c.vista{background:var(--acc-f);color:#fff;border-color:var(--acc-f);animation:aparece .2s}
 .ec-c.ok{background:var(--good);color:#fff;border-color:var(--good)}
 .ec-c.cur{border-color:var(--acc)}
 .ec-c.mal{background:var(--bad);color:#fff;border-color:var(--bad)}
@@ -174,8 +180,13 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 @keyframes pescado{to{transform:translateY(-260px);opacity:0}}
 /* contrarreloj */
 .sprint{text-align:center}
-.sp-letra{display:inline-grid;place-items:center;width:130px;height:130px;margin:12px auto 4px;border-radius:24px;background:var(--acc);color:#fff;font:700 72px 'JetBrains Mono',monospace}
+.sp-letra{display:inline-grid;place-items:center;width:130px;height:130px;margin:12px auto 4px;border-radius:24px;background:var(--acc-f);color:#fff;font:700 72px 'JetBrains Mono',monospace}
 .sp-letra.mal{animation:shake .2s;background:var(--bad)}
+.sp-letra.bien{animation:spbien .35s}
+@keyframes spbien{from{background:var(--good);transform:scale(1.06)}}
+.sp-hechas{display:flex;justify-content:center;gap:4px;min-height:30px;font:700 20px 'JetBrains Mono',monospace;color:var(--good)}
+.sp-hechas b{padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--good) 15%,transparent);animation:aparece .2s}
+.sp-hechas b:last-child{outline:2px solid var(--good)}
 .sp-sig{font-family:'JetBrains Mono',monospace}
 /* sala */
 .jg-opciones{display:flex;flex-wrap:wrap;gap:14px 30px;margin:18px 0 8px}

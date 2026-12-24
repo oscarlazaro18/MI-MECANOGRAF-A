@@ -1,7 +1,7 @@
 /* Variables y modos claro/oscuro. Claro por defecto; oscuro si el sistema lo pide (salvo que se elija «claro»)
    o si se elige «oscuro» (data-theme en <html>, lo pone js/tema.js). Sin light-dark() para que vaya en navegadores antiguos.
    --b-*: superficies de las bandas (cabecera, escritura, secciones); --k-*: teclado. */
-:root{color-scheme:light;--acc:#f0532d;--bad:#e0244a;--good:#1f9d55;--warn:#d99a00;--size:28px;
+:root{color-scheme:light;--acc:#f0532d;--acc-f:#c43c18;--bad:#e0244a;--good:#1f9d55;--warn:#d99a00;--size:28px;
   --bg:#ffffff;--ink:#15171c;--mute:#6b6e76;--line:#e4e3df;--key:#efeeea;--keyb:#d9d7d1;--card:#f7f6f3;--card2:#efeee9;--serie2:#2d6cf0;--serie3:#0aa5a0;--serie4:#8a5cf6;
   --band:#f4f3ef;--b-ink:#15171c;--b-ink2:#33363e;--b-ink3:#3d4048;--b-hi:#000;--b-mute:#5f626a;--b-pend:#8a8d95;--b-card:#ffffff;--b-card2:#ebeae5;--b-line:#e2e0da;--b-line2:#d3d1ca;--b-line3:#c4c2bb;
   --kb-bg:#dcdad3;--k-bg:#fbfaf7;--k-bd:#bdbbb4;--k-mod:#7a7d85;--k-strong:#15171c;--sombra:rgba(30,30,40,.22);--mar-a:#cfe6f3;--mar-b:#e8f1f6;
@@ -38,21 +38,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.5}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* B04: fondo de acento para texto blanco (≥4,5:1; js/app.js lo oscurece si el color elegido no llega),
+   y selección legible en ambos temas */
+::selection{background:var(--sel-bg,#1d4fbf);color:var(--sel-ink,#fff)}
 [hidden]{display:none!important}
-.saltar{position:absolute;left:-999px;top:8px;background:var(--acc);color:#fff;padding:10px 14px;border-radius:10px;z-index:100}
+.saltar{position:absolute;left:-999px;top:8px;background:var(--acc-f);color:#fff;padding:10px 14px;border-radius:10px;z-index:100}
 .saltar:focus{left:8px}
 .mute{color:var(--mute)}
 .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
 
 /* botones y chips */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--acc-f);color:#fff;font-weight:600;text-decoration:none}
 .btn.alt{background:transparent;border:1px solid var(--line);color:inherit}
 .btn.peq{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
 .btn.peligro{background:transparent;border:1px solid var(--bad);color:var(--bad)}
 .chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:inherit;display:inline-flex;align-items:center;gap:6px}
-.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip[aria-pressed=true]{background:var(--acc-f);border-color:var(--acc-f);color:#fff}
 .oscuro .chip{border-color:var(--b-line3);color:var(--b-ink2)}
-.oscuro .chip[aria-pressed=true]{color:#fff;border-color:var(--acc)}
+.oscuro .chip[aria-pressed=true]{color:#fff;border-color:var(--acc-f)}
 .oscuro .btn.alt{border-color:var(--b-line3);color:var(--b-ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sep{width:1px;height:28px;background:var(--b-line3);margin:0 6px}
@@ -75,4 +78,15 @@ button:disabled{cursor:not-allowed;opacity:.5}
 footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mute);background:var(--card);border-top:1px solid var(--line)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#15171c;color:#f2f1ed;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px -10px var(--sombra);transition:.25s;z-index:60;max-width:min(92vw,520px);pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* aviso grande de nivel y desbloqueos (js/avatar.js, celebrar) */
+#premio{position:fixed;left:50%;top:84px;transform:translate(-50%,-24px) scale(.96);opacity:0;visibility:hidden;z-index:70;display:flex;gap:14px;align-items:center;width:min(92vw,460px);padding:14px 18px;border-radius:18px;background:var(--card);color:var(--ink);border:2px solid var(--acc);box-shadow:0 18px 40px -12px var(--sombra);transition:opacity .3s,transform .3s,visibility .3s}
+#premio.on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);animation:premioSalto .6s ease-out}
+#premio .pr-pulpo{flex:0 0 96px}#premio .pr-pulpo svg{width:96px;height:auto;display:block}
+#premio .pr-tit{display:block;font-size:20px;line-height:1.25}
+#premio .pr-sub{display:block;color:var(--acc);font-weight:600;font-size:14px}
+#premio p{margin:4px 0 0;font-size:14px}
+#premio .pr-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#premio .btn{min-height:38px;padding:0 14px;font-size:14px}
+@keyframes premioSalto{0%{transform:translate(-50%,-24px) scale(.9)}60%{transform:translate(-50%,4px) scale(1.03)}100%{transform:translate(-50%,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#premio.on{animation:none}}
+@media(max-width:560px){#premio{top:64px;padding:12px}#premio .pr-pulpo{flex-basis:70px}#premio .pr-pulpo svg{width:70px}#premio .pr-tit{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

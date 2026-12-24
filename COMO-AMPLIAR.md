@@ -1,4 +1,4 @@
-# Cómo ampliar Mi mecanografía
+# Cómo ampliar Octavio
 
 Todo el contenido vive en `data/` y está separado del código. Cada archivo de datos es un `.js` que solo llama a `MECA.registrar(...)` con datos escritos como si fueran JSON. Se usan `.js` (y no `.json`) para que la web funcione también abriendo `index.html` con doble clic.
 

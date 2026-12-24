@@ -6,7 +6,10 @@
   const guardarH = (id, h) => { const p = prog(); p.historias[id] = h; MECA.progreso.guardar(p); };
   const finales = h => Object.entries(h.nodos).filter(([, n]) => n.fin);
 
-  function lista(main) {
+  /* Desde el 18/12/2026 «Crea historias» es una pestaña de Práctica (#/practica/historias).
+     Las direcciones viejas #/historias/... se redirigen en js/app.js. */
+  const BASE = '#/practica/historias';
+  function lista(main, cabecera, enlazar) {
     const gustos = A.get('gustos', []);
     const todas = Object.values(D.historias);
     const tuyas = todas.filter(h => !gustos.length || h.temas.some(t => gustos.includes(t)));
@@ -15,31 +18,32 @@
       const p = prog().historias[h.id], nf = finales(h).length;
       const tm = h.temas.map(t => D.temas.find(x => x.id === t)).filter(Boolean);
       const estado = p && p.nodo ? (h.nodos[p.nodo]?.fin ? 'Terminada' : `En curso · tramo ${p.camino.length + 1}`) : 'Sin empezar';
-      return `<a class="historia" href="#/historias/${h.id}"><span class="h-temas">${tm.map(t => t.icono + ' ' + U.esc(t.nombre)).join(' · ')}</span><b>${U.esc(h.titulo)}</b><p>${U.esc(h.resumen)}</p>
+      return `<a class="historia" href="${BASE}/${h.id}"><span class="h-temas">${tm.map(t => t.icono + ' ' + U.esc(t.nombre)).join(' · ')}</span><b>${U.esc(h.titulo)}</b><p>${U.esc(h.resumen)}</p>
         <small>${estado} · Finales descubiertos: ${(p?.finales || []).length} de ${nf}</small></a>`;
     };
-    main.innerHTML = `<section class="band oscuro"><div class="wrap">
-      <div class="saludo">${MECA.pulpo({ animo: 'feliz' })}<div><h1>Historias</h1><p class="mute">Escribe una historia y tú decides cómo sigue. Cada una tiene varios finales: ¿los descubrirás todos?</p></div></div>
+    main.innerHTML = `<section class="band oscuro"><div class="wrap${cabecera ? ' pr-wrap' : ''}">
+      ${cabecera ? cabecera('historias') : `<div class="saludo">${MECA.miPulpo({ animo: 'feliz' })}<div><h1>Crea historias</h1><p class="mute">Escribe una historia y tú decides cómo sigue. Cada una tiene varios finales: ¿los descubrirás todos?</p></div></div>`}
       <h2 class="bloque-tit">${gustos.length ? 'De tus temas' : 'Todas las historias'}</h2><div class="historias">${tuyas.map(tarjeta).join('') || '<p class="mute">Todavía no hay historias de tus temas. Mira las demás o añade temas en tu perfil.</p>'}</div>
       ${otras.length ? `<h2 class="bloque-tit">Otras historias</h2><div class="historias">${otras.map(tarjeta).join('')}</div>` : ''}
       </div></section>`;
+    if (enlazar) enlazar(main);
   }
 
   function jugar(main, id) {
-    const h = D.historias[id]; if (!h) { location.replace('#/historias'); return; }
+    const h = D.historias[id]; if (!h) { location.replace(BASE); return; }
     let p = prog().historias[id] || { nodo: h.inicio, camino: [], finales: [] };
     if (!h.nodos[p.nodo]) p = { nodo: h.inicio, camino: [], finales: p.finales || [] };
     main.innerHTML = `<section class="band stage pegado"><div class="wrap">
-      <p><a class="mute" href="#/historias">← Todas las historias</a></p>
+      <p><a class="mute" href="${BASE}">← Todas las historias</a></p>
       <div class="titulo-texto"><h3>${U.esc(h.titulo)}</h3><span class="mute" style="font-size:14px" id="hEst"></span></div>
       <div id="hPrevio"></div><div id="hZona"></div></div></section>`;
     let esc, quitar = null;
     const zona = U.$('#hZona', main);
     function pintarEst() { U.$('#hEst', main).textContent = `Tramo ${p.camino.length + 1} · finales descubiertos: ${p.finales.length} de ${finales(h).length}`; }
     function mostrarFinal(n) {
-      zona.innerHTML = `<div class="final"><div class="saludo">${MECA.pulpo({ animo: 'animo', clase: 'bota' })}<div><p class="mute">Final ${p.finales.indexOf(p.nodo) + 1} de ${finales(h).length} descubierto</p><h2>${U.esc(n.final || 'Fin')}</h2>
+      zona.innerHTML = `<div class="final"><div class="saludo">${MECA.miPulpo({ animo: 'animo', clase: 'bota' })}<div><p class="mute">Final ${p.finales.indexOf(p.nodo) + 1} de ${finales(h).length} descubierto</p><h2>${U.esc(n.final || 'Fin')}</h2>
         <p>${p.finales.length < finales(h).length ? 'Hay más finales por descubrir. ¿Pruebas otro camino?' : '¡Has descubierto todos los finales de esta historia!'}</p>
-        <div class="acts"><button class="btn" data-a="otra">Empezar otra vez</button><a class="btn alt" href="#/historias">Elegir otra historia</a></div></div></div></div>`;
+        <div class="acts"><button class="btn" data-a="otra">Empezar otra vez</button><a class="btn alt" href="${BASE}">Elegir otra historia</a></div></div></div></div>`;
       zona.querySelector('[data-a=otra]').onclick = () => { p = { nodo: h.inicio, camino: [], finales: p.finales }; guardarH(id, p); tramo(); };
       zona.querySelector('.btn').focus();
     }
@@ -77,7 +81,8 @@
   }
 
   MECA.vistas.historias = {
-    titulo: 'Historias',
-    render(main, params) { return params[0] ? jugar(main, params[0]) : lista(main); }
+    titulo: 'Crea historias',
+    /* Lo llama Práctica (js/vistas/practica.js) con su cabecera de pestañas */
+    render(main, params, cabecera, enlazar) { return params[0] ? jugar(main, params[0]) : lista(main, cabecera, enlazar); }
   };
 })();

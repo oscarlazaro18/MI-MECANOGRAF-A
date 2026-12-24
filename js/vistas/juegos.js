@@ -6,7 +6,12 @@
   J.info = J.info || {};
   J.info.carriles = J.info.carriles || { nombre: 'Carriles', icono: '🛤️', ayuda: 'Teclea la letra de la fila de abajo. ¡Sin mirar el teclado!', fin: 'Carriles completados', min: 1 };
   J.info.escalada = J.info.escalada || { nombre: 'Escalada', icono: '🧗', ayuda: 'Ayuda a tu pulpo a subir: teclea las 3 letras de la roca iluminada para saltar.', fin: '¡Has llegado a la cima!', min: 2 };
-  const ORDEN = ['rocas', 'burbujas', 'cangrejos', 'pesca', 'memoria', 'eco', 'ritmo', 'sprint', 'carriles', 'escalada'];
+  /* De más fácil a más difícil (dificultad en MECA.iniciacion.DIFICULTAD). Orden anterior:
+     ['rocas', 'burbujas', 'cangrejos', 'pesca', 'memoria', 'eco', 'ritmo', 'sprint', 'carriles', 'escalada'] */
+  const ORDEN = ['carriles', 'escalada', 'burbujas', 'memoria', 'cangrejos', 'eco', 'rocas', 'pesca', 'sprint', 'ritmo'];
+  const NIVEL = { 1: 'Fácil', 2: 'Medio', 3: 'Difícil' };
+  const nivelDe = id => (MECA.iniciacion && MECA.iniciacion.nivelJuego) ? MECA.iniciacion.nivelJuego(id) : 2;
+  const novato = () => !!(MECA.iniciacion && MECA.iniciacion.principiante && MECA.iniciacion.principiante());
 
   const CONJ = {
     aprendidas: { t: 'Lo que ya he aprendido', letras: () => { const L = MECA.iniciacion ? MECA.iniciacion.lista() : []; const pr = MECA.progreso.get().lecciones; let s = ''; L.forEach(l => { if (pr[l.id]) s += l.nuevas; }); s = [...new Set([...s.toLowerCase()].filter(c => /[a-zñ]/.test(c)))].join(''); return s.length >= 2 ? s : 'asdfjklñ'; } },
@@ -17,7 +22,8 @@
     debiles: { t: 'Mis teclas débiles', letras: () => { const d = MECA.estad.debiles(8).map(x => x.c).filter(c => /[a-zñ]/.test(c)).join(''); return d.length >= 3 ? d : null; } }
   };
   const VEL = { tranquilo: { t: 'Tranquilo', v: 0.75, bpm: 44 }, normal: { t: 'Normal', v: 1, bpm: 56 }, rapido: { t: 'Rápido', v: 1.35, bpm: 72 } };
-  const pref = () => Object.assign({ conjunto: 'aprendidas', vel: 'normal' }, A.get('juegos', {}).pref || {});
+  /* quien empieza juega de serie en «Tranquilo» hasta que elija otra velocidad */
+  const pref = () => Object.assign({ conjunto: 'aprendidas', vel: novato() ? 'tranquilo' : 'normal' }, A.get('juegos', {}).pref || {});
   const guardarPref = p => { const j = A.get('juegos', { partidas: 0, records: {} }); j.pref = p; A.set('juegos', j); };
 
   function opciones(id) {
@@ -38,7 +44,7 @@
       <div class="jg-opciones"><div><b>Letras</b><div class="chips" id="jConj">${conjDisp.map(([k, c]) => `<button class="chip" data-c="${k}" aria-pressed="${pr.conjunto === k}">${U.esc(c.t)}</button>`).join('')}</div></div>
       <div><b>Velocidad</b><div class="chips" id="jVel">${Object.entries(VEL).map(([k, v]) => `<button class="chip" data-v="${k}" aria-pressed="${pr.vel === k}">${v.t}</button>`).join('')}</div></div>
       <p class="mute peq-txt" id="jLetras"></p></div>
-      <div class="jg-tarjetas">${ORDEN.filter(id => J[id] && J.info[id]).map(id => { const i = J.info[id]; const r = (j.records || {})[id]; return `<a class="acceso jg-t" href="#/juegos/${id}"><span class="ico" aria-hidden="true">${i.icono}</span><b>${U.esc(i.nombre)}</b><span>${U.esc(i.ayuda)}</span><span class="mas">${r ? `Récord: ${r} puntos` : 'Jugar →'}</span></a>`; }).join('')}</div>
+      <div class="jg-tarjetas">${ORDEN.filter(id => J[id] && J.info[id]).map(id => { const i = J.info[id]; const r = (j.records || {})[id]; return `<a class="acceso jg-t" href="#/juegos/${id}"><span class="ico" aria-hidden="true">${i.icono}</span><b>${U.esc(i.nombre)} <small class="jg-dif jg-dif${nivelDe(id)}">${NIVEL[nivelDe(id)]}</small></b><span>${U.esc(i.ayuda)}</span><span class="mas">${r ? `Récord: ${r} puntos` : 'Jugar →'}</span></a>`; }).join('')}</div>
     </div></section>`;
     const pintarLetras = () => { U.$('#jLetras', main).textContent = 'Se jugará con: ' + opciones('burbujas').letras.toUpperCase().split('').join(' '); };
     pintarLetras();

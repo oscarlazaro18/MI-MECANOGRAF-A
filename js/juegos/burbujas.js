@@ -3,7 +3,7 @@
    op: {letras, n, teclado, velocidad (0.6-1.6)}; alTerminar(res) con res.puntos */
 (function () {
   const U = MECA.util, J = MECA.juegos = MECA.juegos || {};
-  (J.info = J.info || {}).burbujas = { nombre: 'Burbujas', icono: '🫧', ayuda: 'Teclea la letra de cada burbuja antes de que llegue a la superficie. La más alta está marcada en el teclado.', fin: '¡Burbujas explotadas!', min: 1 };
+  (J.info = J.info || {}).burbujas = { nombre: 'Burbujas', icono: '🐠', ayuda: 'Teclea la letra de cada burbuja antes de que llegue a la superficie. La más alta está marcada en el teclado.', fin: '¡Burbujas explotadas!', min: 1 };
   J.burbujas = function (cont, op, alTerminar) {
     const letras = [...op.letras], n = op.n || 20, vel = op.velocidad || 1;
     const C = J.contador();

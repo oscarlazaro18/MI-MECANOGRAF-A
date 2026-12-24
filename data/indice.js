@@ -5,14 +5,20 @@ window.MECA_INDICE = [
   'data/config.js',
   'data/temas.js',
   'data/palabras.js',
+  'data/codigo.js',
+  'data/citas.js',
+  'data/textos-en.js',
+  'data/libros/faro.js',
   'data/avatar.js',
 
   /* Textos por tema */
   'data/textos/futbol-zaragoza.js',
   'data/textos/futbol-zaragoza-2.js',
   'data/textos/futbol-zaragoza-3.js',
+  'data/textos/futbol-zaragoza-4.js',
   'data/textos/futbol-liga.js',
   'data/textos/futbol-liga-2.js',
+  'data/textos/futbol-liga-3.js',
   'data/textos/futbol-europa.js',
   'data/textos/futbol-europa-2.js',
   'data/textos/perros.js',
@@ -65,5 +71,10 @@ window.MECA_INDICE = [
   'data/historias/el-perro-del-faro.js',
   'data/historias/la-ruta-de-la-niebla.js',
   'data/historias/la-tienda-de-relojes.js',
-  'data/historias/el-torneo-de-dobles.js'
+  'data/historias/el-torneo-de-dobles.js',
+  'data/historias/la-final-de-los-alevines.js',
+  'data/historias/el-perro-de-la-mudanza.js',
+  'data/historias/el-zorro-del-huerto.js',
+  'data/historias/la-partida-sin-guardar.js',
+  'data/historias/la-banda-del-garaje.js'
 ];

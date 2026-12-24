@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi mecanografía</title>
+<title>Octavio</title>
 <meta name="description" content="Web personal para aprender y practicar mecanografía en español con teclado ISO español: lecciones desde cero, textos por temas, historias, exámenes, fallos y evolución con objetivos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,9 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/teclado.css">
 <link rel="stylesheet" href="css/juegos.css">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 </head>
 <body>
 <a class="saltar" href="#app">Saltar al contenido</a>
@@ -22,7 +24,7 @@
   <div class="wrap hd">
     <a class="marca" href="#/inicio">
       <span class="logo" aria-hidden="true"></span>
-      <span><b id="hello">Mi mecanografía</b><small id="sub">Teclado español · tildes, ñ y signos incluidos</small></span>
+      <span><b id="hello">Octavio</b><small id="sub">Teclado español · tildes, ñ y signos incluidos</small></span>
     </a>
     <div class="today">
       <div class="hoy" id="hoyBox" hidden>
@@ -38,21 +40,25 @@
 </header>
 <nav class="nav" id="nav" aria-label="Secciones">
   <div class="wrap navin">
-    <div class="nav-fila"><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">Menú</button><a class="apr-movil apr-link" href="#/iniciacion"><span aria-hidden="true">🐙</span> Aprender <span class="apr-badge">Empieza aquí</span></a><a class="jg-movil" href="#/juegos" data-r="juegos"><span aria-hidden="true">🎮</span> Juegos</a></div>
+    <div class="nav-fila"><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">Menú</button><a class="apr-movil apr-link" href="#/iniciacion"><span aria-hidden="true">🐙</span> Aprender</a><a class="jg-movil" href="#/juegos" data-r="juegos"><span aria-hidden="true">🎮</span> Juegos</a></div>
     <ul id="navLinks">
       <li><a href="#/inicio" data-r="inicio">Inicio</a></li>
+      <li><a href="#/objetivos" data-r="objetivos">Objetivos</a></li>
+      <li><a href="#/pase" data-r="pase">🏁 Pase</a></li>
       <li class="desp apr">
-        <a href="#/iniciacion" class="apr-link" data-r="aprender"><span aria-hidden="true">🐙</span> Aprender <span class="apr-badge">Empieza aquí</span></a>
+        <a href="#/iniciacion" class="apr-link" data-r="aprender"><span aria-hidden="true">🐙</span> Aprender</a>
         <button id="aprBtn" class="apr-mas" aria-expanded="false" aria-controls="aprMenu" aria-label="Más apartados de Aprender"><span aria-hidden="true">▾</span></button>
         <ul id="aprMenu" hidden>
           <li><a href="#/iniciacion" data-r="iniciacion">Iniciación</a></li>
           <li><a href="#/intermedio" data-r="intermedio">Intermedio</a></li>
           <li><a href="#/avanzado" data-r="avanzado">Avanzado</a></li>
+          <li><a href="#/tildes" data-r="tildes">Unidad: tildes</a></li>
+          <li><a href="#/unamano" data-r="unamano">Con una mano</a></li>
+          <li><a href="#/cursos" data-r="cursos">Mis cursos</a></li>
         </ul>
       </li>
       <li><a href="#/juegos" data-r="juegos" class="jg-link"><span aria-hidden="true">🎮</span> Minijuegos</a></li>
-      <li><a href="#/historias" data-r="historias">Historias</a></li>
-      <li><a href="#/examen" data-r="examen">Examen</a></li>
+      <li><a href="#/entrenar" data-r="entrenar">Entrenador personal</a></li>
       <li><a href="#/practica" data-r="practica">Práctica</a></li>
       <li><a href="#/fallos" data-r="fallos">Fallos</a></li>
       <li><a href="#/evolucion" data-r="evolucion">Evolución</a></li>
@@ -61,10 +67,12 @@
   </div>
 </nav>
 <main id="app" tabindex="-1"><div class="band"><div class="wrap"><p class="cargando">Cargando…</p></div></div></main>
-<footer>Tus datos se guardan solo en este navegador. Para pasarlos a otro, usa Exportar en Perfil y ajustes.</footer>
+<footer>Tus datos se guardan solo en este navegador. Para pasarlos a otro, usa Exportar en Perfil y ajustes. <span id="estadoRed" class="estado-red" hidden>● Sin conexión</span></footer>
 <noscript><p style="padding:20px">Esta web necesita JavaScript activado.</p></noscript>
 
 <!-- Núcleo y lista de contenidos (data/indice.js). El cargador inserta los datos y después el resto del código. -->
+<!-- Contador de visitas (GoatCounter). Para quitarlo, borra esta línea y js/visitas.js -->
+<script src="js/visitas.js"></script>
 <script src="js/nucleo.js"></script>
 <script src="data/indice.js"></script>
 <script src="js/datos.js"></script>

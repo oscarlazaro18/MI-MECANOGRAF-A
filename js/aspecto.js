@@ -18,7 +18,12 @@
   const MARCAS = { sub: 'Subrayado', ond: 'Subrayado ondulado', tach: 'Tachado', no: 'Ninguna (solo color)' };
   /* Valores por defecto: colores null = los del modo claro/oscuro */
   const DEF = { ok: null, okBg: null, okFondo: true, okInt: 16, no: null, noBg: null, noFondo: true, noInt: 18, marca: 'sub',
-    cur: null, curLetra: true, pend: null, fuente: 'jetbrains', ls: 0, sep: true };
+    cur: null, curLetra: true, pend: null, fuente: 'jetbrains', ls: 0, sep: true, espacios: false, fantasma: 'abajo', cursorModo: 'normal' };
+  /* «Sin cursor» (para quien se lía con el cursor): texto completo y fijo, sin cursor, sin desplazamiento
+     ni resaltado de la letra actual. 'sin' = sigue marcando aciertos y errores; 'blanco' = texto plano, sin marcas.
+     Se aplica con data-sincur en <html> (css/app.css) y js/motor.js no mueve el texto. Para quitarlo: esta
+     clave, su línea en aplicar(), el selector del panel, el bloque «Sin cursor» de css/app.css y SINCUR en js/motor.js. */
+  const CURSOR_MODOS = { normal: 'Con cursor (lo normal)', sin: 'Sin cursor: texto fijo, marca aciertos y errores', blanco: 'Sin cursor ni marcas: texto en blanco' };
   const PRESETS = {
     fondos: { t: 'Con fondos de color', v: {} },
     clasico: { t: 'Clásico (sin fondos)', v: { okFondo: false, ok: null, marca: 'no', sep: false, curLetra: false } },
@@ -47,7 +52,9 @@
     set('--t-ls', v.ls ? v.ls + 'em' : null);
     r.dataset.marca = v.marca;
     r.classList.toggle('t-sep', !!v.sep);
+    r.classList.toggle('t-esp', !!v.espacios); r.dataset.fant = v.fantasma;
     r.classList.toggle('t-curletra', !!v.curLetra);
+    if (v.cursorModo && v.cursorModo !== 'normal') r.dataset.sincur = v.cursorModo; else delete r.dataset.sincur;
     cargarFuente(v.fuente);
   }
 
@@ -97,6 +104,8 @@
             <label class="asp-sel">Marca extra (no depende del color) <select data-sel="marca">${Object.entries(MARCAS).map(([k, t]) => `<option value="${k}"${v.marca === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
           </fieldset>
           <fieldset><legend>▍ Letra actual y pendientes</legend>
+            <label class="asp-sel">Seguimiento del texto <select data-sel="cursorModo">${Object.entries(CURSOR_MODOS).map(([k, t]) => `<option value="${k}"${v.cursorModo === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+            ${v.cursorModo !== 'normal' ? '<p class="note">El texto se queda quieto y completo. El teclado de abajo sigue señalando la tecla que toca, si lo tienes activado.</p>' : ''}
             <label class="asp-sel">Cursor <select data-sel="caret"><option value="l"${S.caret === 'l' ? ' selected' : ''}>Línea</option><option value="b"${S.caret === 'b' ? ' selected' : ''}>Bloque</option><option value="u"${S.caret === 'u' ? ' selected' : ''}>Subrayado</option></select></label>
             ${color('cur', '--acc', 'Color del cursor')}
             <label class="sw"><input type="checkbox" data-chk="curLetra"${v.curLetra ? ' checked' : ''}> La letra actual también en ese color</label>
@@ -106,6 +115,8 @@
             <label class="asp-sel">Tipografía <select data-sel="fuente">${Object.entries(FUENTES).map(([k, f]) => `<option value="${k}"${v.fuente === k ? ' selected' : ''}>${f.t}</option>`).join('')}</select></label>
             <label class="asp-rng">Tamaño: <b>${S.size}</b> px <input type="range" min="18" max="44" step="1" value="${S.size}" data-rng="size"></label>
             <label class="asp-rng">Espacio entre letras: <b>${U.num(v.ls, 2)}</b> <input type="range" min="0" max="0.3" step="0.02" value="${v.ls}" data-rng="ls"></label>
+            <label class="sw"><input type="checkbox" data-chk="espacios"${v.espacios ? ' checked' : ''}> Mostrar los espacios con un punto ·</label>
+            <label class="asp-sel">Letra equivocada <select data-sel="fantasma">${[['abajo', 'Debajo de la letra'], ['arriba', 'Encima de la letra'], ['no', 'No mostrarla']].map(([k, t]) => `<option value="${k}"${v.fantasma === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
             <label class="sw"><input type="checkbox" data-chk="sep"${v.sep ? ' checked' : ''}> Separar los fondos de cada letra</label>
           </fieldset>
         </div>
@@ -142,5 +153,5 @@
     pintar();
   }
 
-  MECA.aspecto = { aplicar, panel, leer, DEF, FUENTES };
+  MECA.aspecto = { aplicar, panel, leer, DEF, FUENTES, CURSOR_MODOS, sinCursor: () => leer().cursorModo !== 'normal' && leer().cursorModo };
 })();

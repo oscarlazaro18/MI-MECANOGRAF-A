@@ -76,6 +76,9 @@
       (op.manos ? htmlManos(MECA.estiloManos && MECA.estiloManos() === 'fem') : '') +
       `<div class="legend"><span style="--fc:#e85d75">Meñiques</span><span style="--fc:#e8a23d">Anulares</span><span style="--fc:#4fb3e8">Corazón</span><span style="--fc:#7bd389">Índice izquierdo</span><span style="--fc:#b58cf0">Índice derecho</span><span style="--fc:#8d8f96">Pulgares</span></div>`;
     const kb = cont.querySelector('.kb');
+    /* T04: digitación para una sola mano (js/unamano.js): cambia los dedos de todo el teclado y la Mayús */
+    const MANO = op.mano || null, dedoDe = k => MANO ? MECA.unaMano.dedo(k, MANO) : KEYF[k];
+    if (MANO) kb.querySelectorAll('.k[data-f]').forEach(e => { const f = dedoDe(e.dataset.k); if (f !== undefined) e.dataset.f = f; });
     const keyEl = k => kb.querySelector(`.k[data-k="${CSS.escape(k)}"]`);
     let manosKb = null, ultimo = null;
     const ponerManos = on => {
@@ -93,9 +96,10 @@
         if (ch === undefined || ch === null) return;
         const m = MAP[ch]; if (!m) return;
         const el = keyEl(m.k); el && el.classList.add('next');
-        const f = KEYF[m.k] ?? 8;
+        const f = dedoDe(m.k) ?? 8;
         if (op.columna && f !== 8) kb.querySelectorAll(`.k[data-f="${f}"]`).forEach(e => e !== el && e.classList.add('col'));
-        const left = f <= 3;
+        /* Mayús de la mano contraria; con una sola mano, la de esa mano */
+        const left = MANO ? MANO === 'derecha' : f <= 3;
         const extra = [];
         if (m.sh) { const s = keyEl(left ? 'ShiftR' : 'ShiftL'); s && s.classList.add('next2'); extra.push(left ? 7 : 0); }
         if (m.ag) { const s = keyEl('AltGr'); s && s.classList.add('next2'); extra.push(8); }

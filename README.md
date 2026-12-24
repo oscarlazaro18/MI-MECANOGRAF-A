@@ -1,4 +1,4 @@
-# Mi mecanografía
+# Octavio (antes «Mi mecanografía»)
 
 Web personal para aprender y practicar mecanografía en español (teclado ISO español). Estática: se abre con doble clic en `index.html` o desde GitHub Pages, sin servidor ni cuentas. Cada persona tiene su perfil guardado en su navegador, con exportar e importar.
 

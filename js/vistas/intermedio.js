@@ -58,7 +58,7 @@
     const nivelId = params[0];
     if (!nivelId) {
       main.innerHTML = `<section class="band oscuro mar"><div class="wrap">
-        <div class="saludo">${MECA.pulpo({ animo: 'feliz' })}<div><h1>${U.esc(curso.titulo)}</h1><p class="mute">${U.esc(curso.descripcion)}</p>
+        <div class="saludo">${MECA.miPulpo({ animo: 'feliz' })}<div><h1>${U.esc(curso.titulo)}</h1><p class="mute">${U.esc(curso.descripcion)}</p>
         <div class="acts"><a class="btn" href="#/${cursoId}/${sig.id}">Seguir: ${U.esc(sig.titulo)}</a></div></div></div>
         <div class="niveles">${curso.niveles.map((nv, i) => {
           const e = estado(nv.id), ok = e.aprobados >= nv.ejercicios;
@@ -98,7 +98,7 @@
           const nota = superado ? `🎉 ¡Nivel superado!${sigNv ? ' Ya puedes pasar a «' + U.esc(sigNv.titulo) + '».' : ''}` : aprobado ? `✓ Ejercicio aprobado (${Math.min(e.aprobados, nv.ejercicios)} de ${nv.ejercicios}).` : `Casi: te ha faltado ${faltas.join(' y ')}. ¡Otra vez!`;
           VU().mostrarResultado(esc, res, {
             titulo: aprobado ? '¡Aprobado!' : 'palabras por minuto', nota,
-            botones: `<button class="btn" data-a="otro">${aprobado ? 'Otro ejercicio' : 'Intentarlo de nuevo'} (Tab)</button>${superado && sigNv ? `<a class="btn alt" href="#/${cursoId}/${sigNv.id}">Siguiente nivel</a>` : ''}<a class="btn alt" href="#/${cursoId}">Ver niveles</a>`
+            botones: `<button class="btn" data-a="otro">${aprobado ? 'Otro ejercicio' : 'Intentarlo de nuevo'}</button>${superado && sigNv ? `<a class="btn alt" href="#/${cursoId}/${sigNv.id}">Siguiente nivel</a>` : ''}<a class="btn alt" href="#/${cursoId}">Ver niveles</a>`
           });
           esc.res.querySelector('[data-a=otro]').onclick = empezar;
           if (superado) MECA.sonido.fin();
@@ -107,7 +107,7 @@
       esc.motor.foco();
     };
     empezar();
-    const tecla = e => { if (e.key === 'Tab' && esc && esc.res.innerHTML) { e.preventDefault(); empezar(); } };
+    const tecla = e => { if (MECA.atajo.es(e) && esc && esc.res.innerHTML) { e.preventDefault(); empezar(); } };
     document.addEventListener('keydown', tecla);
     return () => document.removeEventListener('keydown', tecla);
   }

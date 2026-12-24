@@ -49,7 +49,7 @@
           onReiniciar: () => practicar(actual),
           onFin: res => {
             MECA.estad.registrar({ seccion: 'fallos', modo: d.t, titulo: 'Fallos: ' + d.i.slice(0, 5).join(' ') }, res);
-            VU().mostrarResultado(esc, res, { botones: '<button class="btn" data-a="otra">Otra vez (Tab)</button><button class="btn alt" data-a="ver">Ver fallos actualizados</button>' });
+            VU().mostrarResultado(esc, res, { botones: '<button class="btn" data-a="otra">Otra vez</button><button class="btn alt" data-a="ver">Ver fallos actualizados</button>' });
             esc.res.querySelector('[data-a=otra]').onclick = () => practicar(actual);
             esc.res.querySelector('[data-a=ver]').onclick = () => MECA.ir();
           }
@@ -59,7 +59,7 @@
       };
       main.querySelectorAll('[data-p]').forEach(b => b.onclick = () => practicar(JSON.parse(b.dataset.p)));
       U.$('#fCerrar', main).onclick = () => { if (MECA.motorActivo) MECA.motorActivo.destruir(); U.$('#fWrap', main).hidden = true; };
-      const tecla = e => { if (e.key === 'Tab' && esc && esc.res.innerHTML && !U.$('#fWrap', main).hidden) { e.preventDefault(); practicar(actual); } };
+      const tecla = e => { if (MECA.atajo.es(e) && esc && esc.res.innerHTML && !U.$('#fWrap', main).hidden) { e.preventDefault(); practicar(actual); } };
       document.addEventListener('keydown', tecla);
       return () => document.removeEventListener('keydown', tecla);
     }

@@ -10,7 +10,7 @@
    Respeta el autoplay: el contexto se crea y se reanuda solo tras un gesto del usuario.
    Para quitarlo: deja este archivo con funciones vacías o borra el bloque «Sonido» de perfil.js. */
 (function () {
-  const AJ = { sound: false, sVol: 40, sTeclas: true, sJuegos: true, sPulpo: true, sTipo: 'suave' };
+  const AJ = { sound: false, sVol: 40, sTeclas: true, sError: true, sFin: true, sJuegos: true, sPulpo: true, sTipo: 'suave' };
   let AC = null, salida = null, ruido = null, cache = null, gesto = false, forzado = false;
 
   function ajustes() {
@@ -26,7 +26,9 @@
     const S = ajustes();
     if (!S.sound || !(+S.sVol > 0) || !gesto) return false;
     if (grupo && S[grupo] === false) return false;
-    return !document.hidden;
+    if (document.hidden) return false;
+    MECA.sonido.sonados = (MECA.sonido.sonados || 0) + 1;
+    return true;
   }
 
   function ctx() {
@@ -83,8 +85,9 @@
     activo: () => !!ajustes().sound,
     olvidar,
     /* Al teclear: clic si acierta, golpecito grave y suave si falla */
+    /* M11: pulsación (sTeclas), error (sError) y fin de tiempo (sFin) se pueden callar por separado */
     tecla(mal) {
-      if (!puede('sTeclas')) return;
+      if (!puede(mal ? 'sError' : 'sTeclas')) return;
       try {
         if (mal) { tono(190, 0.11, { tipo: 'triangle', a: 140, v: 0.32 }); soplo(0.03, { filtro: 'lowpass', f: 700, v: 0.15 }); return; }
         const tipo = ajustes().sTipo;
@@ -93,6 +96,7 @@
         else { soplo(0.022, { f: R(3200, 0.15), v: 0.28 }); tono(R(1900, 0.05), 0.02, { v: 0.05 }); }
       } catch (e) { }
     },
+    fin() { if (!puede('sFin')) return; try { tono(1000, 0.09, { tipo: 'square', v: 0.12 }); tono(1000, 0.09, { tipo: 'square', en: 0.16, v: 0.12 }); } catch (e) { } },
     /* Minijuegos y finales */
     acierto() { if (!puede('sJuegos')) return; try { nota(MI, 0, 0.2); nota(LA, 0.07, 0.3); } catch (e) { } },
     fallo() { if (!puede('sJuegos')) return; try { tono(330, 0.18, { tipo: 'triangle', a: 220, v: 0.25 }); tono(247, 0.22, { tipo: 'triangle', a: 165, en: 0.1, v: 0.22 }); } catch (e) { } },

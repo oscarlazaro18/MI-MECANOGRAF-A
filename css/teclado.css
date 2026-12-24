@@ -12,7 +12,7 @@
 .fing .k[data-f]{background:color-mix(in srgb,var(--fc) 22%,var(--k-bg))}
 .k[data-f="0"],.k[data-f="7"]{--fc:#e85d75}.k[data-f="1"],.k[data-f="6"]{--fc:#e8a23d}.k[data-f="2"],.k[data-f="5"]{--fc:#4fb3e8}.k[data-f="3"]{--fc:#7bd389}.k[data-f="4"]{--fc:#b58cf0}.k[data-f="8"]{--fc:var(--k-mod)}
 .kb .k.col{background:color-mix(in srgb,var(--fc) 45%,var(--k-bg));color:var(--k-strong)}
-.kb .k.next{background:var(--acc);color:#fff;transform:translateY(-2px)}
+.kb .k.next{background:var(--acc-f);color:#fff;transform:translateY(-2px)}
 .kb .k.next2{background:color-mix(in srgb,var(--acc) 55%,var(--k-bg));color:var(--k-strong)}
 .kb .k.guia{outline:2px solid var(--b-ink);outline-offset:-2px}
 .kb .k.hit{transform:translateY(2px);border-bottom-width:1px}
