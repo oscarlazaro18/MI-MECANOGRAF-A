@@ -51,6 +51,7 @@ window.MECA_INDICE = [
   'data/textos/naturaleza-3.js',
   'data/textos/moda.js',
   'data/textos/moda-2.js',
+  'data/textos/moda-3.js',
   'data/textos/salud-bienestar.js',
   'data/textos/salud-bienestar-2.js',
   'data/textos/psicologia.js',
