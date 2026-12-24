@@ -936,3 +936,6 @@ Idea pendiente nº2. La web se guarda en el dispositivo, funciona sin internet y
 
 ## 45. Banco de textos: lote 3 de la ampliación (Fútbol europeo, eur-07 a eur-36) · 24/12/2026
 Archivo `data/textos/futbol-europa-3.js` (30 textos: 11 cortos, 11 medios, 8 largos) registrado en `data/indice.js`. Fútbol europeo pasa de 6 a 36 textos. Validado con `validar-lote.js --desde 7 --prefijo eur --decodificar` (los delimitadores llegaron como `&#39;`). Ajustes mínimos: `eur-12` (1217 → quitado «junto a otros aficionados»), `eur-24` (1209 → quitados «pequeños» y «muy»), `eur-17` (479 → «pequeño espacio»), `eur-32` (473 → «pequeña y ligera»). Comprobado en navegador (file://): carga sin errores y el tema tiene 36. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 47. Banco de textos: lote 5 de la ampliación (Animales, ani-07 a ani-36) · 24/12/2026
+Archivo `data/textos/animales-3.js` (30 textos: 12 cortos, 10 medios, 8 largos) registrado en `data/indice.js`. animales pasa de 6 a 36 textos. Validado con `validar-lote.js data/textos/animales-3.js --corto 12 --medio 10 --largo 8 --desde 7 --prefijo ani`. Escrito directamente por Claude (sin otra IA); tras la primera pasada se alargaron frases en varios medios y largos para entrar en rango. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
