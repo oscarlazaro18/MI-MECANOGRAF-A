@@ -36,6 +36,7 @@ window.MECA_INDICE = [
   'data/textos/otros-deportes-padel-3.js',
   'data/textos/simbolos-formulas.js',
   'data/textos/simbolos-formulas-2.js',
+  'data/textos/simbolos-formulas-3.js',
   'data/textos/cine-series.js',
   'data/textos/cine-series-2.js',
   'data/textos/musica.js',
