@@ -38,7 +38,7 @@ await admin.query(`drop database if exists ${BD} with (force)`);
 await admin.query(`create database ${BD}`);
 const url = new URL(CONEXION); url.pathname = '/' + BD;
 const pool = new pg.Pool({ connectionString: url.toString(), max: 8 });
-for (const f of ['pruebas/simular-supabase.sql', '001_base.sql', '002_retos.sql', '003_amigos.sql', '004_competir.sql', '005_textos_semana.sql']) {
+for (const f of ['pruebas/simular-supabase.sql', '001_base.sql', '002_retos.sql', '003_amigos.sql', '004_competir.sql', '005_textos_semana.sql', '006_red.sql', '007_carreras.sql', '008_moderacion.sql']) {
   await pool.query(fs.readFileSync(path.join(SUPA, f), 'utf8'));
 }
 const funcs = new Map((await pool.query(`select p.proname, p.proretset, pg_get_function_identity_arguments(p.oid) args

@@ -82,7 +82,7 @@
           ${dato(a.min_semana !== undefined ? a.min_semana + ' min' : undefined, 'esta semana')}</div></div>
         ${a.id ? `<details class="so-mas"><summary aria-label="Opciones de ${U.esc(a.alias)}">⋯</summary><div>
           ${S.cfg.competir && a.compite && S.datos().compite ? `<a class="btn peq" href="#/duelos/nuevo/${a.id}">⚔️ Retar a un duelo</a>` : ''}
-          <button class="btn alt peq" data-quitar="${a.id}">Quitar de amigos</button><button class="btn alt peq" data-bloquear="${a.id}">Bloquear</button></div></details>` : ''}
+          <button class="btn alt peq" data-quitar="${a.id}">Quitar de amigos</button><button class="btn alt peq" data-bloquear="${a.id}">Bloquear</button><button class="btn alt peq" data-avisar="amigo" data-ref="${a.id}">Avisar de algo raro</button></div></details>` : ''}
       </article>`;
     }
   };

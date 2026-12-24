@@ -44,7 +44,7 @@
       if (!S.conCorreo() || !S.datos().amigosActivos) return false;
       if (!forzar && Date.now() - ultimo < CADA) return false;
       ultimo = Date.now();
-      try { await S.rpc('guardar_resumen', { p: Rz.calcular() }); return true; }
+      try { const r = Rz.calcular(); await S.rpc('guardar_resumen', { p: r }); if (S.red) S.red.revisarLogros(r); return true; }
       catch (e) { if (!e.sinNube) console.warn('Resumen no subido:', e.codigo); return false; }
     },
     /* «Así te ven tus amigos»: lo mismo que devolverá el servidor con tus casillas */

@@ -84,3 +84,26 @@ button.enlace{border:0;background:none;padding:0;color:var(--acc);text-decoratio
   .so-tabla td,.so-tabla th{padding:6px}
   .so-lista li .acts{margin-left:0}
 }
+
+/* Fases 4 y 5: muro, grupos y carreras */
+.so-logros{display:flex;flex-direction:column;gap:10px}
+.so-logro{position:relative;display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.so-logro p{margin:0 0 6px}
+.so-rep{position:absolute;top:8px;right:12px}
+.so-reacs{display:flex;flex-wrap:wrap;gap:6px}
+.so-reac{min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px;display:inline-flex;align-items:center;gap:4px}
+.so-reac b{font-size:13px}
+.so-reac.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.so-cuenta{text-align:center;padding:24px 0}
+.so-cuenta b{font-size:72px;line-height:1;color:var(--acc)}
+.so-pista{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.so-carril{display:grid;grid-template-columns:110px 1fr 100px;gap:10px;align-items:center}
+.so-carril.yo .so-nom{font-weight:700}
+.so-carril.off{opacity:.5}
+.so-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.so-via{position:relative;height:44px;border-bottom:3px dashed var(--line)}
+.so-corre{position:absolute;bottom:0;transition:left .5s linear}
+.so-corre .pulpo{width:44px;height:auto}
+.so-meta{position:absolute;right:0;bottom:2px}
+.so-res-j{font-size:14px;color:var(--mute)}
+@media (max-width:600px){.so-carril{grid-template-columns:70px 1fr 70px}}

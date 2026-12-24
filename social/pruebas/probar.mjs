@@ -240,6 +240,61 @@ async function encendido(nav) {
   await pa.waitForSelector('.so-marc-juego h3', { timeout: 8000 });
   await captura(pa, '10-minijuego-semana');
 
+  /* Fase 4: muro, reacciones y grupos */
+  console.log(' Fase 4 · muro y grupos');
+  await pa.evaluate(() => MECA.social.amigos.guardarComparte({ racha: true, velocidad: true, logros: true }));
+  await pa.evaluate(() => MECA.social.red.publicar('racha', 10));
+  await ir(pb, '#/muro'); await pb.waitForSelector('.so-logro', { timeout: 8000 });
+  ok(/Ana Pulpo/.test(await pb.textContent('.so-logro')) && /10 días de racha/.test(await pb.textContent('.so-logro')), 'Bruno ve en el muro la racha de Ana');
+  await pb.click('.so-reac[data-reac="🔥"]'); await pb.waitForSelector('.so-reac.on', { timeout: 8000 });
+  ok(await pb.$eval('.so-reac.on', e => e.textContent.includes('🔥')), 'Bruno reacciona con 🔥');
+  await captura(pb, '14-muro');
+  await ir(pa, '#/grupos'); await pa.waitForSelector('#gNuevo');
+  await pa.fill('#gNuevo [name=n]', 'Clase 3B'); await pa.click('#gNuevo button'); await pa.waitForSelector('.so-grupo [data-copiar]', { timeout: 8000 });
+  const codG = await pa.$eval('.so-grupo .so-codigo', e => e.textContent);
+  ok(/^[2-9A-HJKMNP-Z]{6}$/.test(codG), 'Ana crea el grupo «Clase 3B» con código ' + codG);
+  await ir(pb, '#/grupos'); await pb.waitForSelector('#gUnir'); await pb.fill('#gUnir [name=c]', codG); await pb.click('#gUnir button');
+  await pb.waitForSelector('.so-grupo .so-tabla', { timeout: 8000 });
+  ok(await pb.$$eval('.so-grupo .so-tabla tr', l => l.length) === 2, 'Bruno se une con el código y ve a las 2 personas');
+  await captura(pb, '15-grupo');
+
+  /* Fase 5: carrera en directo */
+  console.log(' Fase 5 · carrera en directo y moderación');
+  await ir(pa, '#/carrera'); await pa.waitForSelector('#cCrear'); await pa.click('#cCrear');
+  await pa.waitForSelector('.so-carrera .so-codigo', { timeout: 8000 });
+  const codC = await pa.$eval('.so-carrera .so-codigo', e => e.textContent);
+  await ir(pb, '#/carrera'); await pb.waitForSelector('#cUnir'); await pb.fill('#cUnir [name=c]', codC); await pb.click('#cUnir button');
+  await pb.waitForSelector('.so-carrera .so-lista', { timeout: 8000 });
+  await pa.waitForSelector('[data-salida]:not([disabled])', { timeout: 8000 });
+  ok(true, 'la sala se llena y la anfitriona puede dar la salida');
+  await captura(pa, '16-sala-carrera');
+  await pa.click('[data-salida]');
+  await pa.waitForSelector('.so-cuenta', { timeout: 8000 }); await captura(pa, '17-cuenta-atras');
+  await pa.waitForSelector('.so-escena .hid', { timeout: 15000 }); await pb.waitForSelector('.so-escena .hid', { timeout: 15000 });
+  const txtC = await pa.evaluate(() => MECA.motorActivo.estado().text);
+  const tb = teclear(pb, txtC, { min: 130, max: 220 });
+  await teclear(pa, txtC, { min: 60, max: 110 });
+  await pa.waitForFunction(() => document.querySelector('.so-carril .so-res-j') && /ppm/.test(document.querySelector('.so-carril .so-res-j').textContent), null, { timeout: 15000 });
+  await tb;
+  await pb.waitForSelector('.so-carrera h2', { timeout: 20000 }); await pa.waitForSelector('.so-carrera h2', { timeout: 20000 });
+  ok(/ganado/.test(await pa.textContent('.so-carrera h2')), 'Ana (más rápida) gana la carrera: ' + (await pa.textContent('.so-carrera h2')));
+  ok(/2\.º/.test(await pb.textContent('.so-carrera h2')), 'Bruno llega en 2.º lugar');
+  await captura(pa, '18-carrera-final');
+
+  /* Moderación: Bruno avisa de Ana desde su tarjeta de amigo */
+  await ir(pb, '#/amigos'); await pb.waitForSelector('.so-amigo [data-avisar]', { state: 'attached', timeout: 8000 });
+  await pb.evaluate(() => document.querySelector('.so-mas').open = true);
+  await pb.click('.so-amigo [data-avisar]'); await pb.waitForSelector('dialog.so-dialogo [name=m]');
+  await pb.check('dialog.so-dialogo [name=m][value=trampas]'); await pb.click('dialog.so-dialogo button[value=ok]'); await espera(800);
+  const av = await pruebas('sql', { method: 'POST', body: JSON.stringify({ sql: "select avisos::int a, alias from public.moderacion_pendientes" }) });
+  ok(av.length === 1 && av[0].a === 1 && av[0].alias === 'Ana Pulpo', 'el aviso llega al panel de moderación de Oscar');
+  await pruebas('sql', { method: 'POST', body: JSON.stringify({ sql: "select public.suspender((select usuario from public.perfiles where alias = 'Ana Pulpo'), 2, 'prueba')" }) });
+  await pa.evaluate(() => MECA.social.reintentarYa());
+  await ir(pa, '#/muro'); await pa.waitForSelector('.so-error, .so-aviso', { timeout: 8000 });
+  ok(/en pausa/.test(await pa.textContent('.so-muro')), 'una cuenta suspendida ve un aviso amable en lo social');
+  ok((await pa.textContent('#navLinks')).includes('Práctica'), 'y el resto de la web sigue igual');
+  await pruebas('sql', { method: 'POST', body: JSON.stringify({ sql: "select public.levantar_suspension((select usuario from public.perfiles where alias = 'Ana Pulpo'))" }) });
+
   /* Cierre de semana con el reloj adelantado */
   await pb.evaluate(() => MECA.social.resumen.subir(true));
   await pruebas('reloj?t=' + encodeURIComponent(new Date(Date.now() + 8 * 864e5).toISOString()));

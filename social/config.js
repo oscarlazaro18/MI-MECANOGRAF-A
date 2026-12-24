@@ -13,6 +13,8 @@ window.MECA_SOCIAL = {
   retos: true,              // fase 1: retos por enlace
   amigos: true,             // fase 2: amigos y progreso (necesita el correo con código activado en Supabase)
   competir: true,           // fase 3: liga semanal, duelos y marcadores de minijuegos (necesita amigos)
+  red: true,                // fase 4: muro de logros, reacciones y grupos (necesita amigos)
+  carreras: true,           // fase 5: carreras en directo de 2 a 5 personas (necesita amigos)
   marcadorGeneral: false,   // fase 3 opcional: marcador general de minijuegos (decidido: de momento no)
 
   edadMinima: 14,           // por debajo, lo social no se ofrece

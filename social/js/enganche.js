@@ -14,7 +14,7 @@
    hace nada (todo va en try/catch) y la web sigue funcionando. */
 (function () {
   const S = MECA.social, U = MECA.util, C = S.cfg;
-  const RUTAS = ['retos', 'reto', 'amigos', 'liga', 'duelos', 'semana', 'social', 'privacidad'];
+  const RUTAS = ['retos', 'reto', 'amigos', 'liga', 'duelos', 'semana', 'social', 'privacidad', 'normas', 'muro', 'grupos', 'carrera'];
   const CON_RETO = ['practica', 'examen', 'fallos', 'historias', 'intermedio', 'avanzado'];
   const ruta = () => (location.hash.replace(/^#\/?/, '') || 'inicio').split('/')[0];
   const seguro = (nombre, f) => { try { f(); } catch (e) { console.warn('Social: enganche «' + nombre + '» no aplicado:', e); } };

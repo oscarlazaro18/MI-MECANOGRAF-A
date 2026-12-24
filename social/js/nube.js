@@ -175,6 +175,12 @@
     correo_no_valido: 'Ese correo no parece válido.',
     codigo_no_valido: 'El código no es correcto o ha caducado. Pide otro.',
     anonimos_apagados: 'La nube no está preparada todavía (falta activar los usuarios anónimos).',
+    cuenta_suspendida: 'Tu cuenta está en pausa por un aviso. Lo de este navegador sigue funcionando. Si crees que es un error, escribe al correo de contacto de la web.',
+    nombre_no_valido: 'Ese nombre no vale: de 2 a 30 caracteres y sin palabras feas.',
+    grupo_no_existe: 'Ese grupo no existe. Revisa el código.', grupo_lleno: 'El grupo ya tiene 40 personas.', limite_grupos: 'Ya estás en 10 grupos, el máximo.',
+    no_en_grupo: 'No estás en ese grupo.', no_admin: 'Solo quien administra el grupo puede hacer eso.', logro_no_existe: 'Ese logro ya no está.',
+    carrera_no_existe: 'Esa carrera no existe o ya ha terminado.', carrera_llena: 'La carrera ya tiene 5 jugadores.', carrera_empezada: 'La carrera ya ha empezado.',
+    faltan_jugadores: 'Hacen falta al menos 2 personas para salir.',
     error: 'Algo no ha ido bien. Prueba otra vez dentro de un rato.'
   };
 

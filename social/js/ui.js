@@ -38,6 +38,8 @@
       if (C.retos) P.push(['retos', '🏁 Retos']);
       if (C.amigos) P.push(['amigos', '🐙 Amigos']);
       if (C.amigos && C.competir) P.push(['liga', '🏆 Liga'], ['duelos', '⚔️ Duelos']);
+      if (C.amigos && C.red) P.push(['muro', '🌟 Muro'], ['grupos', '👥 Grupos']);
+      if (C.amigos && C.carreras) P.push(['carrera', '🏎️ Carrera']);
       P.push(['social', '⚙️ Ajustes']);
       return `<nav class="so-tabs" aria-label="Apartado social">${P.map(([r, t]) => `<a href="#/${r}" class="${r === actual ? 'on' : ''}"${r === actual ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
     },
