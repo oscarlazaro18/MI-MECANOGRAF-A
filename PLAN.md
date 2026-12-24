@@ -972,3 +972,6 @@ Archivo `data/textos/psicologia-3.js` (24 textos: 10 cortos, 8 medios, 6 largos)
 
 ## 58. Banco de textos: lote 16 de la ampliación (Historia, his-07 a his-30) · 24/12/2026
 Archivo `data/textos/historia-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. historia pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/historia-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo his`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
+
+## 59. Banco de textos: lote 17 de la ampliación (Tecnología, tec-07 a tec-30) · 24/12/2026
+Archivo `data/textos/tecnologia-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. tecnologia pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/tecnologia-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo tec`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
