@@ -21,6 +21,7 @@ window.MECA_INDICE = [
   'data/textos/futbol-liga-3.js',
   'data/textos/futbol-europa.js',
   'data/textos/futbol-europa-2.js',
+  'data/textos/futbol-europa-3.js',
   'data/textos/perros.js',
   'data/textos/perros-2.js',
   'data/textos/perros-3.js',
