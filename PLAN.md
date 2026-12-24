@@ -963,3 +963,6 @@ Archivo `data/textos/naturaleza-3.js` (24 textos: 10 cortos, 8 medios, 6 largos)
 
 ## 55. Banco de textos: lote 13 de la ampliación (Moda, mod-07 a mod-30) · 24/12/2026
 Archivo `data/textos/moda-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. moda pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/moda-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo mod`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
+
+## 56. Banco de textos: lote 14 de la ampliación (Salud y bienestar, sal-07 a sal-30) · 24/12/2026
+Archivo `data/textos/salud-bienestar-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. salud-bienestar pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/salud-bienestar-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo sal`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
