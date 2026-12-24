@@ -954,3 +954,6 @@ Archivo `data/textos/cine-series-3.js` (24 textos: 10 cortos, 8 medios, 6 largos
 
 ## 52. Banco de textos: lote 10 de la ampliación (Música, mus-07 a mus-30) · 24/12/2026
 Archivo `data/textos/musica-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. musica pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/musica-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo mus`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
+
+## 53. Banco de textos: lote 11 de la ampliación (Viajes, via-07 a via-30) · 24/12/2026
+Archivo `data/textos/viajes-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. viajes pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/viajes-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo via`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
