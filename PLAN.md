@@ -986,3 +986,33 @@ Archivo `data/textos/videojuegos-3.js` (24 textos: 10 cortos, 8 medios, 6 largos
 
 ## 62. Banco de textos: lote 20 de la ampliación (Ciencia, cie-07 a cie-30) · 24/12/2026
 Archivo `data/textos/ciencia-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. ciencia pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/ciencia-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo cie`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
+
+## 63. Banco de textos: lote 21 de la ampliación (Tenis, ten-31 a ten-54) · 24/12/2026
+Archivo `data/textos/tenis-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. tenis pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/tenis-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo ten`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 64. Banco de textos: lote 22 de la ampliación (Pádel y otros deportes, pad-31 a pad-54) · 24/12/2026
+Archivo `data/textos/otros-deportes-padel-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. otros-deportes-padel pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/otros-deportes-padel-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo pad`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 65. Banco de textos: lote 23 de la ampliación (Símbolos y fórmulas, sim-25 a sim-42) · 24/12/2026
+Archivo `data/textos/simbolos-formulas-4.js` (18 textos: 8 cortos, 6 medios, 4 largos) registrado en `data/indice.js`. simbolos-formulas pasa de 24 a 42 textos. Validado con `validar-lote.js data/textos/simbolos-formulas-4.js --corto 8 --medio 6 --largo 4 --desde 25 --prefijo sim`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 66. Banco de textos: lote 24 de la ampliación (Series y cine, cin-31 a cin-54) · 24/12/2026
+Archivo `data/textos/cine-series-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. cine-series pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/cine-series-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo cin`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 67. Banco de textos: lote 25 de la ampliación (Música, mus-31 a mus-54) · 24/12/2026
+Archivo `data/textos/musica-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. musica pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/musica-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo mus`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 68. Banco de textos: lote 26 de la ampliación (Viajes y ciudades, via-31 a via-54) · 24/12/2026
+Archivo `data/textos/viajes-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. viajes pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/viajes-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo via`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 69. Banco de textos: lote 27 de la ampliación (Naturaleza y senderismo, nat-31 a nat-54) · 24/12/2026
+Archivo `data/textos/naturaleza-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. naturaleza pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/naturaleza-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo nat`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 70. Banco de textos: lote 28 de la ampliación (Moda y estilo, mod-31 a mod-54) · 24/12/2026
+Archivo `data/textos/moda-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. moda pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/moda-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo mod`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 71. Banco de textos: lote 29 de la ampliación (Salud, deporte y bienestar, sal-31 a sal-54) · 24/12/2026
+Archivo `data/textos/salud-bienestar-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. salud-bienestar pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/salud-bienestar-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo sal`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 72. Banco de textos: lote 30 de la ampliación (Psicología y curiosidades, psi-31 a psi-54) · 24/12/2026
+Archivo `data/textos/psicologia-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. psicologia pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/psicologia-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo psi`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
