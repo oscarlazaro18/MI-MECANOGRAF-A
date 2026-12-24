@@ -942,3 +942,6 @@ Archivo `data/textos/animales-3.js` (30 textos: 12 cortos, 10 medios, 8 largos) 
 
 ## 48. Banco de textos: lote 6 de la ampliación (Tenis, ten-07 a ten-30) · 24/12/2026
 Archivo `data/textos/tenis-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. tenis pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/tenis-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo ten`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
+
+## 49. Banco de textos: lote 7 de la ampliación (Pádel y otros deportes, pad-07 a pad-30) · 24/12/2026
+Archivo `data/textos/otros-deportes-padel-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. otros-deportes-padel pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/otros-deportes-padel-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo pad`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
