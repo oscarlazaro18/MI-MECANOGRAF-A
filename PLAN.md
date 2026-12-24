@@ -957,3 +957,6 @@ Archivo `data/textos/musica-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) reg
 
 ## 53. Banco de textos: lote 11 de la ampliación (Viajes, via-07 a via-30) · 24/12/2026
 Archivo `data/textos/viajes-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. viajes pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/viajes-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo via`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
+
+## 54. Banco de textos: lote 12 de la ampliación (Naturaleza, nat-07 a nat-30) · 24/12/2026
+Archivo `data/textos/naturaleza-3.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. naturaleza pasa de 6 a 30 textos. Validado con `validar-lote.js data/textos/naturaleza-3.js --corto 10 --medio 8 --largo 6 --desde 7 --prefijo nat`. Sin publicar en main/gh-pages (pendiente del sí de Oscar). Quitarlo: borrar el archivo y su línea en el índice.
