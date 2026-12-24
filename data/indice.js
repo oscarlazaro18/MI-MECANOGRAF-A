@@ -25,6 +25,7 @@ window.MECA_INDICE = [
   'data/textos/perros.js',
   'data/textos/perros-2.js',
   'data/textos/perros-3.js',
+  'data/textos/perros-4.js',
   'data/textos/animales.js',
   'data/textos/animales-2.js',
   'data/textos/animales-3.js',
