@@ -13,8 +13,7 @@ Guía con capturas de la fase 0: `SERVIDOR-GRATUITO-PASOS.md` (carpeta del proye
 
 ## Moderación (en el SQL Editor, como administrador)
 - Ver pendientes: `select * from moderacion_pendientes;`
-- Suspender: `select suspender('<id usuario>', 7, 'motivo');` · Levantar: `select levantar_suspension('<id>');` · Marcar revisado: `select marcar_revisado('<id reporte>');`
-- Borrar un reto: `select borrar_reto('<código>');` (ver 002).
+- Suspender: `select suspender('<id usuario>', 7, 'motivo');` · Levantar: `select levantar_suspension('<id>');` · Marcar revisado: `select marcar_revisado('<id usuario>');`
 - Con 5 avisos distintos en 7 días hay suspensión automática de 3 días.
 
 ## Textos de la semana
