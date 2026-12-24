@@ -63,6 +63,7 @@
             <label class="sw"><input type="checkbox" id="sPunct"${S.punct ? ' checked' : ''}> Signos en palabras sueltas</label>
           </div>
         </div></div>
+        ${MECA.conexion ? MECA.conexion.panelHtml() : ''}
         <div class="panel seccion-perfil"><h2>Tus datos</h2>
           <p class="mute">La copia es un archivo .json con tu perfil, ajustes, historial, fallos, objetivo y progreso. Para pasarlo a otro navegador u ordenador, impórtalo allí.</p>
           <div class="acts" style="margin-top:8px">
@@ -96,6 +97,7 @@
       $('#sFallo').onchange = e => { const S = A.ajustes(); S.modoFallo = e.target.value; S.stop = e.target.value === 'parar'; A.guardarAjustes(S); U.aviso('Guardado'); }; $('#sManos').value = S.manos || 'auto';
       /* mini tutorial (js/tutorial.js): botón para volver a verlo; #/perfil/tutorial lo abre directamente */
       if (MECA.tutorial) { $('#verTut').onclick = () => MECA.tutorial.abrir(); if (params[0] === 'tutorial') setTimeout(MECA.tutorial.abrir, 60); }
+      if (MECA.conexion) MECA.conexion.enlazarPanel(main);
       if (MECA.avatar) { MECA.avatar.armario($('#armario')); if (params[0] === 'pulpo') setTimeout(() => $('#tuPulpo').scrollIntoView({ block: 'start' }), 30); }
       $('#sVida').onchange = e => guardar('mascotaVida', e.target.checked);
       $('#sBarras').onchange = e => guardar('pulpoBarras', e.target.checked);

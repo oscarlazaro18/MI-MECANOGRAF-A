@@ -904,3 +904,11 @@ body.con-tutorial #nav a,body.con-tutorial #nav button{pointer-events:none}
 /* Calentamiento (19/12/2026): sin cifras en vivo (ni tiempo, ni ppm, ni precisión) */
 .calent .live>div:not(.hint){display:none}
 .calent .live{min-height:0;justify-content:flex-end}
+
+/* Sin conexión e instalar (js/conexion.js). Para quitarlo, borra este bloque. */
+.estado-red[hidden]{display:none}
+.estado-red{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:99px;background:var(--card2,#eceae4);border:1px solid var(--line);font-weight:600;color:var(--ink)}
+#barraInstalar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:center;padding:12px max(5vw,16px);background:var(--card);border-top:1px solid var(--line);font-size:14px}
+#barraInstalar span{flex:1 1 220px;text-align:center}
+body.concentra #barraInstalar{display:none}
+@media print{#barraInstalar{display:none!important}}
