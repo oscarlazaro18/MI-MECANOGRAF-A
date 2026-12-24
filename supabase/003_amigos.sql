@@ -56,7 +56,7 @@ create or replace function public.comparte_limpio(c jsonb) returns jsonb
 language sql immutable set search_path = public, pg_temp as $$
   select coalesce(jsonb_object_agg(k, (v)::boolean), '{}'::jsonb)
   from (select key k, value #>> '{}' v from jsonb_each(coalesce(c, '{}'::jsonb))
-        where key in ('nivel', 'racha', 'velocidad', 'precision', 'objetivos', 'actividad')
+        where key in ('nivel', 'racha', 'velocidad', 'precision', 'objetivos', 'actividad', 'logros')
           and jsonb_typeof(value) = 'boolean') x
 $$;
 
@@ -282,9 +282,11 @@ declare t text;
 begin
   if auth.uid() is null then raise exception using message = 'sin_sesion', errcode = 'P0001'; end if;
   -- Tablas de las fases 1 y 3 si existen (en orden para respetar referencias)
-  foreach t in array array['partidas', 'intentos', 'billetes', 'medallas', 'puntos_semana'] loop
+  foreach t in array array['reacciones', 'logros', 'carrera_jugadores', 'grupo_miembros', 'reportes', 'partidas', 'intentos', 'billetes', 'medallas', 'puntos_semana'] loop
     if to_regclass('public.' || t) is not null then execute format('delete from public.%I where usuario = $1', t) using auth.uid(); end if;
   end loop;
+  if to_regclass('public.grupos') is not null then execute 'delete from public.grupos where creador = $1' using auth.uid(); end if;
+  if to_regclass('public.carreras') is not null then execute 'delete from public.carreras where anfitrion = $1' using auth.uid(); end if;
   if to_regclass('public.duelos') is not null then execute 'delete from public.duelos where retador = $1 or retado = $1' using auth.uid(); end if;
   if to_regclass('public.retos') is not null then
     execute 'delete from public.denuncias where usuario = $1' using auth.uid();

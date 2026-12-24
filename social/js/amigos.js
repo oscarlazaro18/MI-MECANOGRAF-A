@@ -10,7 +10,8 @@
     ['velocidad', 'Velocidad: media de 7 días y mejor marca'],
     ['precision', 'Precisión media de 7 días'],
     ['objetivos', 'Objetivos cumplidos y minutos de la semana'],
-    ['actividad', 'Si has practicado hoy o esta semana']
+    ['actividad', 'Si has practicado hoy o esta semana'],
+    ['logros', 'Mis logros en el muro de amigos y grupos']
   ];
 
   const F = S.amigos = {

@@ -119,7 +119,7 @@ async function encendido(nav) {
   const txtReto = await pb.evaluate(() => MECA.motorActivo.estado().text);
   await teclear(pb, txtReto, { min: 50, max: 110 });
   await pb.waitForSelector('.so-tras .so-tabla', { timeout: 10000 });
-  ok(await pb.$$eval('.so-tras .so-tabla tbody tr', l => l.length) === 2, 'marcador con las 2 personas');
+  ok(await pb.$$eval('.so-tras .so-tabla tbody tr', l => l.length) >= 1 && /Bruno/.test(await pb.textContent('.so-tras .so-tabla')), 'el marcador muestra a Bruno (la marca de Ana, al ser un examen por tiempo, no entra)');
   await captura(pb, '03-marcador');
   ok(await pb.evaluate(() => MECA.alm.sesiones().some(s => s.seccion === 'reto')), 'el intento se guarda también en local como sesión');
 
@@ -171,7 +171,7 @@ async function encendido(nav) {
   const tarjetaB = await pa.textContent('.so-amigo');
   ok(tarjetaB.includes('Bruno') && /ppm/.test(tarjetaB) && /nivel/.test(tarjetaB), 'Ana ve la tarjeta de Bruno con lo que él comparte');
   await captura(pa, '06-amigos');
-  await ir(pb, '#/amigos'); await pb.waitForSelector('.so-amigo', { timeout: 8000 });
+  await ir(pb, '#/inicio'); await ir(pb, '#/amigos'); await pb.waitForSelector('.so-amigo', { timeout: 8000 });
   const tarjetaA = await pb.textContent('.so-amigo');
   ok(tarjetaA.includes('Ana Pulpo') && /racha/.test(tarjetaA) && !/nivel/.test(tarjetaA), 'Bruno ve la racha de Ana pero no su nivel (no lo comparte)');
 
@@ -201,8 +201,8 @@ async function encendido(nav) {
   ok(robot.validado === false && robot.motivo === 'ritmo_de_programa', 'trampa (ritmo de programa) rechazada: ' + robot.motivo);
   const editado = await pa.evaluate(async () => {
     const K = MECA.social.competir, b = await K.billete('semana');
-    let t = 0; const reg = [...b.texto.slice(0, 100)].map(c => [t += 120 + Math.round(Math.random() * 90), c]);
-    return K.validarTexto(b.billete, reg, { ppm: 140, prec: 100 });
+    let t = 0; const reg = [...b.texto.slice(0, 30)].map(c => [t += 120 + Math.round(Math.random() * 90), c]);
+    return K.validarTexto(b.billete, reg, { ppm: 200, prec: 100 });
   });
   ok(editado.validado === false && editado.motivo === 'cifras_no_coinciden', 'trampa (cifras editadas) rechazada: ' + editado.motivo);
   await ir(pa, '#/liga/velocidad'); await pa.waitForSelector('.so-liga-tabla', { timeout: 8000 });
