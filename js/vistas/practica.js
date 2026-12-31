@@ -69,6 +69,7 @@
     };
     const marcasPrevias = op.meta.textoId ? (marcas()[op.meta.textoId] || 0) : null;
     cont.innerHTML = `<div class="titulo-texto"><h3>${U.esc(op.titulo)}</h3><span class="mute" style="font-size:14px">${op.sub || ''}</span></div><div class="esc"></div>`;
+    cont.querySelector('.titulo-texto').appendChild(MECA.cuenta.interruptor(op.meta));
     empezar();
     const tecla = e => { if (MECA.atajo.es(e) && esc && esc.res.innerHTML && op.siguiente && !e.target.matches('input,textarea')) { e.preventDefault(); op.siguiente(); } };
     document.addEventListener('keydown', tecla);
@@ -144,13 +145,15 @@
       <span id="rCifras"${S.rapMode === 'cifras' ? '' : ' hidden'}>${sel('rCifL', [[3, '3 cifras'], [4, '4 cifras'], [6, '6 cifras'], [8, '8 cifras']], S.cifrasLong || 4, 'Grupos de')}</span>
       <span id="rAlfa"${S.rapMode === 'alfabeto' ? '' : ' hidden'}>${sel('rAlfV', [['es', 'Español, con Ñ (27)'], ['az', 'A–Z (26)']], S.alfabeto || 'es', 'Variante')}</span>
       ${sel('rReto', [['', 'Ninguno'], ['perfecta', 'Palabra perfecta'], ['sinfallos', 'Sin fallos'], ['min-prec', 'Mínimo 95 % de precisión'], ['min-ppm', 'Mínimo: mi velocidad objetivo']], S.reto || '', 'Reto')}</div>
-      <div id="rEsc"></div></div></section>`;
+      <div id="rCta"></div><div id="rEsc"></div></div></section>`;
     enlazarPestanas(main);
     let esc, ultimas = null;
     const empezar = (repetir) => {
       const S = A.ajustes(); if (!RAPIDOS.some(r => r[0] === S.rapMode)) S.rapMode = 'palabras';
       const isT = S.rapLen[0] === 't', n = +S.rapLen.slice(1);
+      const cta = U.$('#rCta', main); cta.innerHTML = '';
       if (S.rapMode === 'alfabeto') return alfabeto(S);
+      cta.appendChild(MECA.cuenta.interruptor({ seccion: 'practica', modo: S.rapMode === 'codigo' ? 'codigo-' + (S.lenguaje || 'js') : S.rapMode }));
       const gen = MECA.gen.flujo(S.rapMode, S);
       let texto = null;
       if (!isT) { texto = repetir && ultimas ? ultimas : Array.from({ length: n }, gen).join(' '); }

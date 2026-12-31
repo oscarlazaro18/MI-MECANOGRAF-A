@@ -73,7 +73,7 @@
   function recomendada() {
     const I = MECA.iniciacion;
     if (I && I.principiante && I.principiante()) return 'facil';
-    const l = A.sesiones().filter(s => s.ppm && s.s >= 20 && !['juegos', 'leccion'].includes(s.seccion)).slice(-10);
+    const l = A.sesiones().filter(s => s.ppm && s.s >= 20 && !['juegos', 'leccion'].includes(s.seccion) && (!MECA.cuenta || MECA.cuenta.cuenta(s))).slice(-10);
     if (l.length < 2) return 'facil';
     const m = U.media(l.map(s => s.ppm));
     return m < 24 ? 'facil' : m < 45 ? 'medio' : 'dificil';

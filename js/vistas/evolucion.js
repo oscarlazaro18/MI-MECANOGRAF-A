@@ -238,7 +238,8 @@
     let tramo = A.get('tramoGraficas', 'sesion'); if (!TRAMOS.some(([k]) => k === tramo)) tramo = 'sesion';
     let desp = 0;
     const tot = ses.reduce((a, h) => a + h.s, 0);
-    const ult10 = ses.slice(-10);
+    const sesM = ses.filter(MECA.cuenta.cuenta);
+    const ult10 = sesM.slice(-10);
     main.innerHTML = `<p class="mute">Velocidad, precisión, constancia, filas y teclas. Pasa el ratón por las gráficas para ver los valores. Ppm = palabras por minuto (cada 5 letras bien escritas cuentan como una palabra). Precisión = pulsaciones correctas entre pulsaciones totales. ${MECA.validez.explicacion}</p>
       <div class="tiles">
         <div class="tile hi" title="${MECA.validez.explicacion}"><b>${MECA.validez.mejor(ses).ppm ?? '–'}</b><span>Mejor marca (ppm, 1 min o más)</span></div>
@@ -341,14 +342,14 @@
       let sPr, sEx, xFmt, vacio, xRango = null, xTicks = null;
       if (tramo === 'sesion') {
         U.$('.tramo-nav', main).hidden = true;
-        const ult = ses.slice(-80);
+        const ult = sesM.slice(-80);
         const idx = (l) => l.map((h, i) => ({ h, i }));
         xFmt = v => { const h = ult[Math.round(v)]; return h ? U.fechaCorta(h.t) : ''; };
         const mk = l => l.map(({ h, i }) => ({ x: i, ppm: h.ppm, prec: h.prec, d: `${U.fechaCorta(h.t)} · ${SECC[h.seccion] || h.seccion}` }));
         sPr = mk(idx(ult).filter(({ h }) => h.seccion !== 'examen')); sEx = mk(idx(ult).filter(({ h }) => h.seccion === 'examen'));
         vacio = 'Tu gráfica aparecerá tras dos sesiones';
       } else {
-        const per = periodo(tramo, desp), dentro = ses.filter(h => { const d = diaDe(h); return d >= per.desde && d <= per.hasta; });
+        const per = periodo(tramo, desp), dentro = sesM.filter(h => { const d = diaDe(h); return d >= per.desde && d <= per.hasta; });
         const nav = U.$('.tramo-nav', main); nav.hidden = false; U.$('.tn-txt', nav).textContent = per.nombre; U.$('.tn-sig', nav).disabled = desp >= 0;
         if (tramo === 'dia') {
           const mk = l => l.map(h => { const f = new Date(h.t); return { x: f.getHours() + f.getMinutes() / 60 + f.getSeconds() / 3600, ppm: h.ppm, prec: h.prec, d: `${horaTxt(f.getHours() + f.getMinutes() / 60)} · ${SECC[h.seccion] || h.seccion}` }; });

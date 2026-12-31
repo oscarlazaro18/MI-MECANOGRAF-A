@@ -74,7 +74,7 @@
   function semanas(ses) {
     const lun = U.lunes(U.hoy()), lunAnt = U.sumarDias(lun, -7);
     const resumen = l => {
-      const med = l.filter(h => h.s >= 20 && h.seccion !== 'juegos');
+      const med = l.filter(h => h.s >= 20 && h.seccion !== 'juegos' && MECA.cuenta.cuenta(h));
       return {
         min: l.reduce((a, h) => a + h.s, 0) / 60, dias: new Set(l.map(h => h.dia)).size, n: l.length,
         ppm: med.length ? U.media(med.map(h => h.ppm)) : null, prec: med.length ? U.media(med.map(h => h.prec)) : null,
@@ -89,7 +89,7 @@
     const medio = ses.length ? U.media(ses.map(h => h.s)) : 0;
     const ult = ses.filter(h => h.dia > hace30);
     const H = {};
-    ses.filter(h => h.s >= 20 && h.seccion !== 'juegos' && h.t).forEach(h => { const k = new Date(h.t).getHours(); const x = H[k] || (H[k] = { ppm: [], prec: [], s: 0 }); x.ppm.push(h.ppm); x.prec.push(h.prec); x.s += h.s; });
+    ses.filter(h => h.s >= 20 && h.seccion !== 'juegos' && h.t && MECA.cuenta.cuenta(h)).forEach(h => { const k = new Date(h.t).getHours(); const x = H[k] || (H[k] = { ppm: [], prec: [], s: 0 }); x.ppm.push(h.ppm); x.prec.push(h.prec); x.s += h.s; });
     const lista = Object.entries(H).map(([k, x]) => ({ h: +k, ppm: U.media(x.ppm), prec: U.media(x.prec), n: x.ppm.length, s: x.s }));
     const validas = lista.filter(x => x.n >= 3);
     const mejor = (validas.length ? validas : lista).sort((a, b) => b.ppm - a.ppm)[0] || null;

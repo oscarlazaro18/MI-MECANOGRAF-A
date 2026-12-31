@@ -1016,3 +1016,14 @@ Archivo `data/textos/salud-bienestar-4.js` (24 textos: 10 cortos, 8 medios, 6 la
 
 ## 72. Banco de textos: lote 30 de la ampliación (Psicología y curiosidades, psi-31 a psi-54) · 24/12/2026
 Archivo `data/textos/psicologia-4.js` (24 textos: 10 cortos, 8 medios, 6 largos) registrado en `data/indice.js`. psicologia pasa de 30 a 54 textos. Validado con `validar-lote.js data/textos/psicologia-4.js --corto 10 --medio 8 --largo 6 --desde 31 --prefijo psi`. Escrito por Claude sin otra IA. Quitarlo: borrar el archivo y su línea en el índice.
+
+## 73. Interruptor «Cuenta para mi media de PPM y precisión» · 31/12/2026
+Cada texto o ejercicio tiene un interruptor visible al practicar (junto al título; en Ejercicios rápidos, Fallos y Entrenador personal, sobre el ejercicio). Apagado: la sesión se guarda igual en el historial, la racha y la XP, pero `validez.js` la deja fuera de las medias, marcas (récord), objetivos, Evolución (media de las últimas 10, gráficas de ppm y precisión, largos frente a cortos), la media semanal y por hora de Estadísticas, el nivel recomendado del Pase y «mejor velocidad» de las metas.
+**De serie:** APAGADO en Entrenador personal, letras débiles, práctica de Fallos, y Ejercicios rápidos de palabras, inventadas, tildes, números y signos, cifras y código; ENCENDIDO en todo lo demás (textos, mis textos, libros, citas, examen, historias, frases, evaluación del Entrenador).
+**Datos:** clave de perfil `cuentaMedia` = `{ clave: true|false }` solo con lo que el usuario cambió (clave = `t:<textoId>` o `<sección>:<modo>`). No se toca ninguna sesión guardada: se calcula al leer, así que cambiar el interruptor vale también para las sesiones anteriores de ese texto y los perfiles antiguos no necesitan migración. Efecto visible: las sesiones antiguas de Fallos y de palabras sueltas dejan de contar en las medias. Se exporta/importa con el perfil.
+| Qué | Dónde | Cómo quitarlo |
+|---|---|---|
+| Interruptor y regla | `js/cuenta.js` (nuevo), `js/datos.js`, `js/validez.js` (`motivo`; sección `entreno` añadida a `SECCIONES`) | Borrar el archivo y su línea; quitar la línea de `motivo` |
+| Interruptor en pantalla | `js/vistas/practica.js` (`sesionTexto`, rápidos), `js/vistas/fallos.js`, `js/vistas/entrenar.js`, `css/app.css` (`.cuenta-sw`) | Quitar las llamadas a `MECA.cuenta.interruptor` |
+| Medias fuera de `validez` | `js/vistas/evolucion.js` (`sesM`), `js/vistas/estad-mas.js`, `js/pase.js`, `js/metas.js` | Quitar `MECA.cuenta.cuenta` de los filtros |
+Pruebas: `pruebas/cuenta-media.mjs`.

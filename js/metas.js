@@ -53,7 +53,7 @@
   function progreso(M, ses) {
     if (!M) return null;
     ses = (ses || A.sesiones()).filter(h => h.dia >= M.inicio && h.dia <= M.fin);
-    const mejor = ses.filter(h => h.s >= 20 && h.prec >= PREC_MIN && !['leccion', 'juegos'].includes(h.seccion)).reduce((a, h) => Math.max(a, h.ppm || 0), 0);
+    const mejor = ses.filter(h => h.s >= 20 && h.prec >= PREC_MIN && !['leccion', 'juegos'].includes(h.seccion) && (!MECA.cuenta || MECA.cuenta.cuenta(h))).reduce((a, h) => Math.max(a, h.ppm || 0), 0);
     const minutos = ses.reduce((a, h) => a + (h.s || 0), 0) / 60;
     const pPpm = M.ppm ? Math.min(1, mejor / M.ppm) : null, pMin = M.minutos ? Math.min(1, minutos / M.minutos) : null;
     const ps = [pPpm, pMin].filter(x => x !== null);

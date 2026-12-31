@@ -9,7 +9,7 @@
    Solo se redondea al presentar; la validez usa los segundos reales (sReal). */
 (function () {
   const VERSION = 2;
-  const SECCIONES = ['practica', 'examen', 'fallos', 'avanzado', 'historia'];
+  const SECCIONES = ['practica', 'examen', 'fallos', 'avanzado', 'historia', 'entreno'];
   const REGLAS = { historial: { ks: 10 }, entrenamiento: { ks: 10, s: 20 }, marca: { ks: 10, s: 60, prec: 90 } };
   const RAPIDOS = { palabras: 'palabras', frases: 'frases', acentos: 'tildes', numeros: 'numeros', codigo: 'codigo', inventadas: 'inventadas', cifras: 'cifras' };
 
@@ -26,6 +26,7 @@
     if (!h) return 'Sin datos.';
     if (!(h.ks >= R.ks)) return 'Demasiado corta (menos de ' + R.ks + ' pulsaciones).';
     if (prop !== 'historial' && !SECCIONES.includes(h.seccion)) return 'Las lecciones y los minijuegos no miden velocidad.';
+    if (prop !== 'historial' && MECA.cuenta && !MECA.cuenta.cuenta(h)) return 'Marcada como «no cuenta para mi media».';
     if (R.s && segundos(h, R.s) < R.s) return R.s >= 60 ? 'La marca principal pide al menos 1 minuto real.' : 'Menos de ' + R.s + ' segundos.';
     if (R.prec && !(h.prec >= R.prec)) return 'La marca principal pide al menos un ' + R.prec + ' % de precisión.';
     return '';

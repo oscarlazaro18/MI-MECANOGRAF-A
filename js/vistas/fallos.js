@@ -43,6 +43,7 @@
       const practicar = d => {
         actual = d;
         U.$('#fWrap', main).hidden = false;
+        const tt = U.$('#fWrap .titulo-texto', main); tt.querySelectorAll('.cuenta-sw').forEach(x => x.remove()); tt.insertBefore(MECA.cuenta.interruptor({ seccion: 'fallos', modo: d.t }), U.$('#fCerrar', main));
         U.$('#fTit', main).textContent = 'Práctica dirigida: ' + (d.t === 'palabras' ? d.i.length > 1 ? 'tus palabras difíciles' : d.i[0] : d.i.join(' · '));
         esc = VU().escenario(U.$('#fEsc', main), {
           modo: 'tiempo', duracion: durFallos, generador: generador(d.t, d.i), pausable: false, inactividad: 0,

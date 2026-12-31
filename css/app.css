@@ -912,3 +912,9 @@ body.con-tutorial #nav a,body.con-tutorial #nav button{pointer-events:none}
 #barraInstalar span{flex:1 1 220px;text-align:center}
 body.concentra #barraInstalar{display:none}
 @media print{#barraInstalar{display:none!important}}
+
+/* Interruptor «Cuenta para mi media» (js/cuenta.js) */
+.cuenta-sw{min-height:36px;font-size:14px;color:var(--b-mute,inherit);margin:0 0 0 auto;gap:8px}
+.cuenta-sw span{line-height:1.2}
+#rCta{margin:6px 0 2px}#rCta .cuenta-sw{margin-left:0}
+.acts .cuenta-sw{margin-left:12px}

@@ -8,7 +8,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { U.aviso('No se ha podido guardar: el almacenamiento del navegador está lleno o bloqueado.'); return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { } }
   };
-  const CLAVES = ['ajustes', 'gustos', 'sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'mistextos', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'alta', 'lentitud', 'mascota', 'enCurso', 'ritmo', 'entreno', 'libros', 'biblioteca', 'cursosPropios', 'ultima', 'miniReto', 'pase', 'teclasDia'];
+  const CLAVES = ['ajustes', 'gustos', 'sesiones', 'teclas', 'semanas', 'fallos', 'objetivo', 'mistextos', 'progreso', 'avatar', 'juegos', 'retos', 'uso', 'metas', 'alta', 'lentitud', 'mascota', 'enCurso', 'ritmo', 'entreno', 'libros', 'biblioteca', 'cursosPropios', 'ultima', 'miniReto', 'pase', 'teclasDia', 'cuentaMedia'];
   const COLORES = ['#f0532d', '#2d6cf0', '#d6246e', '#d99a00', '#0aa5a0', '#8a5cf6'];
   const AJUSTES_DEF = {
     size: 28, caret: 'l', acc: '#f0532d', caps: false, punct: false, stop: false, blind: false,

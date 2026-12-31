@@ -81,6 +81,8 @@
         const b = bloques[i];
         $('#eConf').hidden = true; $('#eRun').hidden = false; $('#eTeclas').hidden = true;
         $('#eBloque').textContent = `Bloque ${i + 1} de ${bloques.length} · ${b.nombre} (${U.num(b.min, b.min % 1 ? 1 : 0)} min)`;
+        const ctaMeta = b.id === 'evaluacion' ? { seccion: 'practica', modo: 'evaluacion' } : { seccion: 'entreno', modo: b.id };
+        const ac = $('#eSaltar').parentNode; ac.querySelectorAll('.cuenta-sw').forEach(x => x.remove()); ac.appendChild(MECA.cuenta.interruptor(ctaMeta));
         $('#eSaltar').onclick = () => { if (MECA.motorActivo) MECA.motorActivo.destruir(); correr(bloques, i + 1, alFinal); };
         esc = VU().escenario($('#eEsc'), {
           modo: 'tiempo', duracion: Math.round(b.min * 60), texto: b.texto || null, generador: b.generador || null, pausable: false, inactividad: 0,
